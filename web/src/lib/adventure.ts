@@ -1,34 +1,33 @@
-// Adventure map: every chapter is an island; stars show how well the student knows it.
+// Adventure map: every chapter is an island; stars show how well the student knows it (3 stars = mastered).
+// The suggested island comes from src/lib/chapterMastery.ts.
 import type { PrismaClient } from "@prisma/client";
+import { chapterState, suggestChapter, type ChapterState } from "./chapterMastery";
+import type { Evidence } from "./mastery";
 
-export function starsFor(answered: number, correct: number) {
-  const acc = answered ? correct / answered : 0;
-  if (answered >= 8 && acc >= 0.85) return 3;
-  if (answered >= 6 && acc >= 0.6) return 2;
-  if (answered >= 3) return 1;
-  return 0;
+/** All of a student's graded answers, newest first, with the chapter and difficulty of each question. */
+export async function chapterEvidence(db: PrismaClient, userId: string, chapterIds?: string[]) {
+  const rs = await db.response.findMany({
+    where: { attempt: { userId }, correct: { not: null }, ...(chapterIds ? { question: { chapterId: { in: chapterIds } } } : {}) },
+    select: { correct: true, createdAt: true, attemptId: true, question: { select: { chapterId: true, difficulty: true, skills: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+  return rs.map((r) => ({ correct: !!r.correct, difficulty: r.question.difficulty, at: r.createdAt, attemptId: r.attemptId, chapterId: r.question.chapterId, skills: r.question.skills }));
 }
 
 export async function adventure(db: PrismaClient, userId: string, classLevel: number) {
   const chapters = await db.chapter.findMany({
     where: { classLevel },
     include: { _count: { select: { questions: { where: { isPuzzle: false, status: "PUBLISHED", type: { not: "SHORT" } } } } } },
-    orderBy: [{ part: "asc" }, { number: "asc" }],
   });
   const ordered = [...chapters].sort((a, b) => ["CT", "AI"].indexOf(a.part) - ["CT", "AI"].indexOf(b.part) || a.number - b.number);
-  const rs = await db.response.findMany({ where: { attempt: { userId }, correct: { not: null } }, select: { correct: true, question: { select: { chapterId: true } } } });
-  const stats = new Map<string, { n: number; c: number }>();
-  for (const r of rs) {
-    const s = stats.get(r.question.chapterId) ?? { n: 0, c: 0 };
-    s.n++;
-    if (r.correct) s.c++;
-    stats.set(r.question.chapterId, s);
-  }
+  const ev = await chapterEvidence(db, userId, ordered.map((c) => c.id));
+  const byChapter = new Map<string, Evidence[]>();
+  for (const e of ev) byChapter.set(e.chapterId, [...(byChapter.get(e.chapterId) ?? []), e]);
   const islands = ordered.map((c) => {
-    const s = stats.get(c.id) ?? { n: 0, c: 0 };
-    return { id: c.id, part: c.part, number: c.number, title: c.title, questions: c._count.questions, answered: s.n, stars: starsFor(s.n, s.c) };
+    const state: ChapterState = chapterState(byChapter.get(c.id) ?? []);
+    return { id: c.id, part: c.part, number: c.number, title: c.title, questions: c._count.questions, answered: state.answered, stars: state.stars, state, available: c._count.questions > 0 };
   });
-  const next = islands.find((i) => i.questions > 0 && i.stars < 3) ?? null;
+  const suggestion = suggestChapter(islands, ev);
   const totalStars = islands.reduce((a, i) => a + i.stars, 0);
-  return { islands, next, totalStars, maxStars: islands.filter((i) => i.questions > 0).length * 3 };
+  return { islands, next: suggestion?.chapter ?? null, suggestion, totalStars, maxStars: islands.filter((i) => i.available).length * 3 };
 }

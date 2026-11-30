@@ -29,7 +29,7 @@ export default async function MapPage() {
         </div>
         <div className="rounded-2xl border-2 border-line bg-surface px-5 py-3 text-center"><div className="text-3xl font-extrabold">⭐ {adv.totalStars}</div><div className="text-xs font-bold text-muted">of {adv.maxStars} stars</div></div>
       </div>
-      <div className="flex items-start gap-3"><Mascot size={56} mood="cheer" /><SpeechBubble>1 star = tried it · 2 stars = getting good · 3 stars = island master!</SpeechBubble></div>
+      <div className="flex items-start gap-3"><Mascot size={56} mood="cheer" /><SpeechBubble>1 star = tried it · 2 stars = getting good · 3 stars = mastered! When you master an island, I&apos;ll suggest the next one. You can always go back.</SpeechBubble></div>
       {parts.map((part) => {
         const w = WORLDS[part];
         const list = adv.islands.filter((i) => i.part === part);
@@ -52,7 +52,7 @@ export default async function MapPage() {
                       <Link href={`/student/chapter/${i.id}`} className={`pop-in flex items-center gap-3 rounded-3xl border-2 bg-surface p-3 shadow-md transition hover:-translate-y-1 hover:shadow-lg ${isNext ? "border-accent ring-4 ring-accent/30" : "border-line"}`}>
                         <span className={`text-4xl ${i.stars === 0 ? "" : "drop-shadow"}`} aria-hidden>{w.island}</span>
                         <div className="min-w-0">
-                          <div className="text-xs font-bold text-muted">Island {i.number}{isNext && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-white">Next!</span>}</div>
+                          <div className="text-xs font-bold text-muted">Island {i.number}{isNext && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-white">Suggested next</span>}{i.state.mastered && <span className="ml-2 rounded-full bg-good px-2 py-0.5 text-white">🏆 Mastered</span>}</div>
                           <div className="truncate font-extrabold">{i.title}</div>
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="text-lg leading-none" aria-label={`${i.stars} of 3 stars`}>{"⭐".repeat(i.stars)}<span className="opacity-30">{"⭐".repeat(3 - i.stars)}</span></span>

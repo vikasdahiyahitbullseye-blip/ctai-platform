@@ -202,6 +202,20 @@ Always show the evidence count, not just a level. Observation-journal ratings ar
 
 **School dashboard:** usage by class and section, coverage vs pacing, skill mastery by grade, teacher activity.
 
+### 9a. Chapter mastery, practice level and the suggested next chapter
+
+`src/lib/chapterMastery.ts`, from the student's graded answers in a chapter (the last 20, weighted as above: Hard counts double, newer counts more):
+
+| | Rule |
+|---|---|
+| Level (where a practice round starts) | Easy until 5 answers or below 60%; Medium from 60%; Hard from 75% |
+| Mastered (3 stars) | at least 12 answers from 2+ rounds, score ≥ 80%, and 4+ Hard questions right among the last 20 (≥ 70% of the Hard ones) |
+| Stars | 1 = 3+ answers; 2 = 6+ answers and ≥ 60%; 3 = mastered |
+
+Inside a round, two right in a row moves one step harder and two wrong one step easier (skips don't count); the round still covers every kind of question in the chapter, so a few easier ones appear even at Hard. Skill practice starts at the level of the student's answers for that skill.
+
+**Suggested chapter:** the chapter the student is working on (where most of their last 15 answers are) until it is mastered, then the next chapter in book order that is not mastered (CT chapters, then AI; back to the first unmastered one after the last). A new student starts at Chapter 1. The suggestion shows on the home page, the map, the Practice page, the chapter page and the result page after a round; mastered chapters stay open for practice. Mastery follows recent work, so a chapter can drop back if later answers are weaker.
+
 ## 10. Non-functional requirements
 
 - **Privacy (India DPDP Act 2023 and Rules):**

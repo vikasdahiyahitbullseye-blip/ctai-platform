@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { studentSummary, masteryFor, skillName } from "@/lib/progress";
+import { LEVEL_LABEL } from "@/lib/chapterMastery";
 import { studentSection, puzzleOfTheDay, assignedWork } from "@/lib/student";
 import { missionProgress, challengeProgress, myWeek } from "@/lib/missions";
 import { adventure } from "@/lib/adventure";
@@ -159,7 +160,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
           <div className="flex items-center justify-between"><h2 className="text-2xl font-extrabold">🗺️ My adventure</h2><span className="font-extrabold">⭐ {adv.totalStars}/{adv.maxStars}</span></div>
           {adv.next ? (
             <div className="mt-3">
-              <p className="text-sm font-semibold text-ink-2">Next island:</p>
+              <p className="text-sm font-semibold text-ink-2">{adv.suggestion?.reason === "advance" ? `🏆 You mastered ${adv.suggestion.mastered!.title}! Suggested next island:` : adv.suggestion?.reason === "continue" ? `Keep going (your level: ${LEVEL_LABEL[adv.next.state.level]}):` : "Start here:"}</p>
               <p className="text-xl font-extrabold">{adv.next.part === "AI" ? "🤖 " : "🏝️ "}{adv.next.title}</p>
               <p className="text-sm text-muted">{"⭐".repeat(adv.next.stars)}{"☆".repeat(3 - adv.next.stars)}</p>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -167,7 +168,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
                 <Link href="/student/map" className="kbtn kbtn-ghost">Open map</Link>
               </div>
             </div>
-          ) : <p className="mt-3 font-semibold">You have collected every star! 🌟</p>}
+          ) : <p className="mt-3 font-semibold">You have mastered every island! 🌟</p>}
           <p className="mt-4 text-sm font-semibold text-ink-2">Focus skill: <strong>{skillName(weakest.s)}</strong></p>
           <form action={startPractice} className="mt-2"><input type="hidden" name="skill" value={weakest.s} /><button className="text-sm font-extrabold text-brand underline">Practise {skillName(weakest.s)} →</button></form>
         </section>

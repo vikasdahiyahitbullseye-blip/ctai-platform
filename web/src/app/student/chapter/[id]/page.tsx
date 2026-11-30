@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { studentSection } from "@/lib/student";
-import { starsFor } from "@/lib/adventure";
+import { adventure } from "@/lib/adventure";
+import { LEVEL_LABEL, masteryNeeds } from "@/lib/chapterMastery";
 import { PART_LABEL } from "@/lib/constants";
 import { SubjectLinks } from "@/components/SubjectLinks";
 import { Markdown } from "@/components/Markdown";
@@ -17,8 +18,10 @@ export default async function StudentChapter({ params }: { params: Promise<{ id:
   const ch = await prisma.chapter.findUnique({ where: { id }, include: { links: { where: { subject: { not: "MATHS" } } }, resources: { where: { status: "PUBLISHED", audience: { in: ["STUDENT", "BOTH"] } } } } });
   if (!ch || ch.classLevel !== section?.classLevel) notFound();
   const learn = ch.resources.filter((r) => r.kind === "MODULE" || (r.kind === "VIDEO" && (r.url || r.fileId))).sort((a, b) => (a.kind === "MODULE" ? -1 : 1) - (b.kind === "MODULE" ? -1 : 1) || (a.position ?? 0) - (b.position ?? 0));
-  const rs = await prisma.response.findMany({ where: { attempt: { userId: user.id }, correct: { not: null }, question: { chapterId: id } }, select: { correct: true } });
-  const stars = starsFor(rs.length, rs.filter((r) => r.correct).length);
+  const adv = await adventure(prisma, user.id, ch.classLevel);
+  const me = adv.islands.find((i) => i.id === id)!;
+  const { stars, state } = me;
+  const next = adv.next && adv.next.id !== id ? adv.next : null;
   const cbseCount = await prisma.question.count({ where: { chapterId: id, source: "CBSE", status: "PUBLISHED", type: { not: "SHORT" } } });
   return (
     <div className="space-y-6">
@@ -29,11 +32,30 @@ export default async function StudentChapter({ params }: { params: Promise<{ id:
         <div className="mt-1 text-2xl">{"⭐".repeat(stars)}<span className="opacity-40">{"⭐".repeat(3 - stars)}</span></div>
         {ch.focus && <p className="mt-2 max-w-2xl font-semibold opacity-95">{ch.focus}</p>}
         <div className="mt-4 flex flex-wrap gap-3">
-          <form action={startPractice}><input type="hidden" name="chapterId" value={ch.id} /><button className="kbtn kbtn-accent text-lg">▶ Play 15 questions</button></form>
+          <form action={startPractice}><input type="hidden" name="chapterId" value={ch.id} /><button className={`kbtn text-lg ${state.mastered && next ? "" : "kbtn-accent"}`}>{state.mastered ? "🔁 Practise again" : "▶ Play 15 questions"}</button></form>
           {cbseCount > 0 && <form action={startPractice}><input type="hidden" name="chapterId" value={ch.id} /><input type="hidden" name="source" value="CBSE" /><button className="kbtn text-lg">📗 CBSE book questions ({cbseCount})</button></form>}
         </div>
-        <p className="mt-2 text-sm opacity-90">{rs.length ? `You've answered ${rs.length} questions here.` : "You haven't visited this island yet."}</p>
+        <p className="mt-2 text-sm opacity-90">{state.answered ? `You've answered ${state.answered} questions here.` : "You haven't visited this island yet."}</p>
       </section>
+      {state.mastered ? (
+        <section className="rounded-[2rem] border-2 border-good bg-good-soft p-5" data-testid="mastered">
+          <h2 className="text-xl font-extrabold">🏆 You&apos;ve mastered this island!</h2>
+          {next ? (
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <p className="font-semibold">Suggested next: <strong>{next.part === "AI" ? "AI " : ""}Island {next.number} · {next.title}</strong></p>
+              <Link href={`/student/chapter/${next.id}`} className="kbtn kbtn-accent">Go to the next island →</Link>
+            </div>
+          ) : <p className="mt-1 font-semibold">You have mastered every island. Amazing!</p>}
+          <p className="mt-2 text-sm font-semibold text-ink-2">You can still practise here any time to keep it fresh.</p>
+        </section>
+      ) : (
+        <section className="rounded-[2rem] border-2 border-line bg-surface p-5" data-testid="level">
+          <h2 className="text-xl font-extrabold">🎯 Your level here: {LEVEL_LABEL[state.level]}</h2>
+          <p className="mt-1 font-semibold text-ink-2">Your next round starts with {LEVEL_LABEL[state.level]} questions and changes as you go.</p>
+          <p className="mt-2 text-sm font-semibold">To master this island: {masteryNeeds(state).join(", ")}.</p>
+          {next && <p className="mt-2 text-sm font-semibold text-muted">Suggested island right now: <Link className="text-brand underline" href={`/student/chapter/${next.id}`}>{next.title}</Link></p>}
+        </section>
+      )}
       {learn.length > 0 && (
         <section>
           <h2 className="mb-3 text-2xl font-extrabold">📚 Learn</h2>

@@ -5,6 +5,8 @@ import { dashboardSkills } from "@/lib/constants";
 import { skillName } from "@/lib/progress";
 import { Card, PageHeader, Progress, btn, Empty } from "@/components/ui";
 import { startPractice } from "@/app/actions/student";
+import { adventure } from "@/lib/adventure";
+import { LEVEL_LABEL } from "@/lib/chapterMastery";
 
 export default async function PracticePage() {
   const user = await requireUser("STUDENT");
@@ -27,10 +29,12 @@ export default async function PracticePage() {
     stats.set(r.question.chapterId, s);
   }
   const parts = [...new Set(chapters.map((c) => c.part))];
+  const adv = await adventure(prisma, user.id, section.classLevel);
+  const island = new Map(adv.islands.map((i) => [i.id, i]));
 
   return (
     <div>
-      <PageHeader title="Practice" subtitle="Each set has 15 questions covering every kind of question in the chapter. Questions get harder when you're on a roll and easier when you need help." />
+      <PageHeader title="Practice" subtitle="Each set has 15 questions covering every kind of question in the chapter. A set starts at your level for that chapter, then gets harder when you're on a roll and easier when you need help. Master a chapter and we'll suggest the next one." />
       <Card title="Practise a thinking skill" className="mb-6">
         <div className="flex flex-wrap gap-2">
           {dashboardSkills(section.classLevel).map((s) => (
@@ -49,9 +53,13 @@ export default async function PracticePage() {
               const acc = s ? Math.round((s.c / s.n) * 100) : null;
               const available = c._count.questions > 0;
               return (
-                <li key={c.id} className="flex flex-col justify-between gap-3 rounded-xl border border-line p-4">
+                <li key={c.id} className={`flex flex-col justify-between gap-3 rounded-xl border p-4 ${adv.next?.id === c.id ? "border-accent ring-2 ring-accent/30" : "border-line"}`}>
                   <div>
-                    <div className="text-xs font-medium text-muted">Chapter {c.number}</div>
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted">Chapter {c.number}
+                      {adv.next?.id === c.id && <span className="rounded-full bg-accent px-2 py-0.5 font-bold text-white">Suggested next</span>}
+                      {island.get(c.id)?.state.mastered ? <span className="rounded-full bg-good-soft px-2 py-0.5 font-bold text-good">🏆 Mastered</span>
+                        : island.get(c.id)?.state.answered ? <span className="rounded-full bg-surface-2 px-2 py-0.5 font-bold">Level: {LEVEL_LABEL[island.get(c.id)!.state.level]}</span> : null}
+                    </div>
                     <div className="font-semibold">{c.title}</div>
                   </div>
                   {available ? (

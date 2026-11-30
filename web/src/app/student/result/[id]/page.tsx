@@ -9,6 +9,9 @@ import { Markdown } from "@/components/Markdown";
 import { StemFigure, OptionList } from "@/components/QuestionFigures";
 import { Card, PageHeader, Pill, btn } from "@/components/ui";
 import { Confetti, Mascot } from "@/components/kid";
+import { adventure } from "@/lib/adventure";
+import { LEVEL_LABEL, masteryNeeds } from "@/lib/chapterMastery";
+import { startPractice } from "@/app/actions/student";
 
 /** True when no answer was given (older rows stored a blank as the JSON text "null"). */
 const blank = (raw: string | null | undefined) => !raw || raw === "null" || raw === '""' || raw === "[]";
@@ -45,12 +48,33 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
   const newBadges = (badges ?? "").split(",").filter((b) => BADGES[b]);
   const correctCount = rows.filter((x) => x.r?.correct).length;
   const skippedCount = rows.filter((x) => blank(x.r?.answer)).length;
+  // After a chapter practice round: is the chapter mastered now, and which chapter comes next?
+  const bp = a.kind === "PRACTICE" && a.blueprint ? (JSON.parse(a.blueprint) as { chapterIds?: string[]; skill?: string }) : null;
+  const roundChapter = bp?.chapterIds?.length === 1 && !bp.skill ? bp.chapterIds[0] : null;
+  const adv = roundChapter ? await adventure(prisma, user.id, a.classLevel) : null;
+  const here = adv?.islands.find((i) => i.id === roundChapter);
+  const nextIsland = adv?.next && adv.next.id !== roundChapter ? adv.next : null;
 
   return (
     <div className="space-y-6">
       <PageHeader title={a.kind === "PRACTICE" ? `Practice result: ${a.title}` : a.title} action={<Link href="/student" className={btn.secondary}>Back to home</Link>} />
 
-      <Confetti fire={newBadges.length > 0 || pct >= 85 ? 1 : 0} />
+      <Confetti fire={newBadges.length > 0 || pct >= 85 || here?.state.mastered ? 1 : 0} />
+      {here && (here.state.mastered ? (
+        <section className="rounded-[2rem] border-2 border-good bg-good-soft p-5" data-testid="mastered">
+          <h2 className="text-xl font-extrabold">🏆 You&apos;ve mastered {here.title}!</h2>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {nextIsland && <form action={startPractice}><input type="hidden" name="chapterId" value={nextIsland.id} /><button className="kbtn kbtn-accent">Next: {nextIsland.title} →</button></form>}
+            <form action={startPractice}><input type="hidden" name="chapterId" value={here.id} /><button className="kbtn kbtn-ghost">Practise {here.title} again</button></form>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-[2rem] border-2 border-line bg-surface p-5" data-testid="level">
+          <h2 className="text-lg font-extrabold">🎯 Your level in {here.title}: {LEVEL_LABEL[here.state.level]}</h2>
+          <p className="mt-1 text-sm font-semibold">To master it: {masteryNeeds(here.state).join(", ")}.</p>
+          <form action={startPractice} className="mt-3"><input type="hidden" name="chapterId" value={here.id} /><button className="kbtn kbtn-accent">Play another round</button></form>
+        </section>
+      ))}
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="relative rounded-[2rem] bg-gradient-to-br from-brand to-[#ff5e8a] p-6 text-white sm:col-span-1">
           <div className="absolute right-3 top-3"><Mascot size={56} mood={pct >= 65 ? "cheer" : "think"} /></div>

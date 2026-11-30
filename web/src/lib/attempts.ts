@@ -3,6 +3,8 @@ import type { PrismaClient } from "@prisma/client";
 import { isCorrect, type AnswerValue } from "./scoring";
 import { XP } from "./gamification";
 import { addXp, evaluateBadges } from "./progress";
+import { chapterEvidence } from "./adventure";
+import { startLevel } from "./chapterMastery";
 
 export const PRACTICE_LENGTH = 15;
 /** A CBSE book-questions round covers all of the chapter's CBSE questions (up to this many). */
@@ -171,7 +173,7 @@ export async function practiceSetSize(db: PrismaClient, attemptId: string) {
 }
 
 /**
- * Adaptive practice: two consecutive correct answers → harder; two consecutive wrong → easier.
+ * Adaptive practice: the round starts at the student's level; two consecutive correct answers → harder; two consecutive wrong → easier.
  * Returns null when the set is complete or the pool is exhausted.
  */
 export async function nextPracticeQuestion(db: PrismaClient, attemptId: string, rand = Math.random) {
@@ -182,13 +184,10 @@ export async function nextPracticeQuestion(db: PrismaClient, attemptId: string, 
   if (attempt.responses.length >= roundLength(JSON.parse(attempt.assessment.blueprint ?? "{}") as PracticeBlueprint)) return null;
   const bp = JSON.parse(attempt.assessment.blueprint ?? "{}") as PracticeBlueprint;
 
-  let target = 1;
-  if (attempt.responses.length) {
-    target = attempt.responses[attempt.responses.length - 1].question.difficulty;
-    const last2 = attempt.responses.slice(-2);
-    if (last2.length === 2 && last2.every((r) => r.correct)) target = Math.min(3, target + 1);
-    else if (last2.length === 2 && last2.every((r) => r.correct === false)) target = Math.max(1, target - 1);
-  }
+  // A round starts at the student's level for these questions (Easy, Medium or Hard, from their answers before this round);
+  // inside the round, two right in a row → one step harder, two wrong in a row → one step easier.
+  const before = (await chapterEvidence(db, attempt.userId, bp.chapterIds)).filter((e) => e.attemptId !== attemptId && (!bp.skill || e.skills.split(",").includes(bp.skill)));
+  const target = roundTarget(startLevel(before), attempt.responses.map((r) => r.correct));
 
   // Prefer questions this student has never answered correctly.
   const mastered = await db.response.findMany({ where: { correct: true, attempt: { userId: attempt.userId } }, select: { questionId: true } });
@@ -209,6 +208,19 @@ export async function nextPracticeQuestion(db: PrismaClient, attemptId: string, 
   // CBSE handbook exercises: book order, starting with ones the student has not yet got right.
   if (bp.source === "CBSE") return candidates.sort((a, b) => Number(masteredIds.has(a.id)) - Number(masteredIds.has(b.id)) || a.code.localeCompare(b.code))[0];
   return pickForCoverage(candidates, pool, attempt.responses.map((r) => r.question), target, masteredIds, rand);
+}
+
+/** The difficulty to aim for next: the starting level, moved by each run of two right (up) or two wrong (down) answers. Skips (null) don't count. */
+export function roundTarget(start: number, results: (boolean | null)[]): number {
+  let t = start;
+  let run = 0;
+  for (const r of results) {
+    if (r === null) continue;
+    run = r ? (run > 0 ? run + 1 : 1) : run < 0 ? run - 1 : -1;
+    if (run === 2) { t = Math.min(3, t + 1); run = 0; }
+    if (run === -2) { t = Math.max(1, t - 1); run = 0; }
+  }
+  return t;
 }
 
 type Pickable = { id: string; type: string; difficulty: number; skills: string; figure: string | null; optionFigures: string | null; source: string };

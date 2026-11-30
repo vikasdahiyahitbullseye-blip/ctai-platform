@@ -25,7 +25,7 @@ const classes = process.argv.slice(3).map(Number).filter(Boolean);
 if (!out) throw new Error("Usage: cbse-edition-pages.ts <outDir> [class...]");
 fs.mkdirSync(out, { recursive: true });
 
-const SEL = SELECTION as Record<string, { cbse: number[]; hb: string[]; pairs: [number, string, number][] }>;
+const SEL = SELECTION as unknown as Record<string, { cbse: number[]; hb: string[]; pairs: [number, string, number][] }>;
 const HEAD = HEADS as Record<string, { title: string; desc: string }>;
 const CBSE = cbseQuestions();
 const img = (src: string, w: number, h: number, alt: string): Fig => ({ kind: "image", src, w, h, alt });

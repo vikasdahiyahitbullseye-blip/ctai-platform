@@ -28,7 +28,7 @@ export function computeMastery(evidence: Evidence[]): { score: number | null; le
   return { score, level: levelFor(score), count: recent.length };
 }
 
-function weighted(recent: Evidence[]): number {
+export function weighted(recent: Evidence[]): number {
   let num = 0;
   let den = 0;
   recent.forEach((e, i) => {
