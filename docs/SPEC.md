@@ -141,6 +141,12 @@ That is roughly 560–700 items per class (about 3,800 total).
 - **Rewards:** badges earned / locked, level, class leaderboard (if enabled).
 - **Classes 3–5 mode:** larger type, fewer words, one question per screen, no leaderboard by default; each student sees their own week (XP, questions answered, accuracy), read-aloud planned.
 
+### 6a. Step-by-step 3-D explanations (pilot)
+
+Visual-thinking questions (cube stacks and views, solids, dice, nets, paper folding and punching, mirrors, turns) can have a 3-D explanation: a short series of steps, each with a 3-D scene and a sentence. "Next step" animates the scene to the next one (cubes move apart, nets fold, paper unfolds, cards flip in a mirror or turn); students can drag to turn the model, zoom, replay a step, and teachers can use full-screen **Present** on the classroom screen. The button "See it in 3-D" appears with the solution after a practice answer, on the result page, in the question bank, in test and library views, and on the teacher page **3-D explanations** (all of them, by class). three.js is loaded only when a 3-D explanation is opened.
+
+Scenes are data (`src/lib/visual3d.ts`): steps list objects (cubes, dice, hinged paper panels, solids, cards, mirrors, labels, lines, arrows) and a camera view; objects with the same id are tweened between steps. They are written per question in `prisma/content/visuals/` (keyed by question code) with helpers such as `cubeNet` (folds any cube net from its layout). The pilot covers 26 help-book and CBSE questions across Classes 3–7; `src/lib/__tests__/visual3d.test.ts` checks that every scene belongs to a real question and is well formed.
+
 ## 7. Teacher experience
 
 - **Home:** classes taught, pending marking, recent test results, alerts (students needing support).

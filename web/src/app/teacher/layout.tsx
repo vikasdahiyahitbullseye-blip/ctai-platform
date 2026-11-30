@@ -18,6 +18,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         { href: "/teacher/curriculum", label: "Curriculum map" },
         { href: "/teacher/resources", label: "Resources" },
         { href: "/teacher/questions", label: "Question bank" },
+        { href: "/teacher/visuals", label: "3-D explanations" },
         ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos" }] : []),
       ]}
     >
