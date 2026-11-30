@@ -190,4 +190,113 @@ V["HB-4-CT-02-18"] = boardView("From Block 1", ["Cow", "Hen", "Pig", "Goat"], "l
   "…and the Hen is on her left-hand side of the Goat. So the Hen is to the **left** of the Goat.\n\n**Answer: option d, left.**",
 ], ["Hen", "Goat"]);
 
+V["HB-4-CT-06-19"] = {
+  title: "Cutting a cuboid into two cubes",
+  steps: (() => {
+    const C = "#bfdbfe";
+    const whole: Obj = { id: "w", kind: "cube", pos: [0, 0, 0], size: [4, 2, 2], color: C, faces: { right: HL } };
+    const a = (dx: number, f?: Partial<Record<FaceName, string>>): Obj => ({ id: "a", kind: "cube", pos: [-dx, 0, 0], size: [2, 2, 2], color: C, faces: f });
+    const b = (dx: number, f?: Partial<Record<FaceName, string>>): Obj => ({ id: "b", kind: "cube", pos: [2 + dx, 0, 0], size: [2, 2, 2], color: C, faces: f });
+    const allF = { top: HL, bottom: HL, front: HL, back: HL, left: HL, right: HL };
+    const cam = { view: "book" as const };
+    return [
+      step("The cuboid is **6 cm long, 3 cm wide and 3 cm high**. Its end face (yellow) is a 3 cm × 3 cm square: perimeter 4 × 3 = **12 cm**.", [whole, label("l", "6 cm", [2, -0.4, 2.3]), label("h", "3 cm", [4.4, 1, 2.1])], cam),
+      step("Cut it in the middle of the 6 cm length: two pieces, each **3 cm × 3 cm × 3 cm** — two cubes.", [a(0.5), b(0.5)], cam),
+      step("Every face of a cube is a **3 cm × 3 cm square** — so every face has perimeter **12 cm**, the same as the end face.", [a(0.5, allF), b(0.5, allF)], { yaw: 40, pitch: 35 }),
+      step("All **6** faces of each cube match.\n\n**Answer: option b, 6.**", [a(0.5, allF), b(0.5, allF)], { yaw: 220, pitch: 35 }),
+    ];
+  })(),
+};
+V["HB-5-CT-07-16"] = netVisual("Folding the step net", { "0,0": "P", "1,0": "Q", "1,1": "R", "2,1": "S", "2,2": "T", "3,2": "U" }, "R",
+  "The net is a **staircase**: P–Q on top, R–S in the middle, T–U at the bottom. Keep R on the table and fold the others up.",
+  [[["Q", "S"], "Fold **Q** and **S** up: they stand on two sides of R."], [["P", "T"], "**P** folds over from Q, and **T** folds down from S."], [["U"], "**U** closes the last side."]],
+  ["Q", "T"], "The folded cube: **Q and T** are on opposite faces.", "option c, T");
+function painted(title: string, paint: FaceName[], texts: string[], pick: (n: number, c: Vec3) => boolean, explode = false): Visual {
+  const RED = "#ef4444";
+  const cells: Vec3[] = []; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) cells.push([x, y, z]);
+  const on = (c: Vec3, f: FaceName) => (f === "top" && c[1] === 2) || (f === "bottom" && c[1] === 0) || (f === "front" && c[2] === 2) || (f === "back" && c[2] === 0) || (f === "left" && c[0] === 0) || (f === "right" && c[0] === 2);
+  const reds = (c: Vec3) => paint.filter((f) => on(c, f));
+  const cube = (c: Vec3, sep = 0, glow = false, dim = false): Obj => ({ id: `k${c.join("")}`, kind: "cube", pos: [c[0] * (1 + sep), c[1] * (1 + sep * 1.6), c[2] * (1 + sep)], color: "#e5e7eb", faces: Object.fromEntries(reds(c).map((f) => [f, RED])), glow, opacity: dim ? 0.15 : 1 } as Obj);
+  const cam = { yaw: 30, pitch: 30 };
+  const steps = [step(texts[0], cells.map((c) => cube(c)), cam), step(texts[1], cells.map((c) => cube(c, 0.35)), cam)];
+  texts.slice(2, -1).forEach((t, i) => steps.push(step(t, cells.map((c) => cube(c, 0.35, pick(i, c), !pick(i, c))), explode ? { yaw: 30, pitch: 20 } : cam)));
+  steps.push(step(texts[texts.length - 1], cells.map((c) => cube(c, 0.35, pick(99, c), !pick(99, c))), cam));
+  return { title, steps };
+}
+V["HB-5-CT-07-19"] = painted("Cubes with exactly one red face", ["top", "front"], [
+  "A 3 × 3 × 3 cube of **27** small cubes. Its **top** and its **front** face are painted red; they meet along the top front edge.",
+  "Take it apart a little so every small cube can be seen.",
+  "**Top face:** 9 cubes have red on top. The 3 along the front edge also have red on the front, so only **9 − 3 = 6** have red on the top only.",
+  "**Front face:** likewise 9 − 3 = **6** have red on the front only.",
+  "The **3 edge cubes** have 2 red faces, so they do not count.",
+  "Exactly one red face: 6 + 6 = **12** cubes.\n\n**Answer: option d, 12.**",
+], (i, c) => { const top = c[1] === 2, fr = c[2] === 2; if (i === 0) return top && !fr; if (i === 1) return fr && !top; if (i === 2) return top && fr; return top !== fr; });
+V["HB-5-CT-07-20"] = painted("Cubes with no red face", ["top", "bottom"], [
+  "A 3 × 3 × 3 cube of **27** small cubes. Its **top** and **bottom** faces are painted red.",
+  "Lift the three layers apart.",
+  "The **top layer** (9 cubes) all have red on top, and the **bottom layer** (9 cubes) all have red underneath.",
+  "The **middle layer** touches neither painted face: its 9 cubes have **no red** at all.\n\n**Answer: option a, 9.**",
+], (i, c) => (i === 0 ? c[1] !== 1 : c[1] === 1), true);
+function hexCut(title: string, cut: [number, number], texts: string[], piece: number[], six: boolean): Visual {
+  const H = [...Array(6)].map((_, k) => { const a = ((k * 60 - 90) * Math.PI) / 180; return [0.5 + 0.42 * Math.cos(a), 0.5 + 0.42 * Math.sin(a)] as [number, number]; });
+  const card = (id: string, pts: [number, number][], pos: Vec3, color: string, glow = false): Obj => ({ id, kind: "card", pos, w: 2.8, h: 2.8, clear: true, glow, shapes: [{ pts, color, stroke: INKC, width: 7 }] });
+  const lineC = (id: string, segs: [number, number][][], color = "#ef4444"): Obj => ({ id, kind: "card", pos: [0, 1.3, 0.04], w: 2.8, h: 2.8, clear: true, shapes: segs.map((s) => ({ pts: s, open: true, stroke: color, width: 7 })) });
+  const A = piece.map((k) => H[k]);
+  const B = H.filter((_, k) => !piece.includes(k) || k === cut[0] || k === cut[1]);
+  const spokes = H.map((p) => [[0.5, 0.5], p] as [number, number][]);
+  return {
+    title, steps: [
+      step(texts[0], [card("h", H, [0, 1.3, 0], "#fde68a"), lineC("c", [[H[cut[0]], H[cut[1]]]])], FR),
+      step(texts[1], [card("pa", A, [-0.7, 1.5, 0], "#fde68a"), card("pb", B, [0.7, 1.1, 0], "#fde68a")], FR),
+      step(texts[2], [card("pa", A, [0, 1.3, 0.02], "#fbbf24", true), card("pb", B, [0, 1.3, 0], "#fde68a"), ...(six ? [lineC("sp", spokes, "#2563eb")] : [])], FR),
+      step(texts[3], [card("pa", A, [0, 1.3, 0.02], "#fbbf24", true), card("pb", B, [0, 1.3, 0], "#fde68a"), ...(six ? [lineC("sp", spokes, "#2563eb")] : [])], FR),
+    ],
+  };
+}
+V["HB-5-CT-11-1"] = hexCut("Cutting a hexagon corner to corner", [0, 3], [
+  "A regular hexagon is cut along the red line joining two **opposite corners**.",
+  "Pull the two pieces apart: each has 4 corners.",
+  "Turn one piece over onto the other: they match exactly. The cut is a **line of symmetry**, so the two pieces are **equal**.",
+  "Each piece is **1/2** of the hexagon.\n\n**Answer: option c, 1/2.**",
+], [0, 1, 2, 3], false);
+V["HB-5-CT-11-2"] = hexCut("Cutting off a corner triangle", [0, 2], [
+  "The cut (red) joins two corners with **one corner between them**, cutting off a small triangle.",
+  "The small triangle comes away from the rest.",
+  "Draw lines from the centre to every corner (blue): the hexagon splits into **6 equal triangles**. The cut-off triangle has two hexagon sides and the same corner between them — it has the **same area as one** of those 6 triangles (the cut line halves the two blue triangles it crosses, and the halves outside it add up to one).",
+  "The small triangle is **1/6** of the hexagon.\n\n**Answer: option b, 1/6.**",
+], [0, 1, 2], true);
+
+// ----- CBSE -----
+V["CBSE-3-CT-02-05"] = {
+  title: "Hidden corner dots",
+  steps: (() => {
+    const boxes: { p: Vec3; s: Vec3 }[] = [{ p: [0, 0.3, 0], s: [2, 1.5, 1.3] }, { p: [1.6, 0, 1.0], s: [2, 1.5, 1.3] }];
+    const hidden = (bi: number, c: Vec3) => (bi === 0 ? c[1] === 0.3 && !(c[0] === 0 && c[2] === 1.3) : c[0] === 1.6 && c[1] === 0 && c[2] === 1.0);
+    const corners = boxes.flatMap((b, bi) => [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => ({ bi, c: [b.p[0] + i * b.s[0], b.p[1] + j * b.s[1], b.p[2] + k * b.s[2]] as Vec3 })))));
+    const dots = (showRed: boolean) => corners.map(({ bi, c }, n) => ({ id: `d${n}`, kind: "cube", pos: [c[0] - 0.09, c[1] - 0.09, c[2] - 0.09], size: [0.18, 0.18, 0.18], color: showRed && hidden(bi, c) ? "#ef4444" : "#111827" }) as Obj);
+    const bx = (op = 1) => boxes.map((b, i) => ({ id: `b${i}`, kind: "cube", pos: b.p, size: b.s, color: "#f8fafc", faces: { right: "#d1d5db" }, opacity: op }) as Obj);
+    const cam = { yaw: 28, pitch: 24 };
+    return [
+      step("Two cubes (boxes) with a dot on **every corner**. Each has **8 corners**, so there are 8 + 8 = **16 dots** in all. Count the dots we can see: **12**.", [...bx(), ...dots(false)], cam),
+      step("So 16 − 12 = **4** dots must be hidden. Make the boxes see-through to find them (red).", [...bx(0.35), ...dots(true)], cam),
+      step("Walk round to check: the hidden dots are the **bottom back** corners and the corners **behind the front box**.", [...bx(0.35), ...dots(true)], { yaw: 150, pitch: 30 }),
+      step("**4** dots are hidden.\n\n**Answer: option b, 4.**", [...bx(), ...dots(true)], cam),
+    ];
+  })(),
+};
+V["CBSE-3-CT-02-08"] = {
+  title: "Looking from the arrow",
+  steps: (() => {
+    const cells: Vec3[] = [[0, 2, 0], [1, 2, 0], [1, 1, 0], [1, 1, 1], [1, 0, 0], [2, 0, 0]];
+    const cs = cubes(cells, { color: "#f1f5f9" });
+    const arrow: Obj = { id: "ar", kind: "arrow", from: [4.6, 1.5, 0.5], to: [3.4, 1.5, 0.5], color: "#111827" };
+    return [
+      step("The solid and the arrow on its **right**, pointing left. We must see it as the arrow does.", [...cs, arrow], { yaw: 25, pitch: 22 }),
+      step("Walk round to the arrow…", [...cs, arrow], { yaw: 70, pitch: 10 }),
+      step("…from the right side, cubes behind one another hide each other. We see a column of **3** cubes, with **one more** sticking out to the **left of the middle** cube (the one at the front).", cs, { view: "right" }),
+      step("That is option **c**.\n\n**Answer: option c.**", cs.map((c) => ({ ...c, glow: true })), { view: "right" }),
+    ];
+  })(),
+};
+
 export const SOLIDS = V;
