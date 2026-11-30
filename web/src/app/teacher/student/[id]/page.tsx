@@ -8,6 +8,9 @@ import { MASTERY_LABEL } from "@/lib/mastery";
 import { Card, PageHeader, Progress, Stat, MASTERY_TONE, btn, Empty } from "@/components/ui";
 import { addObservation } from "@/app/actions/teacher";
 
+import { adventure } from "@/lib/adventure";
+import { LEVEL_LABEL, masteryNeeds } from "@/lib/chapterMastery";
+
 const RATING = ["", "Needs support", "Developing", "Secure", "Exceeding"];
 
 export default async function StudentProfile({ params }: { params: Promise<{ id: string }> }) {
@@ -17,7 +20,8 @@ export default async function StudentProfile({ params }: { params: Promise<{ id:
   if (!enr) notFound();
   const student = enr.user;
   const skills = dashboardSkills(enr.section.classLevel);
-  const [mastery, summary, attempts, observations] = await Promise.all([
+  const [adv, mastery, summary, attempts, observations] = await Promise.all([
+    adventure(prisma, id, enr.section.classLevel),
     masteryFor(prisma, [id], skills).then((m) => m[id]),
     studentSummary(prisma, id),
     prisma.attempt.findMany({ where: { userId: id, submittedAt: { not: null }, assessment: { kind: { not: "PUZZLE" } } }, include: { assessment: true }, orderBy: { submittedAt: "desc" }, take: 15 }),
@@ -33,6 +37,25 @@ export default async function StudentProfile({ params }: { params: Promise<{ id:
         <Stat label="Streak" value={`${summary.streak} days`} />
         <Stat label="Badges" value={summary.badges.length} />
       </div>
+      <Card title="Chapter levels and mastery" action={<span className="text-xs text-muted">{adv.islands.filter((i) => i.state.mastered).length} of {adv.islands.filter((i) => i.available).length} chapters mastered</span>}>
+        <p className="mb-3 text-sm" data-testid="suggested">Suggested next for {student.name.split(" ")[0]}: {adv.suggestion ? <strong>{adv.suggestion.chapter.part === "AI" ? "AI " : ""}Chapter {adv.suggestion.chapter.number} · {adv.suggestion.chapter.title}</strong> : <strong>every chapter is mastered</strong>}{adv.suggestion?.reason === "advance" && <span className="text-good"> (after mastering {adv.suggestion.mastered!.title})</span>}</p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <thead><tr className="text-left text-xs text-muted"><th className="py-2 font-medium">Chapter</th><th className="py-2 font-medium">Level</th><th className="py-2 text-right font-medium">Score</th><th className="py-2 text-right font-medium">Answers</th><th className="py-2 pl-4 font-medium">Still needed for mastery</th></tr></thead>
+            <tbody>
+              {adv.islands.filter((i) => i.available).map((i) => (
+                <tr key={i.id} className={`border-t border-line ${adv.next?.id === i.id ? "bg-accent-soft" : ""}`}>
+                  <td className="py-1.5">{i.part === "AI" ? "AI " : ""}{i.number}. {i.title}</td>
+                  <td className="py-1.5">{i.state.mastered ? <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">🏆 Mastered</span> : i.state.answered ? LEVEL_LABEL[i.state.level] : <span className="text-muted">Not started</span>}</td>
+                  <td className="py-1.5 text-right tabular-nums">{i.state.score !== null ? `${i.state.score}%` : "—"}</td>
+                  <td className="py-1.5 text-right tabular-nums">{i.state.answered}</td>
+                  <td className="py-1.5 pl-4 text-xs text-muted">{i.state.answered ? masteryNeeds(i.state).join("; ") || "—" : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Card>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Skill mastery">
           <ul className="space-y-4">

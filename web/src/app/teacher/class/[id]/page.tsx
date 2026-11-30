@@ -10,6 +10,15 @@ import { staffDeleteGroup } from "@/app/actions/groups";
 import { createChallenge } from "@/app/actions/gamify";
 import { prisma } from "@/lib/db";
 import { challengeProgress } from "@/lib/missions";
+import { classChapterMastery } from "@/lib/adventure";
+import { LEVEL_LABEL, RULES, type ChapterState } from "@/lib/chapterMastery";
+
+const LEVEL_TONE: Record<number, string> = { 1: "bg-bad-soft text-bad", 2: "bg-warn-soft text-warn", 3: "bg-good-soft text-good" };
+function chapterCell(s: ChapterState) {
+  if (!s.answered) return { text: "–", tone: "bg-surface-2 text-muted" };
+  if (s.mastered) return { text: "🏆", tone: "bg-brand text-white" };
+  return { text: LEVEL_LABEL[s.level][0], tone: LEVEL_TONE[s.level] };
+}
 
 const SHORT: Record<string, string> = { ABSTRACT: "Abstract", PATTERN: "Pattern", DECOMPOSITION: "Decomp.", ALGORITHMIC: "Algorithm", AI_CONCEPT: "AI", DATA: "Data", ETHICS: "Ethics" };
 
@@ -19,6 +28,9 @@ export default async function ClassDashboard({ params }: { params: Promise<{ id:
   await requireSectionAccess(user.id, id);
   const a = await sectionAnalytics(id);
   const { section } = a;
+  const cm = await classChapterMastery(prisma, a.students.map((s) => s.id), section.classLevel);
+  const chapterCols = cm.chapters.filter((c) => c.available);
+  const chLabel = (c: { part: string; number: number }) => `${c.part === "AI" ? "AI " : ""}${c.number}`;
   const challenges = await prisma.classChallenge.findMany({ where: { sectionId: id }, orderBy: { endsAt: "desc" }, take: 3 });
   const chProgress = await Promise.all(challenges.map((c) => challengeProgress(prisma, c)));
   // Friend groups that any student of this class belongs to (for checking names and membership).
@@ -78,6 +90,55 @@ export default async function ClassDashboard({ params }: { params: Promise<{ id:
         <div className="mt-4 flex flex-wrap gap-2 text-xs">
           {Object.entries(MASTERY_LABEL).map(([k, v]) => <span key={k} className={`rounded-md px-2 py-1 font-medium ${MASTERY_TONE[k]}`}>{v}</span>)}
         </div>
+      </Card>
+
+      <Card title="Chapter levels and mastery" action={<span className="text-xs text-muted">The level each student&apos;s next practice round starts at · 🏆 = mastered</span>}>
+        <div className="overflow-x-auto" data-testid="chapter-mastery">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-muted">
+                <th className="py-2 pr-3 font-medium">Student</th>
+                {chapterCols.map((c) => <th key={c.id} className="px-0.5 py-2 text-center font-medium" title={c.title}>{chLabel(c)}</th>)}
+                <th className="py-2 pl-3 font-medium">Suggested next</th>
+              </tr>
+            </thead>
+            <tbody>
+              {a.students.map((st) => {
+                const m = cm.students.get(st.id)!;
+                const sug = m.suggestion;
+                return (
+                  <tr key={st.id} className="border-t border-line">
+                    <td className="whitespace-nowrap py-1.5 pr-3"><Link href={`/teacher/student/${st.id}`} className="font-medium hover:text-brand">{st.name}</Link></td>
+                    {chapterCols.map((c) => {
+                      const s = m.islands.find((i) => i.id === c.id)!.state;
+                      const cell = chapterCell(s);
+                      return (
+                        <td key={c.id} className="px-0.5 py-1.5 text-center">
+                          <span className={`inline-block min-w-7 rounded-md px-1 py-1 text-xs font-semibold ${cell.tone}`}
+                            title={`${c.title}: ${s.answered ? `${s.mastered ? "Mastered" : `level ${LEVEL_LABEL[s.level]}`} · score ${s.score}% · ${s.answered} answers · ${s.hardRight} Hard right` : "not started"}`}>{cell.text}</span>
+                        </td>
+                      );
+                    })}
+                    <td className="whitespace-nowrap py-1.5 pl-3 text-xs">{sug ? <><span className="font-semibold">{chLabel(sug.chapter)} · {sug.chapter.title}</span>{sug.reason === "advance" && <span className="ml-1 text-good">(moved on)</span>}</> : <span className="text-good">All mastered</span>}</td>
+                  </tr>
+                );
+              })}
+              <tr className="border-t-2 border-line text-xs text-muted">
+                <td className="py-2 pr-3 font-medium">Mastered</td>
+                {chapterCols.map((c) => <td key={c.id} className="px-0.5 py-2 text-center tabular-nums">{a.students.filter((st) => cm.students.get(st.id)!.islands.find((i) => i.id === c.id)!.state.mastered).length}</td>)}
+                <td className="py-2 pl-3">of {a.students.length} students</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs">
+          <span className="rounded-md bg-bad-soft px-2 py-1 font-medium text-bad">E = Easy</span>
+          <span className="rounded-md bg-warn-soft px-2 py-1 font-medium text-warn">M = Medium</span>
+          <span className="rounded-md bg-good-soft px-2 py-1 font-medium text-good">H = Hard</span>
+          <span className="rounded-md bg-brand px-2 py-1 font-medium text-white">🏆 Mastered</span>
+          <span className="rounded-md bg-surface-2 px-2 py-1 font-medium text-muted">– not started</span>
+        </div>
+        <p className="mt-2 text-xs text-muted">Mastered = at least {RULES.minAnswers} answers over {RULES.minRounds}+ rounds, a weighted score of {RULES.masteryScore}% and {RULES.hardRight} Hard questions right. Hover a cell for the details.</p>
       </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
