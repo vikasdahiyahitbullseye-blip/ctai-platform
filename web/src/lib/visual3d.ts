@@ -21,7 +21,9 @@ export type PanelObj = Base & {
 };
 export type SolidObj = Base & {
   kind: "solid"; shape: "prism" | "pyramid" | "cone" | "cylinder" | "sphere" | "lshape";
-  pos: Vec3; size: Vec3; rot?: Vec3; color?: string; dots?: Vec3[]; faceColors?: string[];
+  pos: Vec3; size: Vec3; rot?: Vec3; color?: string; dots?: Vec3[];
+  /** Colours by the direction a face points (after `rot`): top, bottom, front (+z), back, right (+x), left. Sloping faces count as the side they lean to. */
+  shade?: Partial<Record<FaceName, string>>;
 };
 /** A standing card (letters, a pixel pattern or a flag) for mirrors and turns. Turns `spin` degrees in its own plane; `flipX`/`flipY` mirror it. */
 export type CardObj = Base & {
@@ -38,13 +40,13 @@ export type DieObj = Base & { kind: "die"; pos: Vec3; faces: Partial<Record<Face
 export type Obj = CubeObj | PanelObj | SolidObj | CardObj | PlaneObj | LabelObj | LineObj | ArrowObj | DieObj;
 
 /** Camera: a named view, or angles in degrees (yaw round the scene, pitch above the ground). `zoom` > 1 comes closer. */
-export type Camera = { view?: "iso" | "top" | "front" | "right" | "left" | "back" | "iso-left"; yaw?: number; pitch?: number; zoom?: number; target?: Vec3 };
+export type Camera = { view?: "iso" | "book" | "corner" | "top" | "front" | "right" | "left" | "back" | "iso-left"; yaw?: number; pitch?: number; zoom?: number; target?: Vec3 };
 
 export type Step = { text: string; objects: Obj[]; camera?: Camera };
 export type Visual = { title: string; steps: Step[] };
 
 export const VIEWS: Record<NonNullable<Camera["view"]>, { yaw: number; pitch: number }> = {
-  iso: { yaw: 35, pitch: 30 }, "iso-left": { yaw: -35, pitch: 30 }, top: { yaw: 0, pitch: 89 },
+  iso: { yaw: 30, pitch: 26 }, book: { yaw: 24, pitch: 22 }, corner: { yaw: 45, pitch: 32 }, "iso-left": { yaw: -35, pitch: 30 }, top: { yaw: 0, pitch: 89 },
   front: { yaw: 0, pitch: 4 }, right: { yaw: 90, pitch: 4 }, left: { yaw: -90, pitch: 4 }, back: { yaw: 180, pitch: 4 },
 };
 

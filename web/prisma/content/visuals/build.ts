@@ -16,7 +16,7 @@ export function shift<T extends Obj>(objs: T[], d: Vec3): T[] {
   });
 }
 export const patch = <T extends Obj>(objs: T[], p: Partial<T>): T[] => objs.map((o) => ({ ...o, ...p }));
-export const label = (id: string, text: string, pos: Vec3, color?: string, size?: number): Obj => ({ id, kind: "label", text, pos, color, size });
+export const label = (id: string, text: string, pos: Vec3, color?: string, size = 0.5): Obj => ({ id, kind: "label", text, pos, color, size });
 export const edge = (id: string, a: Vec3, b: Vec3, color = "#e11d48", width = 0.05): Obj => ({ id, kind: "line", points: [a, b], color, width });
 
 /**
@@ -31,8 +31,8 @@ export function cubeNet(cells: Record<string, string>, root: string, fold: (name
   const seen = new Set([root]);
   const queue: { name: string; x0: number; z0: number }[] = [{ name: root, x0: 0, z0: 0 }];
   const [rc, rr] = pos.get(root)!;
-  out.push({ id: `f-${root}`, kind: "panel", w: 1, h: 1, x0: 0, z0: 0, at: [-rc - 0.5 + 0.5, 0, -rr], text: root, color: opts.highlight?.includes(root) ? "#fca5a5" : opts.color ?? "#fde68a", glow: opts.highlight?.includes(root) });
-  out[0].at = [0, 0, 0];
+  void rc; void rr;
+  out.push({ id: `f-${root}`, kind: "panel", w: 1, h: 1, x0: 0, z0: 0, at: [0, 0, 0], text: root, color: opts.highlight?.includes(root) ? "#fca5a5" : opts.color ?? "#fde68a", glow: opts.highlight?.includes(root) });
   while (queue.length) {
     const { name, x0, z0 } = queue.shift()!;
     const [c, r] = pos.get(name)!;

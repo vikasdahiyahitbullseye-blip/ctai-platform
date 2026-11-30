@@ -32,8 +32,9 @@ function canvasTexture(draw: (c: CanvasRenderingContext2D, w: number, h: number)
   tex.anisotropy = 4;
   return tex;
 }
-const textTex = (text: string, color = INK, bg = "rgba(0,0,0,0)", bold = true, cw = 256) => canvasTexture((c, w, h) => {
+const textTex = (text: string, color = INK, bg = "rgba(0,0,0,0)", bold = true, cw = 256, mirror = false) => canvasTexture((c, w, h) => {
   c.fillStyle = bg; c.fillRect(0, 0, w, h);
+  if (mirror) { c.translate(w, h); c.rotate(Math.PI); }
   c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle";
   let size = 150; c.font = `${bold ? "800" : "600"} ${size}px Inter, Nunito, system-ui, sans-serif`;
   while (c.measureText(text).width > w * 0.9 && size > 20) { size -= 6; c.font = `${bold ? "800" : "600"} ${size}px Inter, system-ui, sans-serif`; }
@@ -79,10 +80,14 @@ export class Scene3D {
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.enablePan = false;
-    this.scene.add(new THREE.HemisphereLight("#ffffff", "#b8c0d8", 1.9));
-    const sun = new THREE.DirectionalLight("#ffffff", 1.4);
-    sun.position.set(4, 9, 6);
+    // Like the books' drawings: tops lightest, fronts a little darker, right sides darkest.
+    this.scene.add(new THREE.HemisphereLight("#ffffff", "#c9cede", 1.55));
+    const sun = new THREE.DirectionalLight("#ffffff", 1.35);
+    sun.position.set(-3, 10, 6);
     this.scene.add(sun);
+    const fill = new THREE.DirectionalLight("#ffffff", 0.45);
+    fill.position.set(4, -3, 5);
+    this.scene.add(fill);
     this.scene.add(this.root);
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(el);
@@ -148,13 +153,24 @@ export class Scene3D {
     // fit the solid things, not the floating labels
     const box = new THREE.Box3();
     this.root.updateMatrixWorld(true);
-    this.root.traverse((x) => { if ((x as THREE.Mesh).isMesh && x.visible && !(x as THREE.Sprite).isSprite) { let vis = true; x.traverseAncestors((a) => { if (!a.visible) vis = false; }); if (vis) box.expandByObject(x); } });
+    this.root.traverse((x) => {
+      if (!(x as THREE.Mesh).isMesh && !(x as THREE.Sprite).isSprite) return;
+      let vis = x.visible;
+      x.traverseAncestors((a) => { if (!a.visible) vis = false; });
+      if (!vis) return;
+      // labels count by their centre, so they stay on screen without shrinking the model
+      if ((x as THREE.Sprite).isSprite) box.expandByPoint(x.getWorldPosition(new THREE.Vector3()));
+      else box.expandByObject(x);
+    });
     const centre = c.target ? new THREE.Vector3(...c.target) : box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
     const size = box.isEmpty() ? 3 : box.getSize(new THREE.Vector3()).length();
     const v = c.view ? VIEWS[c.view] : VIEWS.iso;
     const yaw = rad(c.yaw ?? v.yaw);
     const pitch = rad(c.pitch ?? v.pitch);
-    const dist = (size * 1.55 + 1.5) / (c.zoom ?? 1);
+    // fit the bounding sphere into the narrower of the two viewing angles (wide boxes: height, phones: width)
+    const vHalf = rad(this.camera.fov / 2);
+    const hHalf = Math.atan(Math.tan(vHalf) * this.camera.aspect);
+    const dist = (size / 2 / Math.sin(Math.min(vHalf, hHalf))) * 1.02 / (c.zoom ?? 1);
     const pos = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(centre);
     return [pos, centre];
   }
@@ -207,8 +223,11 @@ export class Scene3D {
       case "cube": {
         const [sx, sy, sz] = o.size ?? [1, 1, 1];
         const geom = new THREE.BoxGeometry(sx, sy, sz);
+        const faceTex = (f: FaceName) => {
+          return textTex(o.faceText![f]!, INK, o.faces?.[f] ?? o.color ?? "#ffffff");
+        };
         const mats = FACE_ORDER.map((f) => o.faceText?.[f]
-          ? new THREE.MeshStandardMaterial({ map: textTex(o.faceText[f]!, INK, o.faces?.[f] ?? o.color ?? "#ffffff"), roughness: 0.8 })
+          ? new THREE.MeshStandardMaterial({ map: faceTex(f), roughness: 0.8 })
           : glowMat(o.faces?.[f] ?? o.color ?? "#c7d2fe"));
         const mesh = new THREE.Mesh(geom, mats);
         mesh.position.set(sx / 2, sy / 2, sz / 2);
@@ -274,7 +293,25 @@ export class Scene3D {
         else if (o.shape === "cone") geom = new THREE.ConeGeometry(w / 2, h, 48).translate(0, h / 2, 0);
         else if (o.shape === "cylinder") geom = new THREE.CylinderGeometry(w / 2, w / 2, h, 48).translate(0, h / 2, 0);
         else geom = new THREE.SphereGeometry(w / 2, 40, 24).translate(0, w / 2, 0);
-        const mesh = new THREE.Mesh(geom, glowMat(o.color ?? "#86efac"));
+        let mesh: THREE.Mesh;
+        if (o.shade) {
+          // colour every triangle by the direction it faces once the solid is turned
+          const flat = geom.toNonIndexed();
+          flat.computeVertexNormals();
+          const rot = new THREE.Euler(...((o.rot ?? [0, 0, 0]).map(rad) as [number, number, number]));
+          const nrm = flat.getAttribute("normal");
+          const cols: number[] = [];
+          const base = new THREE.Color(o.color ?? "#86efac");
+          for (let k = 0; k < nrm.count; k += 3) {
+            const n = new THREE.Vector3(nrm.getX(k) + nrm.getX(k + 1) + nrm.getX(k + 2), nrm.getY(k) + nrm.getY(k + 1) + nrm.getY(k + 2), nrm.getZ(k) + nrm.getZ(k + 1) + nrm.getZ(k + 2)).normalize().applyEuler(rot);
+            const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
+            const face: FaceName = ay >= ax && ay >= az ? (n.y > 0 ? "top" : "bottom") : ax >= az ? (n.x > 0 ? "right" : "left") : n.z > 0 ? "front" : "back";
+            const c = o.shade[face] ? new THREE.Color(o.shade[face]) : base;
+            for (let j = 0; j < 3; j++) cols.push(c.r, c.g, c.b);
+          }
+          flat.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+          mesh = new THREE.Mesh(flat, mat("#ffffff", { vertexColors: true, ...(o.glow ? { emissive: new THREE.Color("#ffb020"), emissiveIntensity: 0.35 } : {}) }));
+        } else mesh = new THREE.Mesh(geom, glowMat(o.color ?? "#86efac"));
         g.add(mesh, edges(geom, o.glow ? "#d97706" : INK));
         for (const p of o.dots ?? []) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: "#e11d48" })); s.position.set(...p); g.add(s); }
         break;
