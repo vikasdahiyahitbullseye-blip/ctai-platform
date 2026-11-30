@@ -247,7 +247,7 @@ function hexCut(title: string, cut: [number, number], texts: string[], piece: nu
   return {
     title, steps: [
       step(texts[0], [card("h", H, [0, 1.3, 0], "#fde68a"), lineC("c", [[H[cut[0]], H[cut[1]]]])], FR),
-      step(texts[1], [card("pa", A, [-0.7, 1.5, 0], "#fde68a"), card("pb", B, [0.7, 1.1, 0], "#fde68a")], FR),
+      step(texts[1], [card("pa", A, [0.7, 1.5, 0], "#fde68a"), card("pb", B, [-0.7, 1.1, 0], "#fde68a")], FR),
       step(texts[2], [card("pa", A, [0, 1.3, 0.02], "#fbbf24", true), card("pb", B, [0, 1.3, 0], "#fde68a"), ...(six ? [lineC("sp", spokes, "#2563eb")] : [])], FR),
       step(texts[3], [card("pa", A, [0, 1.3, 0.02], "#fbbf24", true), card("pb", B, [0, 1.3, 0], "#fde68a"), ...(six ? [lineC("sp", spokes, "#2563eb")] : [])], FR),
     ],
@@ -295,6 +295,74 @@ V["CBSE-3-CT-02-08"] = {
       step("Walk round to the arrow…", [...cs, arrow], { yaw: 70, pitch: 10 }),
       step("…from the right side, cubes behind one another hide each other. We see a column of **3** cubes, with **one more** sticking out to the **left of the middle** cube (the one at the front).", cs, { view: "right" }),
       step("That is option **c**.\n\n**Answer: option c.**", cs.map((c) => ({ ...c, glow: true })), { view: "right" }),
+    ];
+  })(),
+};
+
+V["CBSE-4-CT-02-09"] = boardView("From block 3", ["Cat", "Fox", "Dog", "Zebra"], "right", [
+  "The animals from above: Cat and Fox on top, Dog and Zebra below, with blocks 1–4 round them. The person stands on block **3**, on the right.",
+  "Standing on block 3 and **facing the animals** means facing the left of the page (orange arrow).",
+  "Look from **behind the person**: the Fox is **nearer**, and the Cat is farther away, straight ahead beyond the Fox.",
+  "So the Cat is **behind** the Fox from the person's point of view.\n\n**Answer: option b, behind.**",
+], ["Cat", "Fox"]);
+V["CBSE-4-CT-13-05"] = {
+  title: "Cutting a cube into 64 small cubes",
+  steps: (() => {
+    const cells: Vec3[] = []; for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) for (let z = 0; z < 4; z++) cells.push([x, y, z]);
+    const cs = (sep: number, glowRow = false) => cells.map((c) => ({ id: `k${c.join("")}`, kind: "cube", pos: [c[0] * 0.5 * (1 + sep), c[1] * 0.5 * (1 + sep), c[2] * 0.5 * (1 + sep)], size: [0.5, 0.5, 0.5], color: glowRow && c[1] === 3 && c[2] === 3 ? HL : "#c7d2fe" }) as Obj);
+    const cam = { yaw: 30, pitch: 28 };
+    return [
+      step("A cube with sides of **8 cm** is cut into **64** equal small cubes.", [...cs(0), label("s", "8 cm", [1, -0.35, 2.4])], cam),
+      step("64 = **4 × 4 × 4**, so each edge is cut into **4 equal parts**: 4 slices across, 4 up and 4 deep.", cs(0.25), cam),
+      step("Along one edge of 8 cm there are **4** small cubes (yellow): each is 8 ÷ 4 = **2 cm** long.", [...cs(0.25, true), label("s2", "8 cm ÷ 4 = 2 cm", [1.2, 2.9, 2.4])], cam),
+      step("Each small cube has sides of **2 cm**.\n\n**Answer: option c, 2 cm.**", cs(0, true), cam),
+    ];
+  })(),
+};
+V["CBSE-5-CT-07-10"] = {
+  title: "Two painted faces: which two?",
+  steps: (() => {
+    const RED = "#ef4444";
+    const cells: Vec3[] = []; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) cells.push([x, y, z]);
+    const set = (p: string, dx: number, paint: (c: Vec3) => FaceName[], sep: number, glow: boolean) => cells.map((c) => { const f = paint(c); return { id: `${p}${c.join("")}`, kind: "cube", pos: [dx + c[0] * (0.7 + sep), c[1] * (0.7 + sep), c[2] * (0.7 + sep)], size: [0.7, 0.7, 0.7], color: "#f1f5f9", faces: Object.fromEntries(f.map((n) => [n, RED])), glow: glow && f.length > 0, opacity: glow && !f.length ? 0.15 : 1 } as Obj; });
+    const adj = (c: Vec3): FaceName[] => [...(c[1] === 2 ? ["top" as FaceName] : []), ...(c[2] === 2 ? ["front" as FaceName] : [])];
+    const opp = (c: Vec3): FaceName[] => [...(c[1] === 2 ? ["top" as FaceName] : []), ...(c[1] === 0 ? ["bottom" as FaceName] : [])];
+    const cam = { yaw: 25, pitch: 30 };
+    const labs = (a: string, b: string) => [label("la", a, [0.9, -0.6, 2.6], INKC, 0.55), label("lb", b, [5.1, -0.6, 2.6], INKC, 0.55)];
+    return [
+      step("Two faces of the cube are painted, but we are **not told which two**. They could be **next to each other** (left) or **opposite** each other (right).", [...set("a", 0, adj, 0, false), ...set("b", 4.2, opp, 0, false), ...labs("next to each other", "opposite")], cam),
+      step("Cut both into 27 small cubes and pick out those with **any** red.", [...set("a", 0, adj, 0.15, false), ...set("b", 4.2, opp, 0.15, false)], cam),
+      step("**Next to each other:** 9 + 9 cubes, but the 3 on the shared edge are counted twice: 9 + 9 − 3 = **15**. **Opposite:** the two faces share no cubes: 9 + 9 = **18**.", [...set("a", 0, adj, 0.15, true), ...set("b", 4.2, opp, 0.15, true), ...labs("15 cubes", "18 cubes")], cam),
+      step("The answer depends on which faces were painted, so it **cannot be determined**.\n\n**Answer: option d, cannot be determined.**", [...set("a", 0, adj, 0.15, true), ...set("b", 4.2, opp, 0.15, true), ...labs("15", "18")], cam),
+    ];
+  })(),
+};
+V["CBSE-5-CT-11-05"] = {
+  title: "Halving the length and breadth of a cube",
+  steps: (() => {
+    const C = "#e0e7ff", Y = HL, O = "#fb923c";
+    const box = (w: number, d: number, f?: Partial<Record<FaceName, string>>, ghost = false): Obj => ({ id: ghost ? "g" : "b", kind: "cube", pos: [0, 0, ghost ? 0 : 2 - d], size: [w, 2, d], color: C, faces: f, opacity: ghost ? 0.2 : 1 });
+    const cam = { yaw: 35, pitch: 30 };
+    return [
+      step("A cube: length, breadth and height are equal (call each **L**). Each face has area L × L.", [box(2, 2)], cam),
+      step("Halve the **length** and the **breadth**; the **height** stays the same. The cube becomes a tall, thin cuboid.", [box(2, 2, undefined, true), box(1, 1)], cam),
+      step("The **4 side faces** (yellow) were L × L; now each is ½L × L — **exactly half** the area.", [box(2, 2, undefined, true), box(1, 1, { front: Y, back: Y, left: Y, right: Y })], cam),
+      step("The **top and bottom** (orange) were L × L; now they are ½L × ½L — only a **quarter**, not half.", [box(2, 2, undefined, true), box(1, 1, { front: Y, back: Y, left: Y, right: Y, top: O, bottom: O })], cam),
+      step("So **4** faces become exactly half.\n\n**Answer: option c, 4.**", [box(1, 1, { front: Y, back: Y, left: Y, right: Y, top: O, bottom: O })], cam),
+    ];
+  })(),
+};
+V["CBSE-6-CT-01-10"] = {
+  title: "Levels of a cube pyramid",
+  steps: (() => {
+    const rows = [9, 7, 5, 3, 1];
+    const pyr = (n: number, next = false) => [...rows.slice(0, n).flatMap((w, lvl) => Array.from({ length: w }, (_, i) => ({ id: `p${lvl}_${i}`, kind: "cube", pos: [i - w / 2, lvl, 0], color: ["#c7d2fe", "#a5b4fc", "#fde68a", "#fbcfe8", "#bbf7d0"][lvl] }) as Obj)), ...(next ? Array.from({ length: 11 }, (_, i) => ({ id: `n${i}`, kind: "cube", pos: [i - 5.5, -1.3, 0], color: "#fecaca", opacity: 0.5 }) as Obj) : [])];
+    const cam = { yaw: 15, pitch: 15 };
+    return [
+      step("Each level has **2 fewer** cubes than the level below. To get the **most levels**, start the top with the fewest cubes: **1**.", pyr(5).slice(24), cam),
+      step("Going down: 1, 3, 5, 7, 9 cubes — 1 + 3 + 5 + 7 + 9 = **25** cubes for **5 levels**.", pyr(5), cam),
+      step("A 6th level would need **11** more cubes: 25 + 11 = 36, which is more than 30 ✗. (Starting the top with 2 cubes gives 2 + 4 + 6 + 8 = 20 and then 30 — only 5 levels as well.)", pyr(5, true), cam),
+      step("At most **5** levels.\n\n**Answer: option c, 5.**", pyr(5), cam),
     ];
   })(),
 };
