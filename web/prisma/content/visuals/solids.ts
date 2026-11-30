@@ -123,4 +123,71 @@ V["HB-4-CT-01-18"] = {
   })(),
 };
 
+// top views of cube towers
+function topView(title: string, cells: Vec3[], intro: string, mid: string, end: string): Visual {
+  const cs = cubes(cells, { color: "#eef2ff" });
+  const top = new Map<string, Vec3>();
+  cells.forEach((c) => { const k = `${c[0]},${c[2]}`; const t = top.get(k); if (!t || c[1] > t[1]) top.set(k, c); });
+  const lit = lightFaces(cs, Object.fromEntries([...top.values()].map((c) => [c.join(","), ["top" as FaceName]])), "#38bdf8");
+  return {
+    title, steps: [
+      step(intro, cs, { view: "book" }),
+      step("Climb up and look straight down. Every **stack** shows as **one square**, however tall it is.", lit, { yaw: 20, pitch: 60 }),
+      step(mid, lit, { yaw: 0, pitch: 88 }),
+      step(end, lit, { yaw: 0, pitch: 88 }),
+    ],
+  };
+}
+V["HB-4-CT-02-11"] = topView("Top view of the towers", [[0, 0, 1], [1, 0, 1], [0, 0, 0], [0, 1, 0], [2, 0, 0]],
+  "The towers: two cubes in the front row; in the back row a stack of **2** on the left and a single cube on the right, with a **gap** in the middle.",
+  "From the top: the back row shows squares on the **left and right** with a gap between; the front row shows **2 squares** on the left.",
+  "That plan is picture **d**.\n\n**Answer: option d.**");
+V["HB-4-CT-02-12"] = topView("Top view of the cubes", [[0, 0, 1], [1, 0, 1], [2, 0, 1], [0, 1, 1], [0, 0, 0], [0, 1, 0], [0, 2, 0], [1, 0, 0]],
+  "The cubes: a front row of **3**, with one more cube on its left end; behind them a stack of **3** on the left and a single cube next to it.",
+  "From the top: the back row shows **2 squares** (left), the front row **3 squares**.",
+  "That plan is picture **a**.\n\n**Answer: option a.**");
+V["HB-4-CT-02-13"] = {
+  title: "Which view shows the most colours?",
+  steps: (() => {
+    const R = "#ef4444", B = "#3b82f6", Y = "#facc15", G = "#22c55e";
+    const cs = [...cubes([[0, 0, 1], [1, 0, 1], [0, 0, 0], [1, 0, 0]], { color: R }), ...cubes([[2, 0, 1], [2, 0, 0], [0, 1, 0]], { color: B }), ...cubes([[1, 1, 1]], { color: Y }), ...cubes([[1, 1, 0]], { color: G })];
+    return [
+      step("Tia's tower of red, blue, yellow and green cubes. From each side we see only the **outside** faces.", cs, { view: "book" }),
+      step("**Front view:** red, red and blue on the bottom; blue and yellow on top — **3 colours** (red, blue, yellow).", cs, { view: "front" }),
+      step("**Right-side view:** blue on the bottom; yellow and green on top — **3 colours**.", cs, { view: "right" }),
+      step("**Top view:** blue, green, red, yellow and blue — **4 colours**: red, blue, yellow and green all show.", cs, { yaw: 0, pitch: 88 }),
+      step("The **top view** shows the most colours.\n\n**Answer: option c, top view.**", cs, { yaw: 0, pitch: 88 }),
+    ];
+  })(),
+};
+function boardView(title: string, names: string[], stand: "left" | "right", texts: [string, string, string, string], glow: string[]): Visual {
+  const tile = (id: string, t: string, x: number, z: number, color: string, gl = false): Obj => ({ id, kind: "cube", pos: [x, 0, z], size: [0.95, 0.12, 0.95], color, faceText: { top: t }, glow: gl } as Obj);
+  const blocks = (pink: number) => [tile("b1", "1", -2.2, -0.475, pink === 1 ? "#f9a8d4" : "#c7d2fe"), tile("b2", "2", -0.475, -2.2, "#c7d2fe"), tile("b3", "3", 1.25, -0.475, pink === 3 ? "#f9a8d4" : "#c7d2fe"), tile("b4", "4", -0.475, 1.25, "#c7d2fe")];
+  const animals = (g: string[] = []) => names.map((n, k) => tile(`a${k}`, n, k % 2 === 0 ? -1 : 0.05, k < 2 ? -1 : 0.05, "#fef9c3", g.includes(n)));
+  const pinkNo = stand === "right" ? 3 : 1;
+  const x = stand === "right" ? 1.725 : -1.725;
+  const person: Obj = { id: "p", kind: "solid", shape: "pointer", pos: [x, 0.15, 0], size: [0.6, 0.12, 0.9], rot: [0, stand === "right" ? 90 : -90, 0], color: "#f97316" };
+  const pov = { yaw: stand === "right" ? 90 : -90, pitch: 35 };
+  return {
+    title, steps: [
+      step(texts[0], [...blocks(pinkNo), ...animals()], { yaw: 0, pitch: 88 }),
+      step(texts[1], [...blocks(pinkNo), ...animals(), person], { yaw: 0, pitch: 70 }),
+      step(texts[2], [...blocks(pinkNo), ...animals(glow), person], pov),
+      step(texts[3], [...blocks(pinkNo), ...animals(glow), person], pov),
+    ],
+  };
+}
+V["HB-4-CT-02-17"] = boardView("From Block 3", ["Cat", "Fox", "Dog", "Cow"], "right", [
+  "The animals' board from above: Cat and Fox on top, Dog and Cow below, with Blocks 1–4 round it. Block **3** (pink) is on the right.",
+  "The boy stands on Block 3 and **faces the animals** — towards the left of the page (orange arrow).",
+  "Now look from **behind the boy**, the way he looks. The Fox is the animal **nearer** to him and the Cat is **farther away**, straight ahead.",
+  "So, from his point of view, the Fox is **behind** the Cat.\n\n**Answer: option b, behind.**",
+], ["Cat", "Fox"]);
+V["HB-4-CT-02-18"] = boardView("From Block 1", ["Cow", "Hen", "Pig", "Goat"], "left", [
+  "The animals' board from above: Cow and Hen on top, Pig and Goat below. Block **1** (pink) is on the left.",
+  "The girl stands on Block 1 and **faces the animals** — towards the right of the page (orange arrow).",
+  "Look from **behind the girl**. Facing the right of the page, the **top** of the page is on her **left**. The Hen (top) and the Goat (bottom) are the same distance away…",
+  "…and the Hen is on her left-hand side of the Goat. So the Hen is to the **left** of the Goat.\n\n**Answer: option d, left.**",
+], ["Hen", "Goat"]);
+
 export const SOLIDS = V;
