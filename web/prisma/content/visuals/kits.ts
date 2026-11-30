@@ -208,3 +208,21 @@ export function quadFoldBL(n: number, holes: [number, number][], tr: number, top
     p("QRT", { parent: "QR", at: [0, 0, 0], axis: "x", angle: -180 * top, z0: -n, lift: 0.12, holes: h((x, y) => [n - x, n - y]) }),
   ];
 }
+
+/**
+ * Folds a flat cut-out (card units on a `size` card at `pos`) along ANY line through card points `a` and `b`.
+ * The side containing card point `mover` turns over. Works by re-centring the shapes on a 3× card so the line
+ * passes through its centre, then using cardFoldAt. `z` lifts the whole thing (to stack successive folds).
+ */
+export function cardFoldLine(id: string, shapes: Shape[], a: [number, number], b: [number, number], mover: [number, number], t: number, pos: Vec3 = [0, 1.2, 0], size = 2.2, opts: { z?: number; line?: boolean; k?: number } = {}): Obj[] {
+  const left = (p: [number, number]) => (p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0]) > 0;
+  if (!left(mover)) [a, b] = [b, a];
+  const m: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const k = opts.k ?? 3;
+  const map = (p: [number, number]): [number, number] => [0.5 + (p[0] - m[0]) / k, 0.5 + (p[1] - m[1]) / k];
+  const deg = (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180) / Math.PI;
+  const pos2: Vec3 = [pos[0] + (m[0] - 0.5) * size, pos[1] - (m[1] - 0.5) * size, pos[2] + (opts.z ?? 0)];
+  const objs = cardFoldAt(id, shapes.map((s) => ({ ...s, pts: s.pts.map(map) })), deg, t, pos2, size * k);
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) * size + 0.4;
+  return objs.flatMap((o) => (o.id !== `${id}-line` ? [o] : opts.line === false ? [] : [symLine(o.id, deg, [pos2[0], pos2[1], pos2[2] + 0.02], len)]));
+}

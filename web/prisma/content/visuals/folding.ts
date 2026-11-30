@@ -1,7 +1,7 @@
 // Paper folding, punching and transparent-sheet questions (help books and CBSE).
 import type { Obj, Visual } from "../../../src/lib/visual3d";
 import { step } from "./build";
-import { foldSheet, quadFold, quadFoldBL, label, unfoldMarks, cardFold, cardFoldAt, layerStack, circlePts, regular, rectS, path, tri, sq, dia, circ, SHAPES, type Mark, type Shape } from "./kits";
+import { symLine, INKC, foldSheet, quadFold, quadFoldBL, label, unfoldMarks, cardFold, cardFoldAt, cardFoldLine, layerStack, circlePts, regular, rectS, path, tri, sq, dia, circ, SHAPES, type Mark, type Shape } from "./kits";
 import type { PanelObj } from "../../../src/lib/visual3d";
 
 const V: Record<string, Visual> = {};
@@ -436,6 +436,106 @@ V["HB-5-CT-10-6"] = {
       step("Folding in half halves the longer side; for a square it must then equal the shorter side. Try **14 cm by 7 cm**.", [...f(0), label("a", "14 cm", [0, 0.5, -0.8]), label("b", "7 cm", [-7.8, 0.4, 3.5])], { yaw: 0, pitch: 70 }),
       step("Fold it in half…", f(0.5), SIDE),
       step("…14 ÷ 2 = 7: it becomes **7 cm by 7 cm**, a square ✓. (10 × 4 → 5 × 4, 15 × 9 → 7.5 × 9, 12 × 8 → 6 × 8 are not squares.)\n\n**Answer: option d, 14 cm by 7 cm.**", [...f(1), label("s", "7 cm × 7 cm", [-3.5, 0.6, -0.8])], { yaw: 0, pitch: 70 }),
+    ];
+  })(),
+};
+
+// ----- CBSE Class 6 & 7 folding -----
+V["CBSE-6-CT-06-04"] = {
+  title: "Folding to get a perimeter of 16 cm",
+  steps: (() => {
+    const f = (t: number) => foldSheet({ cols: 8, rows: 4, dir: "v", at: 4, move: "second", t, color: "#e0f2fe", back: "#7dd3fc" });
+    return [
+      step("The sheet is **8 cm by 4 cm**. With no fold its perimeter is 8 + 4 + 8 + 4 = **24 cm** — too big.", [...f(0), label("a", "8 cm", [0, 0.4, -2.6], INKC, 0.8), label("b", "4 cm", [-4.8, 0.3, 0], INKC, 0.8)], { yaw: 0, pitch: 70 }),
+      step("**Fold 1:** fold it in half along the dotted line. The 8 cm side is halved to **4 cm**; the 4 cm side stays the same.", f(0.5), SIDE),
+      step("The folded sheet is **4 cm by 4 cm**, a square. Perimeter = 4 + 4 + 4 + 4 = **16 cm** ✓. So **1** fold is enough.\n\n**Answer: option b, 1.**", [...f(1), label("s", "4 cm × 4 cm", [-2, 0.5, -2.6], INKC, 0.8)], { yaw: 0, pitch: 70 }),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-02"] = {
+  title: "Cutting a triangle from a folded square",
+  steps: (() => {
+    const W = "#ffffff";
+    const whole: Shape[] = [rectS(0.1, 0.1, 0.9, 0.9, W)];
+    const cut: Shape[] = [{ pts: [[0.1, 0.1], [0.9, 0.1], [0.9, 0.38], [0.76, 0.5], [0.9, 0.62], [0.9, 0.9], [0.1, 0.9], [0.1, 0.62], [0.24, 0.5], [0.1, 0.38]], color: W, stroke: INKC }];
+    const notch = path([[0.1, 0.38], [0.24, 0.5], [0.1, 0.62]], "#e11d48", 6);
+    return [
+      step("We start with a **square sheet**. The dotted line down the middle is the fold line.", cardFold("g", whole, "v", "right", 0), { view: "front" }),
+      step("**Step 1:** the **right half** is folded over onto the left half. Now the left edge of the folded paper has **two layers**: the left edge and the right edge of the sheet lie on top of each other.", cardFold("g", whole, "v", "right", 1), { yaw: -20, pitch: 15 }),
+      step("**Step 2:** a triangle is cut from the **left (outer) edge** of the folded paper, through both layers.", [...cardFold("g", whole, "v", "right", 1), { id: "nt", kind: "card", pos: [0, 1.2, 0.05], w: 2.2, h: 2.2, clear: true, shapes: [notch] }], { view: "front" }),
+      step("Unfold: the cut was made in both layers, so a triangle is missing from the **left edge** and its mirror image from the **right edge**.", cardFold("c", cut, "v", "right", 0.5), { yaw: -25, pitch: 15 }),
+      step("The opened sheet has a triangle notch on **both sides**, facing each other. That is shape **c**.\n\n**Answer: option c.**", cardFold("c", cut, "v", "right", 0), { view: "front" }),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-04"] = {
+  title: "Counting triangles on a folded transparent sheet",
+  steps: (() => {
+    const L: [number, number][][] = [
+      [[0.5, 0.2], [0.1625, 0.6125], [0.5, 0.6125]],
+      [[0.331, 0.406], [0.331, 0.6125]],
+      [[0.3875, 0.3375], [0.5, 0.3375]],
+      [[0.5, 0.631], [0.3125, 0.8], [0.5, 0.8]],
+    ];
+    const ink = (mirrorToo: boolean): Shape[] => [rectS(0.06, 0.08, 0.94, 0.92, "rgba(255,255,255,0.35)"), ...L.map((p) => path(p)), ...(mirrorToo ? L.map((p) => path(p.map(([x, y]) => [1 - x, y] as [number, number]))) : [])];
+    const hl = (pts: [number, number][]): Shape => ({ pts, color: "rgba(253,224,71,0.75)", stroke: "#ca8a04", width: 5 });
+    const T: Shape[] = [
+      hl([[0.1625, 0.6125], [0.331, 0.406], [0.331, 0.6125]]), hl([[0.8375, 0.6125], [0.669, 0.406], [0.669, 0.6125]]),
+      { ...hl([[0.1625, 0.6125], [0.5, 0.2], [0.8375, 0.6125]]), color: "rgba(253,224,71,0.45)" },
+      { ...hl([[0.3875, 0.3375], [0.5, 0.2], [0.6125, 0.3375]]), color: "rgba(249,115,22,0.75)", stroke: "#c2410c" }, { ...hl([[0.3125, 0.8], [0.5, 0.631], [0.6875, 0.8]]), color: "rgba(249,115,22,0.75)", stroke: "#c2410c" },
+    ];
+    const card = (id: string, sh: Shape[], z = 0): Obj => ({ id, kind: "card", pos: [0, 1.2, z], w: 2.4, h: 2.4, clear: true, shapes: sh });
+    return [
+      step("The lines are drawn only on the **left** of AB (AB itself is not part of the drawing). On the left there is **1 complete** small triangle; the other three shapes are **half-triangles** open on AB.", [...cardFold("s", ink(false), "v", "left", 0, [0, 1.2, 0], 2.4), label("A", "A", [0, 2.65, 0]), label("Bb", "B", [0, -0.25, 0])], { view: "front" }),
+      step("Fold the transparent sheet along AB: the left half turns over onto the right half, and its lines show through as a **mirror image**…", cardFold("s", ink(false), "v", "left", 0.5, [0, 1.2, 0], 2.4), { yaw: 25, pitch: 15 }),
+      step("…so the symmetrical sheet shows the drawing **and its mirror image** on the two sides of AB.", [card("full", ink(true)), label("A", "A", [0, 2.65, 0]), label("Bb", "B", [0, -0.25, 0])], { view: "front" }),
+      step("The complete small triangle on the left gets a **twin on the right**: 2 triangles.", [card("full", ink(true)), card("h1", T.slice(0, 2), 0.02)], { view: "front" }),
+      step("Each half-triangle joins its mirror half to make **one whole triangle**: the small top one and the bottom one (orange) and the big one (yellow) — 3 more. Total 2 + 3 = **5 triangles**.\n\n**Answer: option c, 5.**", [card("full", ink(true)), card("h1", T.slice(0, 2), 0.02), card("h2", T.slice(2), 0.01)], { view: "front" }),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-05"] = {
+  title: "Folding twice and cutting off the arms",
+  steps: (() => {
+    const W = "#e0e7ff";
+    const a = 0.2586, b = 0.7414, p = 0.4, q = 0.6;
+    const full: Shape[] = [{ pts: [[0.03, p], [a, p], [p, a], [q, a], [b, p], [0.97, p], [0.97, q], [b, q], [q, b], [p, b], [a, q], [0.03, q]], color: W, stroke: INKC }];
+    const oct: Shape[] = [{ pts: [[a, p], [p, a], [q, a], [b, p], [b, q], [q, b], [p, b], [a, q]], color: W, stroke: INKC }];
+    const halfFull: Shape[] = [{ pts: [[0.5, a], [q, a], [b, p], [0.97, p], [0.97, q], [b, q], [q, b], [0.5, b]], color: W, stroke: INKC }];
+    const halfOct: Shape[] = [{ pts: [[0.5, a], [q, a], [b, p], [b, q], [q, b], [0.5, b]], color: W, stroke: INKC }];
+    const cutLine: Obj = { id: "cut", kind: "line", points: [[(b - 0.5) * 2.4, 1.0, 0.08], [(b - 0.5) * 2.4, 1.95, 0.08]], color: "#e11d48", dashed: true };
+    const v1 = (t: number, sh = full, ln = t < 1) => cardFold(`v${sh === full ? "f" : "o"}`, sh, "v", "left", t, [0, 1.2, 0], 2.4, ln);
+    const h1 = (t: number, sh = halfFull, ln = t < 1) => cardFold(`h${sh === halfFull ? "f" : "o"}`, sh, "h", "bottom", t, [0, 1.2, 0.03], 2.4, ln);
+    return [
+      step("The paper has a middle part with slanted corners and an **arm** on each side.", v1(0), { view: "front", zoom: 1.5 }),
+      step("**Fold 1 (vertical):** the left half turns over onto the right half.", [...v1(1), ...h1(0, halfFull, false)], { yaw: -15, pitch: 15, zoom: 1.5 }),
+      step("**Fold 2 (horizontal):** the bottom half folds up onto the top half. The paper is now a **quarter** of the shape, 4 layers thick.", h1(1), { yaw: -15, pitch: 25, zoom: 1.5 }),
+      step("Cut along the dotted line, through all 4 layers: this cuts off the **arm**.", [...h1(1), cutLine], { view: "front", zoom: 1.5 }),
+      step("The arm piece falls away. Only the slanted part of the middle is left.", h1(1, halfOct), { view: "front", zoom: 1.5 }),
+      step("Unfold the horizontal fold: the arm is gone **above and below** the fold.", [...h1(0, halfOct), ...v1(1, oct, false)], { yaw: -15, pitch: 25, zoom: 1.5 }),
+      step("Unfold the vertical fold: the arms are gone on **both sides**. What is left is the middle part — a shape with **8 equal sides** (a regular octagon).", v1(0, oct), { yaw: -15, pitch: 15, zoom: 1.5 }),
+      step("A regular octagon has a line of symmetry through each pair of opposite corners (4) and through each pair of opposite sides (4): **8 lines of symmetry**.\n\n**Answer: option d, 8.**", [...v1(0, oct).filter((o) => !o.id.endsWith("line")), ...[0, 22.5, 45, 67.5, 90, 112.5, 135, 157.5].map((d, k) => symLine(`sy${k}`, d, [0, 1.2, 0.05], 1.6))], { view: "front", zoom: 1.5 }),
+    ];
+  })(),
+};
+V["CBSE-7-CT-07-05"] = {
+  title: "Folding a parallelogram into an equilateral triangle",
+  steps: (() => {
+    const s = 0.036, h = 8.66;
+    const P = (x: number, y: number): [number, number] => [0.05 + x * s, 0.5 + (h / 2 - y) * s];
+    const poly = (...pts: [number, number][]): Shape[] => [{ pts: pts.map(([x, y]) => P(x, y)), color: "#fde68a", stroke: INKC }];
+    const pos: [number, number, number] = [0, 1.2, 0], S = 4;
+    const f1 = (t: number) => cardFoldLine("f1", poly([0, 0], [20, 0], [25, h], [5, h]), P(10, 0), P(5, h), P(3, 1), t, pos, S, { line: t < 1, k: 1.6 });
+    const f2 = (t: number, line = t < 1) => cardFoldLine("f2", poly([10, 0], [20, 0], [25, h], [5, h]), P(20, 0), P(15, h), P(24, h - 1), t, pos, S, { z: 0.04, line, k: 1.6 });
+    const f3 = (t: number, line = t < 1) => cardFoldLine("f3", poly([10, 0], [20, 0], [15, h], [5, h]), P(10, 0), P(15, h), P(6, h - 1), t, pos, S, { z: 0.08, line, k: 1.6 });
+    const V3 = { yaw: -12, pitch: 18, zoom: 3 };
+    const FR = { view: "front" as const, zoom: 3 };
+    return [
+      step("The sheet is a parallelogram with sides **20 cm** and **10 cm** and a **60°** corner. An equilateral triangle needs three equal sides and 60° corners — we aim for sides of **10 cm**. (One fold cannot make a triangle.)", [...f1(0), label("t", "20 cm", [0.2, 2.1, 0], INKC, 0.5), label("l", "10 cm", [-1.95, 1.2, 0], INKC, 0.5)], FR),
+      step("**Fold 1:** fold the 60° corner over along the dotted line. It is an equilateral triangle, so it lands exactly on the paper. The sheet becomes a **trapezium**.", [...f1(1), ...f2(0, false)], V3),
+      step("**Fold 2:** fold the other 60° corner the same way. Now every side is **10 cm**: a **rhombus**.", [...f2(1), ...f3(0, false)], V3),
+      step("**Fold 3:** fold the rhombus along its **short diagonal** (also 10 cm). The two halves are equilateral triangles and lie exactly on top of each other.", f3(0.5), { ...V3, zoom: 5 }),
+      step("The result is an **equilateral triangle** with 10 cm sides. It took **3** folds.\n\n**Answer: option c, 3.**", f3(1), FR),
     ];
   })(),
 };
