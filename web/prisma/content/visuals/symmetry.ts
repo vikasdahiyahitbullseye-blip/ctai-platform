@@ -1,7 +1,7 @@
 // Line symmetry, mirror images and water images (help books and CBSE).
 import type { Obj, Visual, Vec3 } from "../../../src/lib/visual3d";
 import { step } from "./build";
-import { label, symLine, regular, type Shape } from "./kits";
+import { label, symLine, regular, cardFoldLine, type Shape } from "./kits";
 
 const V: Record<string, Visual> = {};
 const BLUE = "#4f46e5";
@@ -217,6 +217,111 @@ V["HB-4-CT-11-20"] = twoMirrors("A vertical and a horizontal mirror", ["##.", "#
   "Image **C** in mirror ST: a horizontal mirror swaps **top and bottom** — a different flip.",
   "Compare A and C square by square: they do not match. A and C are **different** from each other.\n\n**Answer: option a, different from each other.**",
 ]);
+
+// ---------- Class 5 ----------
+V["HB-5-CT-10-1"] = letterTest("Same in a vertical mirror", ["R", "M", "K", "E"],
+  "A vertical mirror line through the middle swaps **left and right**. A letter looks the same only if its left half matches its right half. Lay a see-through red copy on each letter…",
+  [{ dir: "v", text: "…and flip the copy left–right. R, K and E now face the other way ✗. Only **M** lies exactly on itself ✓." }],
+  1, "**M** looks the same in a vertical mirror.\n\n**Answer: option b, M.**");
+V["HB-5-CT-10-2"] = letterTest("Both lines of symmetry", ["F", "A", "H", "E"],
+  "We need a letter with **both** a vertical and a horizontal line of symmetry. Lay a see-through red copy on each letter…",
+  [{ dir: "v", text: "**Vertical test:** flip left–right. A and H match ✓; F and E face the other way ✗." }, { dir: "h", text: "**Horizontal test:** put the copy back…|…and flip top–bottom. H and E match ✓; F and A do not ✗." }],
+  2, "Only **H** passed both tests.\n\n**Answer: option c, H.**");
+V["HB-5-CT-10-3"] = {
+  title: "Lines of symmetry of a regular pentagon",
+  steps: (() => {
+    const pts = regular(5, 0.44, -90).map(([x, y]) => [x, y + 0.04] as [number, number]);
+    const c: Vec3 = [0, 1.2 - 0.04 * 2.4, 0.05];
+    const base = (glow = false) => shapeC("p", pts, [0, 1.2, 0], "#fde68a", 2.4, glow);
+    const ln = (n: number) => [0, 36, 72, 108, 144].slice(0, n).map((d, k) => symLine(`l${k}`, d, c, 2.7));
+    return [
+      step("A **regular** pentagon: 5 equal sides and 5 equal corners. Each line of symmetry joins a **corner** to the **middle of the opposite side**.", [base()], FR),
+      step("Start at the top corner: the line goes straight down to the middle of the bottom side. Fold along it and the halves match ✓.", [base(), ...ln(1)], FR),
+      step("Do the same from each of the other corners: every corner gives one line.", [base(), ...ln(5)], FR),
+      step("5 corners → **5 lines of symmetry**.\n\n**Answer: option a, 5.**", [base(true), ...ln(5)], FR),
+    ];
+  })(),
+};
+V["HB-5-CT-10-4"] = {
+  title: "Lines of symmetry of a rhombus",
+  steps: (() => {
+    const pts: [number, number][] = [[0.5, 0.05], [0.88, 0.5], [0.5, 0.95], [0.12, 0.5]];
+    const P: Vec3 = [0, 1.2, 0];
+    const base = (glow = false) => shapeC("r", pts, P, "#bfdbfe", 2.4, glow);
+    const refl = (deg: number): [number, number][] => { const a = (deg * Math.PI) / 180, d = [Math.sin(a), -Math.cos(a)]; return pts.map(([x, y]) => { const v = [x - 0.5, y - 0.5], k = v[0] * d[0] + v[1] * d[1]; return [0.5 + 2 * k * d[0] - v[0], 0.5 + 2 * k * d[1] - v[1]] as [number, number]; }); };
+    const ghost = (deg: number): Obj => ({ id: "g", kind: "card", pos: [0, 1.2, 0.03], w: 2.4, h: 2.4, clear: true, shapes: [{ pts: refl(deg), color: "rgba(225,29,72,0.25)", stroke: RED, width: 6 }] });
+    const side = (180 / Math.PI) * Math.atan2(0.38, 0.45);
+    return [
+      step("A rhombus has 4 equal sides but its corners are **not** right angles. Test each possible fold line; the red outline shows where the folded half would land.", [base()], FR),
+      step("**Along the long diagonal:** the folded half lands exactly on the other half ✓.", [base(), ghost(0), symLine("l1", 0, [0, 1.2, 0.05], 2.6)], FR),
+      step("**Along the short diagonal:** again the halves match ✓.", [base(), ghost(90), symLine("l2", 90, [0, 1.2, 0.05], 2.6)], FR),
+      step("**Through the middles of two opposite sides:** the folded half sticks out — no match ✗ (this would work only for a square). The same happens for the other pair of sides.", [base(), ghost(side), symLine("l3", side, [0, 1.2, 0.05], 2.6)], FR),
+      step("Only the two diagonals work: **2 lines of symmetry**.\n\n**Answer: option b, 2.**", [base(true), symLine("l1", 0, [0, 1.2, 0.05], 2.6), symLine("l2", 90, [0, 1.2, 0.05], 2.6)], FR),
+    ];
+  })(),
+};
+V["HB-5-CT-10-14"] = {
+  title: "Reflecting twice in parallel mirrors",
+  steps: (() => {
+    const P = [".##", ".#.", "#.."];
+    const g = (id: string, x: number, extra: Extra = {}) => ({ ...grid(id, P, [x, 1.4, 0], 1.3, { ink: "#1f2340", ...extra }) });
+    const AB = vMirror("AB", -0.9, 1.4, 1.7), CD = vMirror("CD", 1.4, 1.4, 1.7, "#2563eb");
+    const labs = [label("lab", "AB", [-0.9, 2.5, 0], RED, 0.35), label("lcd", "CD", [1.4, 2.5, 0], "#2563eb", 0.35), label("lp", "P", [-2.1, 0.5, 0], "#1f2340", 0.4)];
+    const opts = [["#.#", ".##", "#.."], [".##", ".#.", "#.."], ["##.", ".#.", "..#"], ["##.", "##.", "..#"]];
+    const optCards = (glow: number) => [...opts.map((o, k) => grid(`o${k}`, o, [(k - 1.5) * 1.6, -0.8, 0], 1.2, { ink: "#1f2340", glow: k === glow })), ...opts.map((_, k) => label(`ol${k}`, "abcd"[k], [(k - 1.5) * 1.6, -1.7, 0], "#1f2340", 0.45))];
+    return [
+      step("Picture **P** with two vertical mirror lines on its right: first **AB**, then **CD** further right.", [g("P", -2.1), AB, CD, ...labs, g("m1", -2.1, { opacity: 0 }), g("m2", -2.1, { opacity: 0 })], FR),
+      step("**Reflect in AB:** a vertical mirror swaps **left and right**. The black square at the bottom left of P is at the bottom **right** of the image.", [g("P", -2.1), AB, CD, ...labs, g("m1", 0.3, { flipX: -1 }), g("m2", 0.3, { opacity: 0, flipX: -1 })], FR),
+      step("**Reflect that image in CD:** left and right swap **again**, so the picture turns back the way it started.", [g("P", -2.1), AB, CD, ...labs, g("m1", 0.3, { flipX: -1, opacity: 0.35 }), g("m2", 2.6)], FR),
+      step("The final picture is **exactly like P**, just moved to the right. That is option **b**.\n\n**Answer: option b.**", [g("P", -2.1, { glow: true }), AB, CD, ...labs, g("m2", 2.6, { glow: true }), ...optCards(1)], FR),
+    ];
+  })(),
+};
+function letterPair(title: string, first: string, dir: "v" | "h", texts: [string, string, string]): Visual {
+  const P: Vec3 = dir === "v" ? [-1.1, 1.3, 0] : [0, 2.2, 0];
+  const Q: Vec3 = dir === "v" ? [1.1, 1.3, 0] : [0, 0.2, 0];
+  const mir = dir === "v" ? vMirror("m", 0, 1.3, 1.9) : hMirror("m", 0, 1.2, 1.9);
+  const key = dir === "v" ? "flipX" : "flipY";
+  const card = (id: string, pos: Vec3, extra: Extra = {}) => txt(id, first, pos, 1.6, 1.6, extra);
+  return {
+    title, steps: [
+      step(texts[0], [card("a", P), mir, card("b", P, { opacity: 0 })], FR),
+      step(texts[1], [card("a", P), mir, card("b", Q, { [key]: -1 })], FR),
+      step(texts[2], [card("a", P, { glow: true }), mir, card("b", Q, { [key]: -1, glow: true })], FR),
+    ],
+  };
+}
+V["HB-5-CT-10-15"] = letterPair("Mirror letters (vertical mirror)", "b", "v", [
+  "Put the letter **b** next to a **vertical** mirror. A vertical mirror swaps **left and right**; top and bottom stay.",
+  "The round part of **b** was on the right; in the mirror it is on the **left**, and the tall stick is still at the top. That is the letter **d**.",
+  "So **b and d** are mirror images in a vertical mirror. (b and p, u and n, m and w are top–bottom flips instead.)\n\n**Answer: option a, b and d.**",
+]);
+V["HB-5-CT-10-16"] = letterPair("Mirror letters (horizontal mirror)", "b", "h", [
+  "Put the letter **b** above a **horizontal** mirror. A horizontal mirror swaps **top and bottom**; left and right stay.",
+  "The tall stick of **b** went up; in the mirror it goes **down**, and the round part stays on the right. That is the letter **p**.",
+  "So **b and p** are mirror images in a horizontal mirror. (p and q, b and d are left–right flips; d and p is a half turn.)\n\n**Answer: option b, b and p.**",
+]);
+
+// ---------- Class 8 ----------
+V["HB-8-CT-04-15"] = {
+  title: "Two mirror-image triangles make a…",
+  steps: (() => {
+    const T = (x: number, y: number): [number, number] => [0.15 + x * 0.17, 0.85 - y * 0.17];
+    const A = T(0, 0), B = T(4, 0), C = T(0, 3), A2 = T(2.88, 3.84);
+    const sh = [{ pts: [A, B, A2, C], color: "#bbf7d0", stroke: "#1f2340", width: 7 }];
+    const f = (t: number) => cardFoldLine("k", sh, B, C, A2, t, [0, 1.2, 0], 3, { k: 1.6, line: true });
+    const W = (u: number, v: number): Vec3 => [(u - 0.5) * 3, 1.2 - (v - 0.5) * 3, 0.1];
+    const L1 = [label("s4", "4 cm", W(0.49, 0.92), "#1f2340", 0.35), label("s3", "3 cm", W(0.06, 0.6), "#1f2340", 0.35), label("s5", "5 cm", W(0.55, 0.55), RED, 0.35)];
+    const L2 = [label("t4", "4 cm", W(0.83, 0.5), "#1f2340", 0.35), label("t3", "3 cm", W(0.36, 0.2), "#1f2340", 0.35)];
+    const Z = { view: "front" as const, zoom: 2.6 };
+    return [
+      step("A right-angled triangle with sides **3 cm, 4 cm and 5 cm**. Its mirror image is lying exactly on top of it.", [...f(1), ...L1], Z),
+      step("Flip the mirror image over the **5 cm side** (the red dotted line), like opening a book…", [...f(0.5), ...L1], { yaw: -25, pitch: 20, zoom: 4 }),
+      step("…the two triangles now share the 5 cm side. The **two 4 cm sides** meet at one end and the **two 3 cm sides** at the other.", [...f(0), ...L1, ...L2], Z),
+      step("Sides 4, 4, 3, 3: **two pairs of equal sides next to each other** — that is a **kite** (not a rhombus, whose 4 sides are all equal; not a rectangle or parallelogram, whose equal sides are opposite).\n\n**Answer: option a, kite.**", [...f(0), ...L1.slice(0, 2), ...L2], Z),
+    ];
+  })(),
+};
 
 export const SYMMETRY = V;
 export type { Shape };
