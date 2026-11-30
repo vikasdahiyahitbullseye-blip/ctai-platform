@@ -32,7 +32,7 @@ const book = (c: number) => `CBSE CT & AI Student Handbook, Class ${c} (2026-27)
 /** Puts "[fig:n]" markers in a handbook solution: after the lines that point to a picture ("as shown below", "…:"),
  * and any left over before the closing "Hence/Thus …" line. */
 export function placeFigures(solution: string, n: number): string {
-  if (!n) return solution;
+  if (!n || solution.includes("[fig:")) return solution; // already placed by hand
   const lines = solution.split("\n");
   const out: string[] = [];
   let k = 0;

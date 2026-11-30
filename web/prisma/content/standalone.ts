@@ -130,5 +130,7 @@ export function trimCbseSolution(sol: string): string {
   const closing = /(^|\n|\.\s)((?:Hence|Thus|Therefore|So)\b[^\n]*option\s*\(?[a-d]\)?[^\n]*\b(?:correct|right|answer)\b[^\n]*|(?:Hence|Thus|Therefore|So)\b[^\n]*\b(?:correct|right) answer is[^\n]*option[^\n]*|Option [a-d] is (?:the )?correct[^\n]*)/gi;
   let cut = -1;
   for (const m of sol.matchAll(closing)) { const end = (m.index ?? 0) + m[0].length; if (end <= leak) cut = end; }
-  return cut > 0 ? sol.slice(0, cut).trimEnd() : sol;
+  if (cut <= 0) return sol;
+  const keep = sol.slice(cut).match(/^(\s*\[fig:\d+\])+/); // picture markers that belong to this solution
+  return (sol.slice(0, cut) + (keep ? keep[0] : "")).trimEnd();
 }
