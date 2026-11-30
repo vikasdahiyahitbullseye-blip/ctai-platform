@@ -79,11 +79,12 @@ V["HB-3-CT-14-19"] = {
 };
 
 // letters: fold test with a see-through copy
-function letterTest(title: string, letters: string[], intro: string, tests: { dir: "v" | "h"; text: string }[], answer: number, end: string): Visual {
-  const xs = letters.map((_, k) => (k - (letters.length - 1) / 2) * 2.1);
-  const base = (glow = -1) => letters.map((l, k) => txt(`l${k}`, l, [xs[k], 1.2, 0], 1.7, 1.7, { glow: k === glow }));
-  const ghosts = (dir: "v" | "h", flipped: boolean) => letters.map((l, k) => ghostTxt(`g${k}`, l, [xs[k], 1.2, 0], dir, flipped, 1.7, 1.7));
-  const lines = (dir: "v" | "h") => letters.map((_, k) => symLine(`sl${k}`, dir === "v" ? 0 : 90, [xs[k], 1.2, 0.05], 1.9));
+function letterTest(title: string, letters: string[], intro: string, tests: { dir: "v" | "h"; text: string }[], answer: number | number[], end: string): Visual {
+  const sz = letters.length > 5 ? 1.2 : 1.7, gap = letters.length > 5 ? 1.35 : 2.1;
+  const xs = letters.map((_, k) => (k - (letters.length - 1) / 2) * gap);
+  const base = (glow: number | number[] = -1) => letters.map((l, k) => txt(`l${k}`, l, [xs[k], 1.2, 0], sz, sz, { glow: Array.isArray(glow) ? glow.includes(k) : k === glow }));
+  const ghosts = (dir: "v" | "h", flipped: boolean) => letters.map((l, k) => ghostTxt(`g${k}`, l, [xs[k], 1.2, 0], dir, flipped, sz, sz));
+  const lines = (dir: "v" | "h") => letters.map((_, k) => symLine(`sl${k}`, dir === "v" ? 0 : 90, [xs[k], 1.2, 0.05], sz + 0.2));
   const steps = [step(intro, [...base(), ...ghosts(tests[0].dir, false)], FR)];
   tests.forEach((t, i) => {
     if (i > 0) steps.push(step(t.text.split("|")[0], [...base(), ...ghosts(t.dir, false), ...lines(t.dir)], FR));
@@ -322,6 +323,83 @@ V["HB-8-CT-04-15"] = {
     ];
   })(),
 };
+
+// ---------- CBSE ----------
+V["CBSE-3-CT-14-04"] = letterTest("Which pair changes in a vertical mirror?", ["A", "H", "O", "T", "U", "Y", "M", "N"],
+  "A letter keeps the same image in a vertical mirror only if its **left half matches its right half**. Lay a see-through red copy on each letter of the four pairs…",
+  [{ dir: "v", text: "…and flip every copy left–right. A, H, O, T, U, Y and M all lie exactly on themselves ✓. **N** comes out **backwards** ✗." }],
+  7, "The pair **M and N** does not give the same image, because of N.\n\n**Answer: option d, M and N.**");
+V["CBSE-3-CT-14-05"] = {
+  title: "Mirror image of a block pattern",
+  steps: (() => {
+    const K = "#111827", Wt = "#ffffff";
+    const r = (x0: number, y0: number, x1: number, y1: number, c: string): Shape => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], color: c, stroke: K, width: 5 });
+    const sh: Shape[] = [
+      r(0.04, 0.08, 0.32, 0.34, K), r(0.34, 0.08, 0.62, 0.34, Wt),
+      r(0.04, 0.37, 0.32, 0.63, Wt), r(0.34, 0.37, 0.62, 0.63, Wt), r(0.42, 0.44, 0.55, 0.57, K),
+      r(0.04, 0.66, 0.32, 0.92, Wt), r(0.34, 0.66, 0.62, 0.92, K),
+      r(0.67, 0.08, 0.95, 0.2, Wt), r(0.67, 0.2, 0.95, 0.42, K), r(0.67, 0.42, 0.95, 0.54, Wt), r(0.67, 0.54, 0.95, 0.78, K), r(0.67, 0.78, 0.95, 0.92, Wt),
+    ];
+    const card = (id: string, x: number, extra: Extra = {}): Obj => ({ id, kind: "card", pos: [x, 1.2, 0], w: 2, h: 2, clear: true, shapes: sh, ...extra });
+    const AB = vMirror("AB", 0, 1.2, 2.3);
+    const labs = [label("la", "A", [0, 2.55, 0], "#1f2340", 0.4), label("lb", "B", [0, -0.15, 0], "#1f2340", 0.4)];
+    return [
+      step("The pattern has two columns of square boxes and, next to the mirror line **AB**, a narrow column of **5 strips** (white, black, white, black, white).", [card("p", -1.2), AB, ...labs, card("m", -1.2, { opacity: 0 })], FR),
+      step("In the mirror **left and right swap**. The strip column, which touches the mirror, stays next to the mirror — so in the image it is on the **left**.", [card("p", -1.2), AB, ...labs, card("m", 1.2, { flipX: -1 })], FR),
+      step("Read the image: strips on the left; then the boxes row by row — **white, black** / **small black square, white** / **black, white**. This is option **c**. (Option a has the boxes the wrong way round; b and d change the strips.)\n\n**Answer: option c.**", [card("p", -1.2), AB, ...labs, card("m", 1.2, { flipX: -1, glow: true })], FR),
+    ];
+  })(),
+};
+V["CBSE-3-CT-14-07"] = {
+  title: "Which letter is 4th in the mirror?",
+  steps: (() => {
+    const L = ["A", "C", "B", "P", "R"];
+    const x0 = (k: number) => -0.45 - (4 - k) * 0.85;
+    const xi = (k: number) => 0.45 + (4 - k) * 0.85;
+    const orig = (glow = -1) => L.map((l, k) => txt(`o${k}`, l, [x0(k), 1.3, 0], 0.8, 0.8, { glow: k === glow, clear: true }));
+    const img = (on: boolean, glow = -1) => L.map((l, k) => txt(`i${k}`, l, [on ? xi(k) : x0(k), 1.3, on ? 0 : -0.02], 0.8, 0.8, { flipX: on ? -1 : 1, opacity: on ? 1 : 0, glow: k === glow, clear: true }));
+    const nums = [1, 2, 3, 4, 5].map((n) => label(`n${n}`, String(n), [0.45 + (n - 1) * 0.85, 0.6, 0], n === 4 ? RED : "#1f2340", 0.4));
+    const XY = vMirror("XY", 0, 1.3, 1.4);
+    return [
+      step("The word **A C B P R** stands to the left of the mirror line **XY**. The places 1 to 5 are on the other side of the mirror, starting next to it.", [...orig(), XY, ...nums, ...img(false)], FR),
+      step("In a mirror, the letter **closest** to the mirror has the **closest** image. R is closest, so its image is in place **1**; then P in 2, B in 3, **C in 4**, and A, the farthest, in 5. Each image is also turned back to front.", [...orig(), XY, ...nums, ...img(true)], FR),
+      step("The reflection in the **4th** place is **C**.\n\n**Answer: option d, C.**", [...orig(1), XY, ...nums, ...img(true, 1)], FR),
+    ];
+  })(),
+};
+V["CBSE-3-CT-14-08"] = {
+  title: "Letters reflected onto coloured blocks",
+  steps: (() => {
+    const letters = ["ABC", "DEF", "GHI", "JKL", "MNO"];
+    const S = 0.62;
+    const rx = (c: number) => 0.55 + c * S, lx = (c: number) => -0.55 - c * S; // c = 0 is the column next to the mirror
+    const y = (r: number) => 2.6 - r * S;
+    const right = (glow: string[] = []) => letters.flatMap((row, r) => [...row].map((ch, c) => txt(`r${ch}`, ch, [rx(c), y(r), 0], S, S, { ink: "#1f2340", glow: glow.includes(ch) })));
+    const colour = (r: number, c: number) => (r === 1 && c === 0 ? "#3b82f6" : r === 3 && c === 2 ? "#22c55e" : "#ffffff");
+    const left = () => letters.flatMap((row, r) => [...row].map((_, c) => ({ id: `l${r}${c}`, kind: "card", pos: [lx(c), y(r), -0.01], w: S, h: S, color: colour(r, c), text: " " }) as Obj));
+    const img = (on: boolean, only?: string[]) => letters.flatMap((row, r) => [...row].map((ch, c) => txt(`m${ch}`, ch, [on ? lx(c) : rx(c), y(r), 0.02], S, S, { ink: "#1f2340", clear: true, flipX: on ? -1 : 1, opacity: on && (!only || only.includes(ch)) ? 1 : 0, glow: !!only && only.includes(ch) })));
+    const AB = vMirror("AB", 0, 1.36, 3.4);
+    return [
+      step("The letter grid is on the right of the mirror **AB**; the empty grid on the left will show its reflection. The **blue** block is in row 2, next to the mirror. The **green** block is in row 4, farthest from the mirror.", [...right(), ...left(), AB, ...img(false)], FR),
+      step("In a mirror, **left and right swap** but rows stay the same. The column next to the mirror (A, D, G, J, M) is reflected into the column next to the mirror on the left; the farthest column (C, F, I, L, O) goes to the farthest column.", [...right(), ...left(), AB, ...img(true)], FR),
+      step("Row 2, next to the mirror: **D** lands on the blue block. Row 4, farthest column: **L** lands on the green block.\n\n**Answer: option d, D and L.**", [...right(["D", "L"]), ...left(), AB, ...img(true, ["D", "L"])], FR),
+    ];
+  })(),
+};
+V["CBSE-4-CT-11-04"] = letterTest("Not both kinds of symmetry", ["O", "E", "H", "I"],
+  "We need the letter that does **not** have both a vertical and a horizontal line of symmetry. Lay a see-through red copy on each letter…",
+  [{ dir: "v", text: "**Vertical test:** flip left–right. O, H and I match ✓; **E** faces the other way ✗." }, { dir: "h", text: "**Horizontal test:** put the copy back…|…and flip top–bottom. O, E, H and I all match ✓." }],
+  1, "E has only a horizontal line of symmetry, so **E** does not show both.\n\n**Answer: option b, E.**");
+V["CBSE-4-CT-11-07"] = shapeTest("Which symmetry?", [[0.05, 0.42], [0.66, 0.42], [0.66, 0.1], [0.95, 0.1], [0.95, 0.9], [0.05, 0.9]], "#ffffff", [
+  "The shape is a long block with a raised part at the **right end**. Lay a see-through red copy on it and test both lines.",
+  "**Vertical line:** flip left–right. The raised part jumps to the **left** end — no match ✗.",
+  "**Horizontal line:** flip top–bottom. The raised part now hangs **below** — no match ✗.",
+  "Neither half matches, so the figure has **no** line of symmetry.\n\n**Answer: option d, none of these.**",
+]);
+V["CBSE-4-CT-11-08"] = letterTest("Letters with only vertical symmetry", ["V", "N", "A", "H", "U", "X", "C", "D", "K"],
+  "Nine letters: we want those with a vertical line of symmetry but **no** horizontal one. Lay a see-through red copy on each letter…",
+  [{ dir: "v", text: "**Vertical test:** flip left–right. V, A, H, U and X match ✓; N, C, D and K do not ✗." }, { dir: "h", text: "**Horizontal test:** put the copy back…|…and flip top–bottom. H, X, C, D and K match ✓ — so H and X have **both** lines." }],
+  [0, 2, 4], "Only **V, A and U** have just a vertical line: 3 out of 9 letters = 3/9 = **1/3**.\n\n**Answer: option b, 1/3.**");
 
 export const SYMMETRY = V;
 export type { Shape };
