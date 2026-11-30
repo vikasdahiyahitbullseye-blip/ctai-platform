@@ -4,7 +4,6 @@ import { saveQuestion } from "@/app/actions/studio";
 import { QUESTION_TYPES, SKILLS, DIFFICULTY } from "@/lib/constants";
 import { QuestionInput } from "@/components/QuestionInput";
 import { SolutionView } from "@/components/SolutionView";
-import { Markdown } from "@/components/Markdown";
 import { btn } from "@/components/ui";
 import type { AnswerValue } from "@/lib/scoring";
 

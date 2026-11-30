@@ -5,7 +5,6 @@ import type { AnswerValue } from "@/lib/scoring";
 import { QuestionInput, hasAnswer, finalAnswer } from "./QuestionInput";
 import { SolutionView } from "./SolutionView";
 import type { Visual } from "@/lib/visual3d";
-import { Markdown } from "./Markdown";
 import { btn, Progress } from "./ui";
 import { Confetti, Mascot } from "./kid";
 import { answerInstant, skipInstant, nextQuestion, skippedQuestion, finishAttempt } from "@/app/actions/student";
