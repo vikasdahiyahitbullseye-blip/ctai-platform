@@ -18,6 +18,18 @@ export const HB_STANDALONE: Record<string, HbFix> = {
   "3-7-5": { figFrom: "4", stem: "In this table, each box has (row number × column number), and the star hides one of the numbers. How many boxes have the number 12? (Count the box under the star too.)" },
   "3-10-4": { figFrom: "3", stem: "Look at the heights of the four children. How much taller is the tallest child than the shortest child?" },
   "3-14-20": { figFrom: "1", stem: "Look at the map of the fair. Which stalls on the map are in the SAME column as the Gate?" },
+  "3-1-A2": { figFrom: "A1", stem: "Use the cipher wheel (shift 3): the outer ring has the message letters and the inner ring has the code letters. Arun wrote the code word ELUG. What was his message?" },
+  "3-3-10": { figFrom: "9", stem: "Using these three cards once each, which 3-digit number is CLOSEST to 150?" },
+  "3-4-6": { figFrom: "5", stem: "The pictograph shows the bananas eaten during the holiday. How many bananas were eaten in all four days?" },
+  "3-4-10": { figFrom: "9", stem: "Look at Nani Maa's family tree. Cousins are the children of your parent's brothers and sisters. How many cousins does Riya have in this tree?" },
+  "3-6-3": { figFrom: "2", stem: "Using 3 different cards from these, what is the SMALLEST 3-digit ODD number you can make?" },
+  "3-12-2": { figFrom: "1", stem: "Riya has this money in her purse. Using only these notes and coins, which amount can she NOT pay exactly?" },
+  "3-13-4": { figFrom: "3", stem: "Look at the calendar. How many Sundays are there in this March?" },
+  "3-13-8": { figFrom: "7", stem: "Look at the school timetable. How long is the break?" },
+  "3-14-2": { figFrom: "1", stem: "Look at the map of the fair. Which stall is at C2?" },
+  "3-14-14": { figFrom: "13", stem: "Start on the green box and follow the arrows to the star. The arrow in which box is NEVER used?" },
+  "7-6-A3": { figFrom: "A1", stem: "On a bulb card, an O-shaped hole means the bulb is OFF and a U-shaped hole means it is ON (the card in the picture shows five bulbs). Now only Red R, Green G and Blue B are used, in that order. Which bulb is OFF in the pattern RGB = U O U?" },
+  "7-6-A4": { figFrom: "A1", stem: "On a bulb card, an O-shaped hole means the bulb is OFF and a U-shaped hole means it is ON (the card in the picture shows five bulbs). Now only Red R, Green G and Blue B are used, in that order. Which bulb is OFF in the pattern RGB = O U U?" },
   // Pictographs whose picture was missing (the counts are the ones used in the worked solutions).
   "5-15-3": {
     stem: "The pictograph shows the number of trees planted by two teams. A full tree stands for 10 trees and a half tree stands for 5 trees. How many more trees did Team A plant than Team B?",
@@ -70,7 +82,10 @@ const BINARY = "**Binary pipes.** Instead of decimal pipes, use pipes of lengths
 const TERNARY = "**Ternary pipes.** Now use pipes of lengths 1, 3, 9, 27, 81, … inches (powers of 3), with **two** pipes of each length. For example, 55 = 2 × 27 + 1 × 1, so 55 in base 3 is (2001)₃.";
 
 /** Context put before a CBSE question's stem (and, optionally, a reworded stem), keyed by question code. */
-export const CBSE_CONTEXT: Record<string, { context: string; stem?: string }> = {
+export const CBSE_CONTEXT: Record<string, { context?: string; stem?: string }> = {
+  // Stems whose first line was lost when the handbook was read.
+  "CBSE-3-CT-02-11": { stem: "Two friends A and B play a game of tennis with 5 sets. No set can end in a draw. Anyone who wins 3 or more sets will win the game. A won set 1, B won sets 2 and 3. If B did not lose any EVEN NUMBERED set, who won the tennis game?" },
+  "CBSE-4-CT-02-11": { stem: "Ten coins are distributed among four people P, Q, R and S such that one of them gets one coin, another gets two coins, the third gets three coins, and the fourth gets four coins. It is known that Q gets more coins than P, and S gets fewer coins than R. If R gets at least two more coins than S, then which one of the following is necessarily true?" },
   "CBSE-4-CT-03-01": { context: COINS },
   "CBSE-4-CT-03-02": { context: COINS, stem: "Using this trick, can you identify which coin was flipped in the given grid pattern?" },
   "CBSE-4-CT-03-03": { context: COINS },
@@ -97,5 +112,23 @@ export const CBSE_CONTEXT: Record<string, { context: string; stem?: string }> = 
 
 export function standaloneCbseStem(code: string, stem: string): string {
   const c = CBSE_CONTEXT[code];
-  return c ? `${c.context}\n\n${c.stem ?? stem}` : stem;
+  const clean = stem.replace(/^\s*\d{1,2}\.\s+(?=[A-Z])/, ""); // a question number left over from the book ("4. For a dice…")
+  if (!c) return clean;
+  return c.context ? `${c.context}\n\n${c.stem ?? clean}` : c.stem ?? clean;
+}
+
+/**
+ * Some CBSE solutions carry the next item of the handbook after their own closing line (the chapter's Thinking Spot
+ * puzzle with its "Answer: …" and working, a numbered next question, or a "PART 2 / ARTIFICIAL INTELLIGENCE" page
+ * heading). Cut the solution after its own "Hence, option … is correct." line when what follows is another question.
+ */
+const NEXT_ITEM = ["\n1. Ten coins are distributed", "\nBoxes are stacked in four columns"]; // leaks the pattern below cannot see
+export function trimCbseSolution(sol: string): string {
+  for (const marker of NEXT_ITEM) if (sol.includes(marker)) return sol.slice(0, sol.indexOf(marker)).trimEnd();
+  const leak = sol.search(/\nAnswer:\s*\(?[a-d]\b|PART 2\b|\n\d+\.\s+[A-Z]/);
+  if (leak < 0) return sol;
+  const closing = /(^|\n|\.\s)((?:Hence|Thus|Therefore|So)\b[^\n]*option\s*\(?[a-d]\)?[^\n]*\b(?:correct|right|answer)\b[^\n]*|(?:Hence|Thus|Therefore|So)\b[^\n]*\b(?:correct|right) answer is[^\n]*option[^\n]*|Option [a-d] is (?:the )?correct[^\n]*)/gi;
+  let cut = -1;
+  for (const m of sol.matchAll(closing)) { const end = (m.index ?? 0) + m[0].length; if (end <= leak) cut = end; }
+  return cut > 0 ? sol.slice(0, cut).trimEnd() : sol;
 }

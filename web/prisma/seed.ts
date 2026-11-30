@@ -26,7 +26,7 @@ import { generateBalanced, type ChapterStats } from "./content/gen/v3";
 import { generateBookSets } from "./content/gen/v3/book";
 import { buildClassLibrary } from "../src/lib/library";
 import { cbseQuestions } from "./content/cbse";
-import { standaloneHelpbook, standaloneCbseStem } from "./content/standalone";
+import { standaloneHelpbook, standaloneCbseStem, trimCbseSolution } from "./content/standalone";
 import { HELPBOOK, helpbookRef, solutionWithAnswer, workedSolution, workedFigures } from "./content/helpbook";
 
 const db = new PrismaClient();
@@ -152,7 +152,7 @@ async function main() {
       data: {
         code: q.code, classLevel: q.classLevel, chapterId: ch, skills: q.skills.join(","), type: q.type, difficulty: q.difficulty,
         stem: standaloneCbseStem(q.code, q.stem), options: JSON.stringify(q.options), answer: JSON.stringify(q.answer),
-        solution: q.type === "SHORT" ? q.solution : finishSolution({ type: q.type, options: q.options, answer: q.answer as never, solution: q.solution }),
+        solution: q.type === "SHORT" ? q.solution : finishSolution({ type: q.type, options: q.options, answer: q.answer as never, solution: trimCbseSolution(q.solution) }),
         solutionFigures: q.solutionFigures?.length ? JSON.stringify(q.solutionFigures) : null,
         marks: q.type === "SHORT" ? 2 : 1, timeSec: q.type === "SHORT" ? 180 : 90, figure: q.figure ? JSON.stringify(q.figure) : null,
         source: "CBSE", sourceRef: q.sourceRef, approval: "UNREVIEWED",
