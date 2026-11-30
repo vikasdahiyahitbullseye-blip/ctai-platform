@@ -33,6 +33,24 @@ export async function startPractice(form: FormData) {
   redirect(`/student/play/${attempt.id}`);
 }
 
+/** "Try again" from the solved-questions page: a practice round made of the chosen questions (one, or all the wrong ones). */
+export async function retryQuestions(form: FormData) {
+  const user = await requireUser("STUDENT");
+  const section = await studentSection(user.id);
+  if (!section) throw new Error("Not enrolled");
+  const ids = form.getAll("questionId").map(String).filter(Boolean).slice(0, 30);
+  if (!ids.length) redirect("/student/solved");
+  // Only questions this student has already answered can be retried.
+  const seen = await prisma.response.findMany({ where: { questionId: { in: ids }, attempt: { userId: user.id } }, select: { questionId: true, question: { select: { chapterId: true } } } });
+  const ok = ids.filter((id) => seen.some((s) => s.questionId === id));
+  if (!ok.length) redirect("/student/solved");
+  const chapterIds = [...new Set(seen.map((s) => s.question.chapterId))];
+  const title = ok.length === 1 ? "Try again" : `Try again: ${ok.length} questions`;
+  const a = await prisma.assessment.create({ data: { kind: "PRACTICE", title, classLevel: section.classLevel, blueprint: JSON.stringify({ chapterIds, questionIds: ok }) } });
+  const attempt = await prisma.attempt.create({ data: { userId: user.id, assessmentId: a.id } });
+  redirect(`/student/play/${attempt.id}`);
+}
+
 export async function nextQuestion(attemptId: string) {
   await ownAttempt(attemptId);
   const q = await nextPracticeQuestion(prisma, attemptId);

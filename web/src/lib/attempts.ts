@@ -9,9 +9,10 @@ import { startLevel } from "./chapterMastery";
 export const PRACTICE_LENGTH = 15;
 /** A CBSE book-questions round covers all of the chapter's CBSE questions (up to this many). */
 export const CBSE_ROUND_MAX = 40;
-const roundLength = (bp: PracticeBlueprint) => (bp.source === "CBSE" ? CBSE_ROUND_MAX : PRACTICE_LENGTH);
+/** A "try again" round (questionIds) is exactly the chosen questions; otherwise a CBSE or a normal practice round. */
+const roundLength = (bp: PracticeBlueprint) => (bp.questionIds?.length ? bp.questionIds.length : bp.source === "CBSE" ? CBSE_ROUND_MAX : PRACTICE_LENGTH);
 
-export type PracticeBlueprint = { chapterIds: string[]; skill?: string; source?: "CBSE" };
+export type PracticeBlueprint = { chapterIds: string[]; skill?: string; source?: "CBSE"; questionIds?: string[] };
 
 /** Records (or replaces) an answer. Practice and puzzle answers are graded immediately; tests at submit. */
 export async function saveAnswer(
@@ -168,6 +169,7 @@ export async function markWork(
 export async function practiceSetSize(db: PrismaClient, attemptId: string) {
   const attempt = await db.attempt.findUniqueOrThrow({ where: { id: attemptId }, include: { assessment: true } });
   const bp = JSON.parse(attempt.assessment.blueprint ?? "{}") as PracticeBlueprint;
+  if (bp.questionIds?.length) return bp.questionIds.length;
   const n = await db.question.count({ where: { chapterId: { in: bp.chapterIds }, isPuzzle: false, status: "PUBLISHED", type: { not: "SHORT" }, ...(bp.skill ? { skills: { contains: bp.skill } } : {}), ...(bp.source ? { source: bp.source } : {}) } });
   return Math.min(roundLength(bp), n);
 }
@@ -183,6 +185,12 @@ export async function nextPracticeQuestion(db: PrismaClient, attemptId: string, 
   });
   if (attempt.responses.length >= roundLength(JSON.parse(attempt.assessment.blueprint ?? "{}") as PracticeBlueprint)) return null;
   const bp = JSON.parse(attempt.assessment.blueprint ?? "{}") as PracticeBlueprint;
+  // "Try again" round: the chosen questions, in the order they were chosen.
+  if (bp.questionIds?.length) {
+    const done = new Set(attempt.responses.map((r) => r.questionId));
+    const nextId = bp.questionIds.find((id) => !done.has(id));
+    return nextId ? db.question.findUnique({ where: { id: nextId } }) : null;
+  }
 
   // A round starts at the student's level for these questions (Easy, Medium or Hard, from their answers before this round);
   // inside the round, two right in a row → one step harder, two wrong in a row → one step easier.

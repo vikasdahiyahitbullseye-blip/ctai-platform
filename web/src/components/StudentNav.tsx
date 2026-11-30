@@ -6,6 +6,7 @@ export const STUDENT_NAV = [
   { href: "/student", label: "Home", icon: "🏠" },
   { href: "/student/map", label: "Adventure", icon: "🗺️" },
   { href: "/student/practice", label: "Practice", icon: "🎯" },
+  { href: "/student/solved", label: "Solved questions", icon: "📖" },
   { href: "/student/tests", label: "Homework", icon: "📝" },
   { href: "/student/projects", label: "Projects", icon: "🚀" },
   { href: "/student/games", label: "Games", icon: "🧩" },
