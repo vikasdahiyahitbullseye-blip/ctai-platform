@@ -205,7 +205,7 @@ export function draw(fig: Fig): { w: number; h: number; body: React.ReactNode } 
     }
     case "pictograph": {
       const rowH = 40, labW = 90, iconW = 30, top = 34;
-      const maxIcons = Math.max(...fig.counts);
+      const maxIcons = Math.ceil(Math.max(...fig.counts));
       const w = labW + maxIcons * iconW + 20, h = top + fig.labels.length * rowH + 34;
       return {
         w: Math.max(w, 260), h,
@@ -216,10 +216,15 @@ export function draw(fig: Fig): { w: number; h: number; body: React.ReactNode } 
               <g key={i}>
                 <rect x={4} y={top + i * rowH} width={Math.max(w, 260) - 8} height={rowH - 4} rx={8} fill={i % 2 ? "#f1f5f9" : "#fef3c7"} />
                 <text x={12} y={top + i * rowH + 24} fontSize={13} fontWeight={800} fill={INK}>{l}</text>
-                {Array.from({ length: fig.counts[i] }, (_, k) => <text key={k} x={labW + k * iconW + 14} y={top + i * rowH + 27} fontSize={22} textAnchor="middle">{fig.icon}</text>)}
+                {Array.from({ length: Math.floor(fig.counts[i]) }, (_, k) => <text key={k} x={labW + k * iconW + 14} y={top + i * rowH + 27} fontSize={22} textAnchor="middle">{fig.icon}</text>)}
+                {fig.counts[i] % 1 ? (
+                  <svg x={labW + Math.floor(fig.counts[i]) * iconW} y={top + i * rowH} width={iconW / 2 - 1} height={rowH} overflow="hidden">
+                    <text x={14} y={27} fontSize={22} textAnchor="middle">{fig.icon}</text>
+                  </svg>
+                ) : null}
               </g>
             ))}
-            <g><text x={12} y={h - 10} fontSize={13} fontWeight={800} fill="#7c3aed">Key:</text><text x={58} y={h - 9} fontSize={16} textAnchor="middle">{fig.icon}</text><text x={70} y={h - 10} fontSize={13} fontWeight={800} fill="#7c3aed">= {fig.per}</text></g>
+            <g><text x={12} y={h - 10} fontSize={13} fontWeight={800} fill="#7c3aed">Key:</text><text x={58} y={h - 9} fontSize={16} textAnchor="middle">{fig.icon}</text><text x={70} y={h - 10} fontSize={13} fontWeight={800} fill="#7c3aed">{fig.key ?? `= ${fig.per}`}</text></g>
           </g>
         ),
       };

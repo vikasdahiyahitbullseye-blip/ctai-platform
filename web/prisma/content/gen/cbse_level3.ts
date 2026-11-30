@@ -129,7 +129,7 @@ export const lineIntersections: Family = {
     }
     const m = int(c.r, 3, 6), k = int(c.r, 3, 6);
     const ans = ((m * (m - 1)) / 2) * ((k * (k - 1)) / 2);
-    return item(d, ["ABSTRACT", "DECOMPOSITION"], `${m} parallel lines are crossed by ${k} other parallel lines (the two sets are not parallel to each other). How many parallelograms of ALL sizes are formed in the figure?`, numMcq(c.r, ans, [(m - 1) * (k - 1), ans + m, m * k, ans - k]), sol(`Each parallelogram is made by choosing 2 lines from the first set and 2 lines from the second set.`, [`Ways to choose 2 of ${m}: ${m} × ${m - 1} ÷ 2 = ${(m * (m - 1)) / 2}`, `Ways to choose 2 of ${k}: ${k} × ${k - 1} ÷ 2 = ${(k * (k - 1)) / 2}`], `Total = ${(m * (m - 1)) / 2} × ${(k * (k - 1)) / 2} = ${ans}.`, `So, there are ${ans} parallelograms.`));
+    return item(d, ["ABSTRACT", "DECOMPOSITION"], `${m} parallel lines are crossed by ${k} other parallel lines (the two sets are not parallel to each other). How many parallelograms of ALL sizes do the lines make?`, numMcq(c.r, ans, [(m - 1) * (k - 1), ans + m, m * k, ans - k]), sol(`Each parallelogram is made by choosing 2 lines from the first set and 2 lines from the second set.`, [`Ways to choose 2 of ${m}: ${m} × ${m - 1} ÷ 2 = ${(m * (m - 1)) / 2}`, `Ways to choose 2 of ${k}: ${k} × ${k - 1} ÷ 2 = ${(k * (k - 1)) / 2}`], `Total = ${(m * (m - 1)) / 2} × ${(k * (k - 1)) / 2} = ${ans}.`, `So, there are ${ans} parallelograms.`));
   },
 };
 
@@ -260,7 +260,7 @@ export const rectCount: Family = {
   make(c, d) {
     const r = int(c.r, 1, 4), k = int(c.r, 2, 6);
     const ans = ((r + 1) * r / 2) * ((k + 1) * k / 2);
-    return item(d, ["ABSTRACT", "DECOMPOSITION"], `A rectangle is divided by straight lines into a grid of ${r} row${r > 1 ? "s" : ""} and ${k} columns of equal small squares. How many rectangles of ALL sizes (squares included) are there in the figure?`, numMcq(c.r, ans, [r * k, ans - r * k, (r + 1) * (k + 1), ans + k]), sol(`Every rectangle is fixed by choosing 2 of the ${r + 1} horizontal lines and 2 of the ${k + 1} vertical lines.`, [`Ways to choose 2 horizontal lines: ${r + 1} × ${r} ÷ 2 = ${((r + 1) * r) / 2}`, `Ways to choose 2 vertical lines: ${k + 1} × ${k} ÷ 2 = ${((k + 1) * k) / 2}`], `Total = ${((r + 1) * r) / 2} × ${((k + 1) * k) / 2} = ${ans}.`, `So, there are ${ans} rectangles.`));
+    return item(d, ["ABSTRACT", "DECOMPOSITION"], `A rectangle is divided by straight lines into a grid of ${r} row${r > 1 ? "s" : ""} and ${k} columns of equal small squares. How many rectangles of ALL sizes (squares included) are there in the grid?`, numMcq(c.r, ans, [r * k, ans - r * k, (r + 1) * (k + 1), ans + k]), sol(`Every rectangle is fixed by choosing 2 of the ${r + 1} horizontal lines and 2 of the ${k + 1} vertical lines.`, [`Ways to choose 2 horizontal lines: ${r + 1} × ${r} ÷ 2 = ${((r + 1) * r) / 2}`, `Ways to choose 2 vertical lines: ${k + 1} × ${k} ÷ 2 = ${((k + 1) * k) / 2}`], `Total = ${((r + 1) * r) / 2} × ${((k + 1) * k) / 2} = ${ans}.`, `So, there are ${ans} rectangles.`));
   },
 };
 

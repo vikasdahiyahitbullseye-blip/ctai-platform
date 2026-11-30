@@ -25,7 +25,7 @@ export type Fig =
   | { kind: "arrow"; dir: 0 | 1 | 2 | 3; colour: Colour; alt: string } // 0 up, 1 right, 2 down, 3 left
   | { kind: "dots"; count: number; colour: Colour; shape: "circle" | "square" | "triangle"; alt: string }
   | { kind: "bars"; title: string; labels: string[]; values: number[]; step: number; showValues?: boolean; alt: string }
-  | { kind: "pictograph"; title: string; labels: string[]; counts: number[]; icon: string; per: number; alt: string }
+  | { kind: "pictograph"; title: string; labels: string[]; counts: number[]; icon: string; per: number; key?: string; alt: string } // counts may end in .5 (half symbol); key overrides "= per"
   | { kind: "clock"; h: number; m: number; mirror?: boolean; alt: string }
   | { kind: "cubes"; heights: number[]; colour: Colour; alt: string }
   | { kind: "fraction"; shape: "circle" | "bar" | "grid"; parts: number; shaded: number; colour: Colour; rows?: number; alt: string }
