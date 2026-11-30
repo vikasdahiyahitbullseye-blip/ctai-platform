@@ -4,6 +4,7 @@ import { PILOT } from "./pilot";
 import { FOLDING } from "./folding";
 import { SYMMETRY } from "./symmetry";
 import { TURNING } from "./turning";
+import { SOLIDS } from "./solids";
 
-export const VISUALS: Record<string, Visual> = { ...PILOT, ...FOLDING, ...SYMMETRY, ...TURNING };
+export const VISUALS: Record<string, Visual> = { ...PILOT, ...FOLDING, ...SYMMETRY, ...TURNING, ...SOLIDS };
 export const visualFor = (code: string | null | undefined): Visual | null => (code ? VISUALS[code] ?? null : null);

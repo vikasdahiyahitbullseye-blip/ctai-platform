@@ -275,7 +275,7 @@ V["CBSE-6-CT-06-03"] = {
 }
 
 // =============== Nets ===============
-function netVisual(title: string, cells: Record<string, string>, root: string, intro: string, order: [string[], string][], answer: [string, string], final: string, ans: string): Visual {
+export function netVisual(title: string, cells: Record<string, string>, root: string, intro: string, order: [string[], string][], answer: [string, string], final: string, ans: string): Visual {
   const done = new Set<string>();
   const steps = [step(intro, cubeNet(cells, root, () => 0), { yaw: 0, pitch: 72 })];
   order.forEach(([group, text], k) => {
