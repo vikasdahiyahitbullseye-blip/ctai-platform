@@ -24,6 +24,7 @@ import { finishSolution } from "./content/solution";
 import { generateBank, generateCbseLevel, generateScenario } from "./content/gen";
 import { generateBalanced, type ChapterStats } from "./content/gen/v3";
 import { generateBookSets } from "./content/gen/v3/book";
+import { placeByKind } from "./content/gen/v3/cbseKinds";
 import { buildClassLibrary } from "../src/lib/library";
 import { cbseQuestions } from "./content/cbse";
 import { standaloneHelpbook, standaloneCbseStem, trimCbseSolution } from "./content/standalone";
@@ -163,8 +164,9 @@ async function main() {
 
   // Balanced bank (v3): top every chapter up so that Easy / Medium / Hard are equal, every skill has its share,
   // True/False, Fill-in and Numeric questions reach their minimums and plenty of questions have pictures.
-  // First the help books' "More practice" sets (20 per CT chapter, printed in the new edition), then the top-up.
-  for (const [cls, list] of Object.entries(generateBookSets())) await addQuestions(Number(cls), list, "GENERATED", true);
+  // First the old help-book "More practice" sets, kept only where a chapter's CBSE questions are of the same kind
+  // (moved to that chapter, or dropped: see cbseKinds.ts); the books now print the CBSE questions instead. Then the top-up.
+  for (const [cls, list] of Object.entries(placeByKind(generateBookSets()))) await addQuestions(Number(cls), list, "GENERATED", true);
   const stats: Record<string, ChapterStats> = {};
   const chapterKey = Object.fromEntries(Object.entries(chapterId).map(([k, v]) => [v, k]));
   for (const q of await db.question.findMany({ where: { status: "PUBLISHED", isPuzzle: false }, select: { chapterId: true, difficulty: true, skills: true, type: true, figure: true, optionFigures: true } })) {

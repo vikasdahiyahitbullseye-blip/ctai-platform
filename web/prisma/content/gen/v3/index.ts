@@ -5,6 +5,7 @@
 //   • True/False, Fill-in-the-blank and Numeric questions each reach a minimum (the rest are 4-option MCQs, as in
 //     the CBSE handbooks);
 //   • at least 45% of the chapter's questions have a picture (40% in AI chapters).
+import { kindFits } from "./cbseKinds";
 import type { SeedQuestion } from "../../types";
 import { R } from "../util";
 import { type D, type Engine, type QType, type Theme, render, supports } from "./core";
@@ -76,6 +77,9 @@ export function generateBalanced(have: Record<string, ChapterStats>): Record<num
       const wantPic = def.pic > 0;
       let engines = enginesFor(t, skill).filter((e) => (used[e.id] ?? 0) < cap);
       if (!engines.length) engines = enginesFor(t, skill);
+      // Prefer the kinds of question this chapter's CBSE handbook asks (see cbseKinds.ts).
+      const fitting = engines.filter((e) => kindFits(e.id, t.cls, t.part, t.ch));
+      if (fitting.length) engines = fitting;
       if (wantPic && engines.some((e) => e.pic !== "never")) engines = engines.filter((e) => e.pic !== "never");
       if (!engines.length) engines = enginesFor(t);
       let made = false;
