@@ -18,9 +18,13 @@ export type PanelObj = Base & {
   kind: "panel"; parent?: string; at?: Vec3; axis?: "x" | "z"; angle?: number;
   x0?: number; z0?: number; w: number; h: number; color?: string; back?: string; text?: string; textColor?: string;
   holes?: [number, number][]; cells?: { x: number; z: number; color: string }[]; lift?: number; grid?: boolean;
+  /** Half-circle or circle cuts: centre (panel units), radius, start angle and sweep in degrees (0° = +x, 90° = towards −z). */
+  arcs?: [number, number, number, number, number][];
+  /** Transparent sheet: the paper is see-through, its coloured cells are not. */
+  clearPaper?: boolean;
 };
 export type SolidObj = Base & {
-  kind: "solid"; shape: "prism" | "pyramid" | "cone" | "cylinder" | "sphere" | "lshape";
+  kind: "solid"; shape: "prism" | "pyramid" | "cone" | "cylinder" | "sphere" | "lshape" | "pointer";
   pos: Vec3; size: Vec3; rot?: Vec3; color?: string; dots?: Vec3[];
   /** Colours by the direction a face points (after `rot`): top, bottom, front (+z), back, right (+x), left. Sloping faces count as the side they lean to. */
   shade?: Partial<Record<FaceName, string>>;
@@ -29,6 +33,16 @@ export type SolidObj = Base & {
 export type CardObj = Base & {
   kind: "card"; pos: Vec3; w: number; h: number; spin?: number; flipX?: number; flipY?: number; yaw?: number;
   text?: string; pixels?: string[]; flag?: boolean; color?: string; ink?: string;
+  /** Filled shapes drawn on the card; points in card units 0…1 (x to the right, y downwards). */
+  shapes?: { pts: [number, number][]; color?: string; stroke?: string; open?: boolean; width?: number }[];
+  /** Folding the card about its own centre lines (degrees): `foldX` about the horizontal line, `foldY` about the vertical line; applied before `spin`. */
+  foldX?: number; foldY?: number;
+  /** Grid lines [columns, rows]; `dots` are punched holes (centres, card units). */
+  grid?: [number, number]; dots?: [number, number][];
+  /** A clock face with numbers; `hand` draws only a clock hand pointing at 12 (turn it with `spin`). */
+  dial?: boolean; hand?: boolean;
+  /** No background or border (for a hand or a shape laid over another card). */
+  clear?: boolean;
 };
 /** A thin rectangle: a mirror, a cutting plane or a shadow wall. */
 export type PlaneObj = Base & { kind: "plane"; pos: Vec3; rot?: Vec3; w: number; h: number; color?: string };

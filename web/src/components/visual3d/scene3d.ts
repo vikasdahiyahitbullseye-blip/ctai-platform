@@ -6,7 +6,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { VIEWS, type Camera, type Obj, type Step, type FaceName } from "@/lib/visual3d";
 
 const INK = "#1f2340";
-const ANIM = new Set(["pos", "rot", "angle", "opacity", "at", "spin", "flipX", "flipY", "yaw", "points", "from", "to", "size"]);
+const ANIM = new Set(["pos", "rot", "angle", "opacity", "at", "spin", "flipX", "flipY", "yaw", "foldX", "foldY", "points", "from", "to", "size"]);
 const structKey = (o: Obj) => JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k]) => !ANIM.has(k))));
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const rad = THREE.MathUtils.degToRad;
@@ -170,8 +170,22 @@ export class Scene3D {
     // fit the bounding sphere into the narrower of the two viewing angles (wide boxes: height, phones: width)
     const vHalf = rad(this.camera.fov / 2);
     const hHalf = Math.atan(Math.tan(vHalf) * this.camera.aspect);
-    const dist = (size / 2 / Math.sin(Math.min(vHalf, hHalf))) * 1.02 / (c.zoom ?? 1);
-    const pos = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(centre);
+    const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    let dist = (size / 2 / Math.sin(Math.min(vHalf, hHalf))) * 1.02;
+    if (!box.isEmpty()) {
+      // fit what the camera actually sees: the box corners measured along the screen's right and up directions
+      const right = new THREE.Vector3(0, 1, 0).cross(dir).normalize();
+      if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+      const up = dir.clone().cross(right).normalize();
+      let ex = 0, ey = 0, ez = 0;
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+        const p = new THREE.Vector3(x, y, z).sub(centre);
+        ex = Math.max(ex, Math.abs(p.dot(right))); ey = Math.max(ey, Math.abs(p.dot(up))); ez = Math.max(ez, Math.abs(p.dot(dir)));
+      }
+      dist = Math.max(ex / Math.tan(hHalf), ey / Math.tan(vHalf)) * 1.18 + ez * 0.5;
+    }
+    dist /= c.zoom ?? 1;
+    const pos = dir.multiplyScalar(dist).add(centre);
     return [pos, centre];
   }
 
@@ -252,8 +266,9 @@ export class Scene3D {
         const frame = new THREE.Group();
         const x0 = o.x0 ?? 0, z0 = o.z0 ?? 0, lift = o.lift ?? 0;
         const geom = new THREE.BoxGeometry(o.w, 0.03, o.h);
-        const top = glowMat(o.color ?? "#fde68a");
-        const under = mat(o.back ?? o.color ?? "#fde68a");
+        const clear = o.clearPaper ? { transparent: true, opacity: 0.28, depthWrite: false } : {};
+        const top = o.clearPaper ? mat(o.color ?? "#f8fafc", clear) : glowMat(o.color ?? "#fde68a");
+        const under = mat(o.back ?? o.color ?? "#fde68a", clear);
         const mesh = new THREE.Mesh(geom, [under, under, top, under, under, under]);
         mesh.position.set(x0 + o.w / 2, lift, z0 + o.h / 2);
         const e = edges(geom);
@@ -270,6 +285,10 @@ export class Scene3D {
         for (const [hx, hz] of o.holes ?? []) for (const side of [1, -1] as const) {
           onFace(new THREE.Mesh(new THREE.CircleGeometry(0.2, 28), new THREE.MeshBasicMaterial({ color: INK })), x0 + hx, z0 + hz, side);
           onFace(new THREE.Mesh(new THREE.RingGeometry(0.2, 0.25, 28), new THREE.MeshBasicMaterial({ color: "#ffffff" })), x0 + hx, z0 + hz, side);
+        }
+        for (const [ax, az, r, a0, sweep] of o.arcs ?? []) for (const side of [1, -1] as const) {
+          const disc = new THREE.Mesh(new THREE.CircleGeometry(r, 40, rad(a0), rad(sweep)), new THREE.MeshBasicMaterial({ color: "#ffffff", side: THREE.DoubleSide }));
+          disc.position.set(x0 + ax, lift + side * 0.02, z0 + az); disc.rotation.x = -Math.PI / 2; frame.add(disc);
         }
         if (o.text) for (const side of [1, -1] as const) {
           const p = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(o.w, o.h) * 0.8, Math.min(o.w, o.h) * 0.8), new THREE.MeshBasicMaterial({ map: textTex(o.text, o.textColor), transparent: true }));
@@ -292,7 +311,11 @@ export class Scene3D {
         } else if (o.shape === "pyramid") geom = new THREE.ConeGeometry(w / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4).translate(0, h / 2, 0);
         else if (o.shape === "cone") geom = new THREE.ConeGeometry(w / 2, h, 48).translate(0, h / 2, 0);
         else if (o.shape === "cylinder") geom = new THREE.CylinderGeometry(w / 2, w / 2, h, 48).translate(0, h / 2, 0);
-        else geom = new THREE.SphereGeometry(w / 2, 40, 24).translate(0, w / 2, 0);
+        else if (o.shape === "pointer") {
+          // a flat arrow lying on the floor, pointing to -z ("North" in a top view); turn it with rot [0, angle, 0]
+          const s = new THREE.Shape([new THREE.Vector2(0, d / 2), new THREE.Vector2(w / 2, 0), new THREE.Vector2(w / 5, 0), new THREE.Vector2(w / 5, -d / 2), new THREE.Vector2(-w / 5, -d / 2), new THREE.Vector2(-w / 5, 0), new THREE.Vector2(-w / 2, 0)]);
+          geom = new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2);
+        } else geom = new THREE.SphereGeometry(w / 2, 40, 24).translate(0, w / 2, 0);
         let mesh: THREE.Mesh;
         if (o.shade) {
           // colour every triangle by the direction it faces once the solid is turned
@@ -318,7 +341,29 @@ export class Scene3D {
       }
       case "card": {
         const tex = canvasTexture((c, w, h) => {
-          c.fillStyle = o.color ?? "#ffffff"; c.fillRect(0, 0, w, h);
+          if (!o.clear) { c.fillStyle = o.color ?? "#ffffff"; c.fillRect(0, 0, w, h); }
+          for (const sh of o.shapes ?? []) {
+            c.beginPath(); sh.pts.forEach(([x, y], k) => (k ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h)));
+            if (!sh.open) { c.closePath(); c.fillStyle = sh.color ?? "#a5b4fc"; c.fill(); }
+            c.strokeStyle = sh.stroke ?? INK; c.lineWidth = sh.width ?? 6; c.lineJoin = "round"; c.lineCap = "round"; c.stroke();
+          }
+          if (o.grid) {
+            const [gc, gr] = o.grid; c.strokeStyle = "#64748b"; c.lineWidth = 4;
+            for (let k = 1; k < gc; k++) { c.beginPath(); c.moveTo((k / gc) * w, 0); c.lineTo((k / gc) * w, h); c.stroke(); }
+            for (let k = 1; k < gr; k++) { c.beginPath(); c.moveTo(0, (k / gr) * h); c.lineTo(w, (k / gr) * h); c.stroke(); }
+          }
+          for (const [x, y] of o.dots ?? []) { c.fillStyle = INK; c.beginPath(); c.arc(x * w, y * h, Math.min(w, h) * 0.06, 0, Math.PI * 2); c.fill(); }
+          if (o.dial) {
+            c.strokeStyle = INK; c.lineWidth = 8; c.beginPath(); c.arc(w / 2, h / 2, w * 0.46, 0, Math.PI * 2); c.stroke();
+            c.fillStyle = INK; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `700 ${w * 0.085}px Inter, system-ui, sans-serif`;
+            for (let k = 1; k <= 12; k++) { const a = (k / 12) * Math.PI * 2; c.fillText(String(k), w / 2 + Math.sin(a) * w * 0.37, h / 2 - Math.cos(a) * h * 0.37); }
+            c.beginPath(); c.arc(w / 2, h / 2, w * 0.025, 0, Math.PI * 2); c.fill();
+          }
+          if (o.hand) {
+            c.strokeStyle = o.ink ?? "#e11d48"; c.lineWidth = w * 0.03; c.lineCap = "round";
+            c.beginPath(); c.moveTo(w / 2, h / 2); c.lineTo(w / 2, h * 0.16); c.stroke();
+            c.fillStyle = o.ink ?? "#e11d48"; c.beginPath(); c.moveTo(w / 2, h * 0.1); c.lineTo(w * 0.46, h * 0.2); c.lineTo(w * 0.54, h * 0.2); c.closePath(); c.fill();
+          }
           if (o.pixels) {
             const rows = o.pixels.length, cols = o.pixels[0].length, cw = w / cols, ch = h / rows;
             o.pixels.forEach((row, r) => [...row].forEach((ch2, k) => { c.fillStyle = ch2 === "#" ? INK : "#ffffff"; c.fillRect(k * cw, r * ch, cw, ch); c.strokeStyle = "#94a3b8"; c.lineWidth = 3; c.strokeRect(k * cw, r * ch, cw, ch); }));
@@ -332,7 +377,7 @@ export class Scene3D {
             while (c.measureText(o.text).width > w * 0.92 && size > 12) { size -= 4; c.font = `800 ${size}px Inter, system-ui, sans-serif`; }
             c.fillText(o.text, w / 2, h / 2);
           }
-          c.strokeStyle = "#cbd5e1"; c.lineWidth = 6; c.strokeRect(0, 0, w, h);
+          if (!o.clear) { c.strokeStyle = "#cbd5e1"; c.lineWidth = 6; c.strokeRect(0, 0, w, h); }
         }, 512, Math.round(512 * (o.h / o.w)));
         const inner = new THREE.Mesh(new THREE.PlaneGeometry(o.w, o.h), new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, transparent: true }));
         inner.name = "card";
@@ -391,7 +436,8 @@ export class Scene3D {
         g.position.set(...o.pos);
         g.rotation.set(0, rad(o.yaw ?? 0), 0);
         const inner = g.getObjectByName("card")!;
-        inner.rotation.set(0, 0, -rad(o.spin ?? 0));
+        inner.rotation.order = "ZYX";
+        inner.rotation.set(rad(o.foldX ?? 0), rad(o.foldY ?? 0), -rad(o.spin ?? 0));
         inner.scale.set(o.flipX ?? 1, o.flipY ?? 1, 1);
         break;
       }
