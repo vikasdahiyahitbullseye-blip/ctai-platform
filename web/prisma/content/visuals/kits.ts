@@ -175,3 +175,36 @@ export const dia = (cx: number, cy: number, s: number, color = "#6b7280"): Shape
 export const circ = (cx: number, cy: number, r: number, color = "#1d4ed8", stroke = color): Shape => ({ pts: circlePts(cx, cy, r, 40), color, stroke });
 export const rectS = (x0: number, y0: number, x1: number, y1: number, color = "rgba(255,255,255,0.55)", stroke = INKC): Shape => ({ pts: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], color, stroke });
 export const path = (pts: [number, number][], stroke = INKC, width = 7): Shape => ({ pts, open: true, stroke, width });
+
+/** Rotates card-unit points about the card centre (degrees, clockwise on screen). */
+export const rotPts = (pts: [number, number][], deg: number): [number, number][] => {
+  const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return pts.map(([x, y]) => [0.5 + (x - 0.5) * c - (y - 0.5) * s, 0.5 + (x - 0.5) * s + (y - 0.5) * c] as [number, number]);
+};
+/** Folds a flat cut-out along a line through its centre at `deg` from vertical (clockwise); the left side of the line moves. */
+export function cardFoldAt(id: string, shapes: Shape[], deg: number, t: number, pos: Vec3 = [0, 1.2, 0], size = 2.2): Obj[] {
+  const turned = shapes.map((s) => ({ ...s, pts: rotPts(s.pts, -deg) }));
+  const objs = cardFold(id, turned, "v", "left", t, pos, size, false).map((o) => ({ ...(o as CardObj), spin: deg }));
+  return [...objs, symLine(`${id}-line`, deg, [pos[0], pos[1], pos[2] + 0.02], size + 0.3)];
+}
+
+/** Paper folded in half `folds` times: a stack of layers (doubling each time), each `w` wide after halving. */
+export function layerStack(folds: number, full = 4, depth = 1.6, color = "#bfdbfe"): Obj[] {
+  const n = 2 ** folds, w = full / 2 ** folds;
+  return Array.from({ length: 16 }, (_, k): Obj => ({ id: `ly${k}`, kind: "cube", pos: [-w / 2, k * 0.09, -depth / 2], size: [w, 0.06, depth], color, opacity: k < n ? 1 : 0 }));
+}
+
+/**
+ * A square sheet folded twice with the BOTTOM-LEFT quarter kept: the right half folds over it (`tr`) and the top half
+ * folds down over it (`top`). Holes are cells of that quarter (x from the left, y from the quarter's top edge = the fold).
+ */
+export function quadFoldBL(n: number, holes: [number, number][], tr: number, top: number, color = "#f8fafc"): Obj[] {
+  const p = (id: string, extra: Partial<PanelObj>): PanelObj => ({ id, kind: "panel", w: n, h: n, color, back: color, grid: true, ...extra } as PanelObj);
+  const h = (f: (x: number, y: number) => [number, number]) => holes.map(([x, y]) => f(x + 0.5, y + 0.5));
+  return [
+    p("Q", { holes: h((x, y) => [x, y]) }),
+    p("QR", { parent: "Q", at: [n, 0, 0], axis: "z", angle: 180 * tr, lift: -0.04, holes: h((x, y) => [n - x, y]) }),
+    p("QT", { parent: "Q", at: [0, 0, 0], axis: "x", angle: 180 * top, z0: -n, lift: -0.08, holes: h((x, y) => [x, n - y]) }),
+    p("QRT", { parent: "QR", at: [0, 0, 0], axis: "x", angle: -180 * top, z0: -n, lift: 0.12, holes: h((x, y) => [n - x, n - y]) }),
+  ];
+}

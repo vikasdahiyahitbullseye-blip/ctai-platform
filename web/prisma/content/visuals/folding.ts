@@ -1,7 +1,7 @@
 // Paper folding, punching and transparent-sheet questions (help books and CBSE).
 import type { Obj, Visual } from "../../../src/lib/visual3d";
 import { step } from "./build";
-import { foldSheet, quadFold, label, unfoldMarks, cardFold, circlePts, regular, rectS, path, tri, sq, dia, circ, type Mark, type Shape } from "./kits";
+import { foldSheet, quadFold, quadFoldBL, label, unfoldMarks, cardFold, cardFoldAt, layerStack, circlePts, regular, rectS, path, tri, sq, dia, circ, SHAPES, type Mark, type Shape } from "./kits";
 import type { PanelObj } from "../../../src/lib/visual3d";
 
 const V: Record<string, Visual> = {};
@@ -265,6 +265,177 @@ V["CBSE-4-CT-11-03"] = {
       step("Sheet X is transparent with a drop shape on it. The **right half** folds over onto the **left half** along the dotted line.", f(0), { view: "front" }),
       step("The round end of the drop is on the right half; it turns over with the paper…", f(0.5), { yaw: -30, pitch: 15 }),
       step("…and lands, mirrored, on the left half. The pointed lines of the drop stay where they are, and the curve now sits **over them** near the fold, like a 'V' inside a semicircle.\n\n**Answer: option a.**", f(1), { view: "front" }),
+    ];
+  })(),
+};
+
+// ----- CBSE Class 5 · Symmetrical Designs -----
+V["CBSE-5-CT-10-01"] = {
+  title: "Unfolding a transparent sheet",
+  steps: (() => {
+    const W = 9;
+    const letters: Shape[] = [rectS(0.05, 0.12, 0.95, 0.9, "rgba(255,255,255,0.6)"),
+      path(circlePts(0.5, 0.56, 0.22, 48), "#1f2340", W),
+      path([[0.3, 0.82], [0.5, 0.3], [0.7, 0.82]], "#1f2340", W), path([[0.39, 0.6], [0.61, 0.6]], "#1f2340", W),
+      path([[0.32, 0.26], [0.68, 0.26]], "#1f2340", W), path([[0.5, 0.26], [0.5, 0.86]], "#1f2340", W)];
+    const f = (t: number) => cardFold("x", letters, "v", "right", t);
+    return [
+      step("The sheet is transparent and **symmetrical**, and it is folded in half: what we see is the left half with the right half lying exactly on top of it.", f(1), { view: "front" }),
+      step("Unfold it: the right half is the **mirror image** of the left half, so each stroke is copied across the fold.", f(0.5), { yaw: -30, pitch: 15 }),
+      step("Now look at the whole sheet: the strokes make **O** (a full circle), **A** (two slanting legs and a bar) and **T** (a top bar and a stem on the fold). All three letters are symmetrical about the fold.", f(0), { view: "front" }),
+      step("**N** is not symmetrical about an upright line, so it cannot be one of the letters on the sheet.\n\n**Answer: option a, N.**", f(0), { view: "front" }),
+    ];
+  })(),
+};
+V["CBSE-5-CT-10-03"] = {
+  title: "Folding a long sheet into a square",
+  steps: (() => {
+    const a = (t: number) => foldSheet({ cols: 4, rows: 1, dir: "v", at: 2, move: "second", t, color: "#e0f2fe", back: "#7dd3fc", id: "a" });
+    const b = (t: number) => foldSheet({ cols: 2, rows: 1, dir: "v", at: 1, move: "second", t, color: "#7dd3fc", back: "#0284c7", id: "b" });
+    return [
+      step("The sheet is **60 m long** and **15 m wide**. A square needs all sides equal, so we must make the length 15 m.", [...a(0), label("L", "60 m", [0, 0.5, -0.5]), label("Wd", "15 m", [-2.6, 0.3, 0.5])], { yaw: 0, pitch: 70 }),
+      step("**Fold 1:** fold it in half along its length: 60 ÷ 2 = **30 m** long, still 15 m wide — a rectangle, not yet a square.", [...a(1), label("L", "30 m", [-1, 0.5, -0.5])], { yaw: 0, pitch: 70 }),
+      step("**Fold 2:** fold it in half again: 30 ÷ 2 = **15 m** long and 15 m wide.", b(0.6), { yaw: 20, pitch: 45 }),
+      step("All sides are now 15 m: a **square**. It took **2** folds.\n\n**Answer: option c, 2.**", [...b(1), label("S", "15 m × 15 m", [-0.5, 0.6, -0.5])], { yaw: 0, pitch: 70 }),
+    ];
+  })(),
+};
+V["CBSE-5-CT-10-04"] = {
+  title: "Cutting a folded sheet",
+  steps: (() => {
+    const G = "#6b7280";
+    const whole: Shape[] = [rectS(0.1, 0.1, 0.9, 0.9, G, "#1f2340")];
+    const cut: Shape[] = [{ pts: [[0.22, 0.1], [0.78, 0.1], [0.78, 0.42], [0.9, 0.42], [0.9, 0.9], [0.74, 0.9], [0.74, 0.78], [0.26, 0.78], [0.26, 0.9], [0.1, 0.9], [0.1, 0.42], [0.22, 0.42]], color: G }];
+    return [
+      step("We start with a **grey square sheet** of paper, lying flat. The dotted line down the middle is where it will be folded.", cardFold("g", whole, "v", "right", 0), { view: "front" }),
+      step("The sheet is folded in half: the **right half** turns over onto the left half.", cardFold("g", whole, "v", "right", 0.6), { yaw: -25, pitch: 15 }),
+      step("Two pieces are cut from the folded half (through **both** layers): a corner at the **top-left** (the outer edge) and a piece at the **bottom next to the fold**.", cardFold("c", cut, "v", "right", 1), { view: "front" }),
+      step("Unfold it: each cut is copied as a **mirror image** across the fold.", cardFold("c", cut, "v", "right", 0.5), { yaw: -25, pitch: 15 }),
+      step("The top-left cut appears at **both top corners**, and the cut next to the fold becomes **one wide notch in the middle of the bottom**. That is shape **b**.\n\n**Answer: option b.**", cardFold("c", cut, "v", "right", 0), { view: "front" }),
+    ];
+  })(),
+};
+V["CBSE-5-CT-10-09"] = {
+  title: "Folding a transparent sheet",
+  steps: (() => {
+    const tr = (x: number, y: number): Shape => ({ pts: [[x - 0.06, y - 0.1], [x + 0.07, y], [x - 0.06, y + 0.1]], color: "rgba(0,0,0,0)", stroke: "#1f2340", width: 7 });
+    const sh: Shape[] = [rectS(0.05, 0.1, 0.95, 0.9), tr(0.82, 0.27), tr(0.18, 0.72)];
+    const f = (t: number) => cardFold("t", sh, "v", "right", t);
+    return [
+      step("The transparent sheet has two triangles, both pointing **right**. The **right half** folds over the left half along the dotted line (as the arrow shows).", f(0), { view: "front" }),
+      step("The lower triangle is on the left half: it **does not move**. The upper triangle is on the right half: it turns over with the paper…", f(0.5), { yaw: -30, pitch: 15 }),
+      step("…and lands as its **mirror image**, now pointing **left**. Folded sheet: top triangle points left, bottom triangle points right.\n\n**Answer: option c.**", f(1), { view: "front" }),
+    ];
+  })(),
+};
+V["CBSE-5-CT-10-10"] = {
+  title: "Two folds and a hole",
+  steps: [
+    step("The square is folded twice: first the **right half** goes over the left half (step 1), then the **top half** comes down over the bottom (step 2). A hole is punched in the corner of the packet **next to the vertical fold and near the bottom edge** (step 3).", quadFoldBL(2, [[1, 1]], 1, 1), TOP),
+    step("Unfold in reverse order. First open the top half: the hole is copied above the horizontal fold, so the two holes are near the **top and bottom edges**.", quadFoldBL(2, [[1, 1]], 1, 0.45), SIDE),
+    step("Two holes, one near the top edge and one near the bottom edge.", quadFoldBL(2, [[1, 1]], 1, 0), TOP),
+    step("Now open the right half: both holes are copied across the vertical fold. They stay **close to the vertical middle line**.", quadFoldBL(2, [[1, 1]], 0.45, 0), SIDE),
+    step("Four holes, all near the middle line, near the top and bottom edges. That is option **a**.\n\n**Answer: option a.**", quadFoldBL(2, [[1, 1]], 0, 0), TOP),
+  ],
+};
+
+// ----- folding without a picture: layers double -----
+function layerVisual(title: string, folds: number, intro: string, end: string, unfold?: { cols: number; holes: [number, number][] }): Visual {
+  const steps = [step(intro, layerStack(0), SIDE)];
+  for (let k = 1; k <= folds; k++) steps.push(step(`**Fold ${k}:** the packet is half as wide and has **${2 ** k} layers** (${Array(k).fill(2).join(" × ")} = ${2 ** k}).`, layerStack(k), SIDE));
+  const h = unfold ? Math.max(1.6, Math.max(...unfold.holes.map(([, y]) => y)) + 0.4) : 1.6;
+  if (unfold) steps.push(step(end, [{ id: "open", kind: "panel", w: unfold.cols, h, x0: -unfold.cols / 2, z0: -h / 2, color: "#bfdbfe", back: "#bfdbfe", holes: unfold.holes }], { yaw: 0, pitch: 70 }));
+  else steps.push(step(end, layerStack(folds), SIDE));
+  return { title, steps };
+}
+const holeRow = (n: number, rows = 1): [number, number][] => Array.from({ length: n * rows }, (_, k) => [-n / 2 + (k % n) + 0.5 + n / 2, rows === 1 ? 0.8 : 0.4 + 0.8 * Math.floor(k / n)]);
+V["HB-3-CT-08-18"] = layerVisual("Holes after two folds", 2, "One sheet of paper: **1 layer**.", "One punch goes through all **4 layers**, so opening the paper shows **4 holes**.\n\n**Answer: option c, 4.**", { cols: 4, holes: holeRow(4) });
+V["HB-5-CT-07-7"] = layerVisual("Layers after four folds", 4, "One sheet of paper: **1 layer**. Each fold puts one half on top of the other, so it **doubles** the layers.", "After 4 folds: 2 × 2 × 2 × 2 = **16 layers**.\n\n**Answer: option c, 16.**");
+V["HB-5-CT-07-8"] = layerVisual("Holes in a folded strip", 3, "A long strip: **1 layer**. Each fold doubles the layers.", "One punch goes through all **8 layers**. Open the strip: **8 holes**.\n\n**Answer: option a, 8.**", { cols: 8, holes: holeRow(8) });
+V["HB-5-CT-10-19"] = layerVisual("Holes after three folds", 3, "One sheet: **1 layer**. Each fold doubles the layers.", "Each punch goes through **8 layers** and makes 8 holes. Two punches: 2 × 8 = **16 holes**.\n\n**Answer: option a, 16.**", { cols: 8, holes: holeRow(8, 2) });
+V["HB-5-CT-10-20"] = layerVisual("Holes after two folds", 2, "One sheet: **1 layer**. Each fold doubles the layers.", "Each punch goes through **4 layers** and makes 4 holes. Three punches: 3 × 4 = **12 holes**.\n\n**Answer: option d, 12.**", { cols: 4, holes: holeRow(4, 3) });
+
+// ----- folding into identical halves (lines of symmetry) -----
+const blue = "#bfdbfe";
+const shp = (name: string): Shape[] => [{ pts: SHAPES[name], color: blue }];
+V["HB-4-CT-05-17"] = {
+  title: "Folding a rectangle into halves",
+  steps: [
+    step("A fold gives **two identical halves** only if one half lies exactly on the other. Try the rectangle's folds one by one.", cardFoldAt("r", shp("rectangle"), 0, 0), { view: "front" }),
+    step("**Fold 1** — across the middle, top to bottom: the halves match ✓.", cardFoldAt("r", shp("rectangle"), 0, 1), { view: "front" }),
+    step("**Fold 2** — along the middle the long way: the halves match ✓.", cardFoldAt("r2", shp("rectangle"), 90, 1), { view: "front" }),
+    step("**A diagonal** does not work: the folded half sticks out past the other half ✗.", cardFoldAt("r3", shp("rectangle"), 61, 1), { view: "front" }),
+    step("So a rectangle that is not a square has only **2** such folds.\n\n**Answer: option b, 2.**", cardFoldAt("r", shp("rectangle"), 0, 0), { view: "front" }),
+  ],
+};
+V["HB-4-CT-05-18"] = {
+  title: "Folding a triangle into halves",
+  steps: [
+    step("This triangle has **two equal sides**. Which folds give two identical halves?", cardFoldAt("t", shp("isosceles"), 0, 0), { view: "front" }),
+    step("Fold from the corner **between the two equal sides** down to the middle of the opposite side: the halves match exactly ✓.", cardFoldAt("t", shp("isosceles"), 0, 1), { view: "front" }),
+    step("Any other fold, for example through another corner, gives halves of different shapes ✗.", cardFoldAt("t2", shp("isosceles"), 55, 1), { view: "front" }),
+    step("Only **1** fold works.\n\n**Answer: option b, 1.**", cardFoldAt("t", shp("isosceles"), 0, 0), { view: "front" }),
+  ],
+};
+function symCount(id: string, title: string, shape: string, lines: number[], groups: string, ans: string): Visual {
+  const lineObjs = (k: number) => lines.slice(0, k).map((d, i) => ({ ...cardFoldAt(`${id}L${i}`, shp(shape), d, 0)[2], id: `${id}l${i}` }));
+  const base = (i: number, t: number) => cardFoldAt(`${id}f${i}`, shp(shape), lines[i], t).slice(0, 2);
+  return {
+    title,
+    steps: [
+      step(`Find every straight line we can fold the ${shape} along so that the two halves **match exactly**.`, [...base(0, 0)], { view: "front" }),
+      ...lines.map((d, i) => step(`Fold line **${i + 1}**: the halves match ✓.`, [...base(i, 1), ...lineObjs(i + 1)], { view: "front" })),
+      step(`${groups}\n\n**Answer: ${ans}.**`, [...base(0, 0), ...lineObjs(lines.length)], { view: "front" }),
+    ],
+  };
+}
+V["HB-5-CT-10-9"] = symCount("sq", "Folding a square", "square", [0, 90, 45, 135], "2 lines through the middles of opposite sides + 2 diagonals = **4** ways.", "option d, 4");
+V["HB-5-CT-10-10"] = symCount("hx", "Folding a hexagon", "hexagon", [0, 60, 120, 90, 30, 150], "3 lines through opposite corners + 3 lines through the middles of opposite sides = **6** ways.", "option d, 6");
+V["CBSE-4-CT-05-09"] = {
+  title: "Folding a rhombus again and again",
+  steps: [
+    step("A rhombus (not a square) is folded so that both halves match each time. How many times can we keep doing it?", cardFoldAt("rh", shp("rhombus"), 0, 0), { view: "front" }),
+    step("**Fold 1:** along the long diagonal — both halves match. The folded paper is a **triangle with two equal sides**.", cardFoldAt("rh", shp("rhombus"), 0, 1), { view: "front" }),
+    step("**Fold 2:** that triangle folds in half along its line of symmetry — the halves match again. Now it is a triangle with **three different sides**.", cardFoldAt("tri", [{ pts: [[0.5, 0.06], [0.8, 0.5], [0.5, 0.94]], color: blue }], 90, 1), { view: "front" }),
+    step("A triangle with all sides different has **no** fold that gives matching halves. So the most is **2** folds.\n\n**Answer: option c, 2.**", cardFoldAt("tri2", [{ pts: [[0.5, 0.06], [0.8, 0.5], [0.5, 0.5]], color: blue }], 0, 0), { view: "front" }),
+  ],
+};
+V["CBSE-5-CT-07-04"] = {
+  title: "Folding a pentagon in half",
+  steps: [
+    step("A regular pentagon can be folded in half only along a **line of symmetry**: from a corner to the middle of the opposite side.", cardFoldAt("p", shp("pentagon"), 0, 0), { view: "front" }),
+    step("**Fold 1:** the halves match exactly ✓. The folded paper is half a pentagon: a shape with 4 sides of **different** lengths.", cardFoldAt("p", shp("pentagon"), 0, 1), { view: "front" }),
+    step("This new shape has no line of symmetry, so it cannot be folded into two matching halves, and the paper cannot be unfolded. Only **1** fold is possible.\n\n**Answer: option b, 1.**", cardFoldAt("p", shp("pentagon"), 0, 1), { view: "front", zoom: 1.2 }),
+  ],
+};
+V["CBSE-5-CT-10-05"] = {
+  title: "Folding a circle in half",
+  steps: [
+    step("A circle folds into two equal halves whenever the fold goes through its **centre**.", cardFoldAt("c", [{ pts: SHAPES.circle, color: blue }], 0, 1), { view: "front" }),
+    step("Turn the fold line a little: it still goes through the centre, and the halves still match.", cardFoldAt("c", [{ pts: SHAPES.circle, color: blue }], 40, 1), { view: "front" }),
+    step("And again — any angle works.", cardFoldAt("c", [{ pts: SHAPES.circle, color: blue }], 110, 1), { view: "front" }),
+    step("There are **endlessly many** lines through the centre, so far **more than 100** ways.\n\n**Answer: option d, more than 100.**", cardFoldAt("c", [{ pts: SHAPES.circle, color: blue }], 160, 0), { view: "front" }),
+  ],
+};
+V["HB-5-CT-10-5"] = {
+  title: "Which rectangle folds into a square?",
+  steps: (() => {
+    const f = (t: number) => foldSheet({ cols: 8, rows: 4, dir: "v", at: 4, move: "second", t, color: "#e0f2fe", back: "#7dd3fc" });
+    return [
+      step("Folding in half **halves the longer side**. For a square, half of the longer side must equal the shorter side. Try **8 cm by 4 cm**.", [...f(0), label("a", "8 cm", [0, 0.4, -0.6]), label("b", "4 cm", [-4.6, 0.3, 2])], { yaw: 0, pitch: 70 }),
+      step("Fold it in half…", f(0.5), SIDE),
+      step("…it becomes **4 cm by 4 cm**: a square ✓. (6 × 4 → 3 × 4, 9 × 6 → 4.5 × 6, 10 × 6 → 5 × 6 are not squares.)\n\n**Answer: option c, 8 cm by 4 cm.**", [...f(1), label("s", "4 cm × 4 cm", [-2, 0.5, -0.6])], { yaw: 0, pitch: 70 }),
+    ];
+  })(),
+};
+V["HB-5-CT-10-6"] = {
+  title: "Which cloth folds into a square?",
+  steps: (() => {
+    const f = (t: number) => foldSheet({ cols: 14, rows: 7, dir: "v", at: 7, move: "second", t, color: "#fce7f3", back: "#f9a8d4", grid: false });
+    return [
+      step("Folding in half halves the longer side; for a square it must then equal the shorter side. Try **14 cm by 7 cm**.", [...f(0), label("a", "14 cm", [0, 0.5, -0.8]), label("b", "7 cm", [-7.8, 0.4, 3.5])], { yaw: 0, pitch: 70 }),
+      step("Fold it in half…", f(0.5), SIDE),
+      step("…14 ÷ 2 = 7: it becomes **7 cm by 7 cm**, a square ✓. (10 × 4 → 5 × 4, 15 × 9 → 7.5 × 9, 12 × 8 → 6 × 8 are not squares.)\n\n**Answer: option d, 14 cm by 7 cm.**", [...f(1), label("s", "7 cm × 7 cm", [-3.5, 0.6, -0.8])], { yaw: 0, pitch: 70 }),
     ];
   })(),
 };
