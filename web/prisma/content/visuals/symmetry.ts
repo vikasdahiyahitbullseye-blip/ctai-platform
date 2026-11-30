@@ -1,7 +1,7 @@
 // Line symmetry, mirror images and water images (help books and CBSE).
 import type { Obj, Visual, Vec3 } from "../../../src/lib/visual3d";
 import { step } from "./build";
-import { label, symLine, regular, cardFoldLine, type Shape } from "./kits";
+import { label, symLine, regular, cardFoldLine, circlePts, rotPts, type Shape } from "./kits";
 
 const V: Record<string, Visual> = {};
 const BLUE = "#4f46e5";
@@ -400,6 +400,139 @@ V["CBSE-4-CT-11-08"] = letterTest("Letters with only vertical symmetry", ["V", "
   "Nine letters: we want those with a vertical line of symmetry but **no** horizontal one. Lay a see-through red copy on each letter…",
   [{ dir: "v", text: "**Vertical test:** flip left–right. V, A, H, U and X match ✓; N, C, D and K do not ✗." }, { dir: "h", text: "**Horizontal test:** put the copy back…|…and flip top–bottom. H, X, C, D and K match ✓ — so H and X have **both** lines." }],
   [0, 2, 4], "Only **V, A and U** have just a vertical line: 3 out of 9 letters = 3/9 = **1/3**.\n\n**Answer: option b, 1/3.**");
+
+V["CBSE-5-CT-10-07"] = {
+  title: "Reflect, then reflect again",
+  steps: (() => {
+    const six = (id: string, pos: Vec3, extra: Extra = {}) => txt(id, "6", pos, 1.3, 1.3, { ink: "#dc2626", ...extra });
+    const pP: Vec3 = [-1.4, 1.6, 0], pR: Vec3 = [1.4, 1.6, 0], pS: Vec3 = [1.4, -0.4, 0];
+    const AB = vMirror("AB", 0, 1.6, 1.7), CD = hMirror("CD", 1.4, 0.6, 1.9, "#2563eb");
+    const labs = [label("lP", "P", [-1.4, 0.7, 0], "#1f2340", 0.4), label("lab", "AB", [0, 2.65, 0], RED, 0.35), label("lcd", "CD", [2.6, 0.6, 0], "#2563eb", 0.35)];
+    return [
+      step("Image **P** is the number **6**. Mirror **AB** is vertical, on its right. Mirror **CD** is horizontal, below where image R will be.", [six("P", pP), AB, CD, ...labs, six("R", pP, { opacity: 0 }), six("S", pP, { opacity: 0 })], FR),
+      step("**Reflect in AB** (vertical): left and right swap. Image **R** is a back-to-front 6 — its loop is now on the right.", [six("P", pP), AB, CD, ...labs, six("R", pR, { flipX: -1 }), six("S", pR, { opacity: 0, flipX: -1 }), label("lR", "R", [2.4, 1.6, 0], "#1f2340", 0.4)], FR),
+      step("**Reflect R in CD** (horizontal): top and bottom swap. The loop, which was at the bottom, goes to the **top**.", [six("P", pP), AB, CD, ...labs, six("R", pR, { flipX: -1 }), six("S", pS, { flipX: -1, flipY: -1 }), label("lR", "R", [2.4, 1.6, 0], "#1f2340", 0.4), label("lS", "S", [2.4, -0.4, 0], "#1f2340", 0.4)], FR),
+      step("Two flips (left–right, then top–bottom) are the same as turning the 6 **upside down**: Image S looks like **9**.\n\n**Answer: option c.**", [six("P", pP), AB, CD, ...labs, six("R", pR, { flipX: -1 }), six("S", pS, { flipX: -1, flipY: -1, glow: true }), label("lR", "R", [2.4, 1.6, 0], "#1f2340", 0.4), label("lS", "S", [2.4, -0.4, 0], "#1f2340", 0.4)], FR),
+    ];
+  })(),
+};
+V["CBSE-5-CT-10-08"] = letterTest("Same image in a horizontal mirror", ["H", "X", "U"],
+  "The mirror **AB** lies **flat** (horizontal) below the letters, so it swaps **top and bottom**. A letter keeps the same image only if its top half matches its bottom half. Lay a see-through red copy on each letter…",
+  [{ dir: "h", text: "…and flip the copies top–bottom. **H** and **X** lie exactly on themselves ✓; **U** turns into an upside-down U (∩) ✗." }],
+  [0, 1], "Only **H and X** have the same image.\n\n**Answer: option c, H and X.**");
+
+// shapes over letters
+V["CBSE-6-CT-09-01"] = {
+  title: "Symmetric shapes over symmetric letters",
+  steps: (() => {
+    const G = "#22c55e", R = "#ef4444", Bl = "#0ea5e9";
+    const shapes: { pts: [number, number][]; c: string; v: boolean }[] = [
+      { pts: [[0.32, 0.15], [0.85, 0.15], [0.68, 0.85], [0.15, 0.85]], c: G, v: false },
+      { pts: [[0.5, 0.12], [0.85, 0.85], [0.15, 0.85]], c: R, v: true },
+      { pts: [[0.5, 0.1], [0.88, 0.48], [0.68, 0.48], [0.68, 0.9], [0.32, 0.9], [0.32, 0.48], [0.12, 0.48]], c: Bl, v: true },
+      { pts: regular(5, 0.4, -90), c: Bl, v: true },
+      { pts: [[0.15, 0.15], [0.85, 0.85], [0.15, 0.85]], c: G, v: false },
+      { pts: [[0.3, 0.15], [0.7, 0.15], [0.88, 0.85], [0.12, 0.85]], c: R, v: true },
+      { pts: [[0.1, 0.5], [0.45, 0.15], [0.45, 0.35], [0.9, 0.35], [0.9, 0.65], [0.45, 0.65], [0.45, 0.85]], c: R, v: false },
+      { pts: regular(6, 0.42, 0), c: Bl, v: true },
+      { pts: [[0.15, 0.15], [0.6, 0.15], [0.88, 0.5], [0.6, 0.85], [0.15, 0.85]], c: G, v: false },
+    ];
+    const letters = "SMVPAWHCT", lv = [false, true, true, false, true, true, true, false, true];
+    const S = 0.9, cx = (k: number) => ((k % 3) - 1) * S, cy = (k: number) => 1.3 - (Math.floor(k / 3) - 1) * S;
+    const ax = -1.8, bx = 1.8;
+    const A = (dx: number, z = 0, op = 1, glow: number[] = []) => shapes.map((sh, k) => ({ id: `a${k}`, kind: "card", pos: [dx + cx(k), cy(k), z], w: S, h: S, clear: z > 0, opacity: op, shapes: [{ pts: sh.pts, color: sh.c }], glow: glow.includes(k) }) as Obj);
+    const B = (glow: number[] = []) => [...letters].map((l, k) => txt(`b${k}`, l, [bx + cx(k), cy(k), 0], S, S, { ink: "#1f2340", glow: glow.includes(k) }));
+    const vl = (dx: number, which: boolean[], pre: string) => which.flatMap((v, k) => (v ? [symLine(`${pre}${k}`, 0, [dx + cx(k), cy(k), 0.06], S * 0.95)] : []));
+    const both = [1, 2, 5];
+    const labs = [label("la", "Image A", [ax, -0.15, 0], "#1f2340", 0.38), label("lb", "Image B", [bx, -0.15, 0], "#1f2340", 0.38)];
+    return [
+      step("**Image A** has 9 coloured shapes; **Image B** has 9 letters in the same grid. Image A will be laid exactly on top of Image B, without turning.", [...A(ax), ...B(), ...labs], FR),
+      step("**Shapes with vertical symmetry** (left half matches right half): the red triangle, the blue up-arrow, the blue pentagon, the red trapezium and the blue hexagon — **5** shapes. The slanted shape, the right triangle and the two sideways arrows do not have one.", [...A(ax), ...B(), ...labs, ...vl(ax, shapes.map((x) => x.v), "va")], FR),
+      step("**Letters with vertical symmetry:** M, V, A, W, H and T — **6** letters. S, P and C do not have one.", [...A(ax), ...B(), ...labs, ...vl(ax, shapes.map((x) => x.v), "va"), ...vl(bx, lv, "vb")], FR),
+      step("Now lay Image A on Image B. Check each symmetric shape: triangle on **M** ✓, up-arrow on **V** ✓, pentagon on P ✗, trapezium on **W** ✓, hexagon on C ✗.", [...A(bx, 0.05, 0.6), ...B(), ...labs, ...vl(bx, lv, "vb")], FR),
+      step("**3** symmetric shapes sit on symmetric letters (M, V and W).\n\n**Answer: option c, 3.**", [...A(bx, 0.05, 0.6, both), ...B(both), ...labs], FR),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-06"] = {
+  title: "Quarter-turn symmetry and neighbours",
+  steps: (() => {
+    const K = "#111827";
+    const plus: [number, number][] = [[0.38, 0.1], [0.62, 0.1], [0.62, 0.38], [0.9, 0.38], [0.9, 0.62], [0.62, 0.62], [0.62, 0.9], [0.38, 0.9], [0.38, 0.62], [0.1, 0.62], [0.1, 0.38], [0.38, 0.38]];
+    const dot = { pts: circlePts(0.5, 0.5, 0.06, 20), color: "#ef4444" } as Shape;
+    const shapes: Shape[][] = [
+      [{ pts: [[0.15, 0.12], [0.5, 0.4], [0.85, 0.12], [0.85, 0.6], [0.5, 0.9], [0.15, 0.6]], color: K }, { ...dot, pts: circlePts(0.5, 0.6, 0.06, 20) }],
+      [{ pts: [[0.5, 0.1], [0.64, 0.36], [0.9, 0.5], [0.64, 0.64], [0.5, 0.9], [0.36, 0.64], [0.1, 0.5], [0.36, 0.36]], color: K }, dot],
+      [{ pts: circlePts(0.5, 0.5, 0.42, 40), color: K }, { pts: circlePts(0.38, 0.58, 0.13, 20, 90, 270), color: "#ffffff" }, { pts: circlePts(0.62, 0.42, 0.13, 20, -90, 90), color: "#ffffff" }, { ...dot, pts: circlePts(0.56, 0.44, 0.06, 20) }],
+      [{ pts: [[0.33, 0.12], [0.67, 0.12], [0.7, 0.3], [0.88, 0.33], [0.88, 0.67], [0.7, 0.7], [0.67, 0.88], [0.33, 0.88], [0.3, 0.7], [0.12, 0.67], [0.12, 0.33], [0.3, 0.3]], color: K }, dot],
+      [{ pts: rotPts(plus, 45), color: K }, dot],
+      [{ pts: [[0.5, 0.5], ...circlePts(0.5, 0.5, 0.42, 40, -80, 260)], color: K }, dot],
+    ];
+    const yes = [1, 3, 4];
+    const S = 1.3, pos = (k: number): Vec3 => [((k % 3) - 1) * S, 1.3 - (Math.floor(k / 3) - 0.5) * S, 0];
+    const cells = (spin: number, glow: number[] = [], tint: number[] = []) => shapes.map((sh, k) => ({ id: `c${k}`, kind: "card", pos: pos(k), w: S, h: S, shapes: sh, spin: yes.includes(k) || spin === 0 ? spin : spin, glow: glow.includes(k), color: tint.includes(k) ? "#dcfce7" : "#ffffff" }) as Obj);
+    const nums = [0, 4].map((k) => label(`n${k}`, "2 neighbours ✓", [pos(k)[0], pos(k)[1] - 0.8, 0.1], "#16a34a", 0.26));
+    return [
+      step("Six squares, each with a black shape. A shape has **90° rotational symmetry** if it looks exactly the same after a **quarter turn** about the red dot.", cells(0), FR),
+      step("Turn every shape a quarter turn… The **4-pointed star**, the **notched cross** and the **X** look exactly the same ✓. The V-shape, the circle with two cut-outs (it needs a half turn) and the 'pac-man' do not ✗.", cells(90, yes), FR),
+      step("So **3** squares hold quarter-turn shapes (shaded green): the top middle, the bottom left and the bottom middle.", cells(0, [], yes), FR),
+      step("Now count, for each square, how many **side-by-side neighbours** are green. Top-left touches the star and the cross: **2** ✓. Bottom-middle touches the cross and the star: **2** ✓. Every other square touches only 1.", [...cells(0, [0, 4], yes), ...nums], FR),
+      step("Exactly **2** squares have two such neighbours.\n\n**Answer: option b, 2.**", [...cells(0, [0, 4], yes), ...nums], FR),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-08"] = {
+  title: "Is the dotted line a line of symmetry?",
+  steps: (() => {
+    const arc = circlePts;
+    const shapes: { pts: [number, number][]; a: [number, number]; b: [number, number]; ok: boolean }[] = [
+      { pts: [[0.5, 0.1], [0.92, 0.5], [0.5, 0.9], [0.08, 0.5]], a: [0.5, 0.1], b: [0.5, 0.9], ok: true },
+      { pts: [[0.5, 0.1], [0.9, 0.9], [0.1, 0.9]], a: [0.27, 0.45], b: [0.73, 0.45], ok: false },
+      { pts: [[0.05, 0.2], [0.95, 0.2], ...arc(0.95, 0.5, 0.15, 12, 270, 90), [0.95, 0.8], [0.05, 0.8], ...arc(0.05, 0.5, 0.15, 12, 90, -90)], a: [0.5, 0.2], b: [0.5, 0.8], ok: true },
+      { pts: [[0.7, 0.1], ...arc(0.7, 0.5, 0.4, 24, 270, 90), [0.7, 0.9]], a: [0.58, 0.18], b: [0.58, 0.82], ok: false },
+      { pts: [[0.2, 0.1], [0.8, 0.1], [0.8, 0.8], ...arc(0.5, 0.4, 0.5, 12, 53.13, 126.87), [0.2, 0.8]], a: [0.2, 0.47], b: [0.8, 0.47], ok: false },
+      { pts: [...arc(0.2, 0.3, 0.1, 8, 180, 270), [0.82, 0.2], [0.9, 0.3], [0.9, 0.85], [0.1, 0.85]], a: [0.5, 0.2], b: [0.5, 0.85], ok: false },
+      { pts: [[0.25, 0.15], [0.75, 0.15], ...arc(0.85, 0.15, 0.1, 6, 180, 90), [0.85, 0.75], ...arc(0.85, 0.85, 0.1, 6, 270, 180), [0.25, 0.85], ...arc(0.15, 0.85, 0.1, 6, 0, -90), [0.15, 0.25], ...arc(0.15, 0.15, 0.1, 6, 90, 0)], a: [0.5, 0.15], b: [0.5, 0.85], ok: true },
+      { pts: [...arc(0.25, 0.25, 0.1, 6, 180, 270), ...arc(0.75, 0.25, 0.1, 6, 270, 360), ...arc(0.75, 0.75, 0.1, 6, 0, 90), ...arc(0.25, 0.75, 0.1, 6, 90, 180)], a: [0.17, 0.83], b: [0.83, 0.17], ok: true },
+    ];
+    const reflect = (pts: [number, number][], a: [number, number], b: [number, number]) => {
+      const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      return pts.map(([x, y]) => { const vx = x - a[0], vy = y - a[1], k = vx * ux + vy * uy; return [a[0] + 2 * k * ux - vx, a[1] + 2 * k * uy - vy] as [number, number]; });
+    };
+    const dashes = (a: [number, number], b: [number, number]): Shape[] => Array.from({ length: 9 }, (_, i) => ({ pts: [[a[0] + ((b[0] - a[0]) * i) / 9, a[1] + ((b[1] - a[1]) * i) / 9], [a[0] + ((b[0] - a[0]) * (i + 0.55)) / 9, a[1] + ((b[1] - a[1]) * (i + 0.55)) / 9]] as [number, number][], open: true, stroke: "#1f2340", width: 5 }));
+    const S = 1.5, pos = (k: number): Vec3 => [((k % 4) - 1.5) * 1.75, 1.3 - (Math.floor(k / 4) - 0.5) * 1.8, 0];
+    const cards = (glow: boolean) => shapes.map((sh, k) => ({ id: `s${k}`, kind: "card", pos: pos(k), w: S, h: S, clear: true, shapes: [{ pts: sh.pts, color: "#ffffff", stroke: "#1f2340", width: 6 }, ...dashes(sh.a, sh.b)], glow: glow && sh.ok }) as Obj);
+    const ghosts = (which: number[]) => which.map((k) => ({ id: `g${k}`, kind: "card", pos: [pos(k)[0], pos(k)[1], 0.03], w: S, h: S, clear: true, shapes: [{ pts: reflect(shapes[k].pts, shapes[k].a, shapes[k].b), color: shapes[k].ok ? "rgba(34,197,94,0.25)" : "rgba(225,29,72,0.2)", stroke: shapes[k].ok ? "#16a34a" : RED, width: 6 }] }) as Obj);
+    const marks = (which: number[]) => which.map((k) => label(`m${k}`, shapes[k].ok ? "✓" : "✗", [pos(k)[0] + 0.7, pos(k)[1] + 0.6, 0.1], shapes[k].ok ? "#16a34a" : RED, 0.45));
+    return [
+      step("For each shape, fold along the dotted line in your mind: the line is a line of symmetry only if the folded half lands **exactly** on the other half. The coloured outline shows where the folded half lands.", cards(false), FR),
+      step("**Top row:** the square-on-its-corner ✓; the triangle ✗ (the tip folds far below the base); the ticket shape ✓; the half-circle ✗ (the line is not in the middle).", [...cards(false), ...ghosts([0, 1, 2, 3]), ...marks([0, 1, 2, 3])], FR),
+      step("**Bottom row:** the cup shape ✗ (the curved bottom folds to the top); the box with one rounded and one cut corner ✗ (the corners do not match); the notched square ✓; the rounded square with its diagonal ✓.", [...cards(false), ...ghosts([0, 1, 2, 3, 4, 5, 6, 7]), ...marks([0, 1, 2, 3, 4, 5, 6, 7])], FR),
+      step("The dotted line is a line of symmetry in **4** shapes.\n\n**Answer: option b, 4.**", [...cards(true), ...marks([0, 1, 2, 3, 4, 5, 6, 7])], FR),
+    ];
+  })(),
+};
+V["CBSE-6-CT-09-09"] = letterTest("Letters with a line of symmetry", [..."RISTLHPACE"],
+  "Ten letters: count those with **at least one** line of symmetry. Lay a see-through red copy on each letter…",
+  [{ dir: "v", text: "**Vertical test:** flip left–right. **I, T, H and A** match ✓." }, { dir: "h", text: "**Horizontal test:** put the copy back…|…and flip top–bottom. **I, H, C and E** match ✓. R, S, L and P pass neither test." }],
+  [1, 3, 5, 7, 8, 9], "Letters with at least one line: **I, T, H, A, C, E** — **6** letters.\n\n**Answer: option b, 6 letters.**");
+V["CBSE-6-CT-09-10"] = {
+  title: "Which square makes the grid symmetric?",
+  steps: (() => {
+    const before = [".#..", "#.#.", ".###", "...."], after = [".#..", "#.#.", ".###", "..#."];
+    const S = 3.2, c = S / 4;
+    const g = (p: string[], glow = false): Obj => ({ id: "g", kind: "card", pos: [0, 1.3, 0], w: S, h: S, pixels: p, ink: "#9ca3af", glow });
+    const at = (r: number, col: number): Vec3 => [(col - 1.5) * c, 1.3 - (r - 1.5) * c, 0.05];
+    const labs = [label("R", "R", at(0, 3), "#1f2340", 0.45), label("Q", "Q", at(3, 0), "#1f2340", 0.45), label("P", "P", at(3, 2), "#1f2340", 0.45), label("S", "S", at(3, 3), "#1f2340", 0.45)];
+    const diag = symLine("d", 135, [0, 1.3, 0.06], S * 1.45);
+    return [
+      step("Six squares are grey. Shading **one** of P, Q, R or S must make the whole grid symmetric about some line.", [g(before), ...labs], FR),
+      step("Try the **diagonal** from the top-left corner to the bottom-right corner. Pairs of grey squares mirror each other across it: (row 1, col 2) ↔ (row 2, col 1) and (row 2, col 3) ↔ (row 3, col 2). The square at row 3, col 3 is on the line.", [g(before), ...labs, diag], FR),
+      step("Only **(row 3, col 4)** has no partner: its mirror square is **row 4, col 3 — that is P**. (Shading Q, R or S leaves the grid with no line of symmetry.)", [g(before), ...labs, diag, { id: "hp", kind: "card", pos: at(3, 2), w: c, h: c, clear: true, glow: true, text: " " } as Obj], FR),
+      step("Shade **P**: every grey square now has a mirror partner across the diagonal, so the grid is symmetric.\n\n**Answer: option d, P.**", [g(after, true), ...labs, diag], FR),
+    ];
+  })(),
+};
 
 export const SYMMETRY = V;
 export type { Shape };
