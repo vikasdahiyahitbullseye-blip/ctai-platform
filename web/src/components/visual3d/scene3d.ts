@@ -366,7 +366,7 @@ export class Scene3D {
           }
           if (o.pixels) {
             const rows = o.pixels.length, cols = o.pixels[0].length, cw = w / cols, ch = h / rows;
-            o.pixels.forEach((row, r) => [...row].forEach((ch2, k) => { c.fillStyle = ch2 === "#" ? INK : "#ffffff"; c.fillRect(k * cw, r * ch, cw, ch); c.strokeStyle = "#94a3b8"; c.lineWidth = 3; c.strokeRect(k * cw, r * ch, cw, ch); }));
+            o.pixels.forEach((row, r) => [...row].forEach((ch2, k) => { c.fillStyle = ch2 === "#" ? (o.ink ?? INK) : "#ffffff"; c.fillRect(k * cw, r * ch, cw, ch); c.strokeStyle = "#94a3b8"; c.lineWidth = 3; c.strokeRect(k * cw, r * ch, cw, ch); }));
           } else if (o.flag) {
             c.strokeStyle = INK; c.lineWidth = w * 0.03; c.beginPath(); c.moveTo(w * 0.3, h * 0.92); c.lineTo(w * 0.3, h * 0.1); c.stroke();
             c.fillStyle = INK; c.beginPath(); c.arc(w * 0.3, h * 0.92, w * 0.035, 0, Math.PI * 2); c.fill();
