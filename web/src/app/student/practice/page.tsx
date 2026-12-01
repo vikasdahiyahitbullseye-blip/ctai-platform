@@ -35,8 +35,7 @@ export default async function PracticePage() {
 
   return (
     <div>
-      <PageHeader title="Practice" subtitle="Each set has 15 questions covering every kind of question in the chapter. A set starts at your level for that chapter, then gets harder when you're on a roll and easier when you need help. Master a chapter and we'll suggest the next one."
-        action={<Link href="/student/solved" className={btn.secondary} data-testid="view-solved">📖 View solved questions</Link>} />
+      <PageHeader title="Practice" subtitle="Each set has 15 questions covering every kind of question in the chapter. A set starts at your level for that chapter, then gets harder when you're on a roll and easier when you need help. Master a chapter and we'll suggest the next one." />
       <Card title="Practise a thinking skill" className="mb-6">
         <div className="flex flex-wrap gap-2">
           {dashboardSkills(section.classLevel).map((s) => (
