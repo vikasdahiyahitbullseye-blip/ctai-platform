@@ -1,7 +1,8 @@
-// Renders the "More practice" pages for the new help-book edition (Classes 3–8): 20 extra questions per chapter,
-// made for the books by prisma/content/gen/v3/book.ts and stored in the bank (sourceRef "… · More practice Qn",
-// independently re-solved by scripts/verify-v3.ts), rendered in the books' style,
-// plus an answer key page for each chapter. Run after seeding:
+// Renders the "CBSE Handbook questions" pages of the new help-book edition (Classes 3–8): after each chapter's own
+// questions and worked answer key, every question of that chapter in the CBSE CT & AI Student Handbook (2026-27)
+// (AI chapters: the chapter's Exercise), then their worked solutions from the CBSE Teacher Handbook. The questions are
+// read from the seeded bank, so they have the same stems, pictures and solutions as on the platform. These pages
+// replace the old "More practice" sets. Run after seeding:
 //   NODE_PATH=$(npm root -g) npx tsx scripts/practice-pages.ts <outDir> [class...]
 // The PDFs are merged into the books by docs/helpbooks/merge_helpbook.py.
 import fs from "node:fs";
@@ -15,23 +16,32 @@ import { finishSolution } from "../prisma/content/solution";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("playwright");
 
-export const PER_CHAPTER = 20;
-
 const out = process.argv[2];
 const classes = process.argv.slice(3).map(Number).filter(Boolean);
 if (!out) throw new Error("Usage: practice-pages.ts <outDir> [class...]");
 fs.mkdirSync(out, { recursive: true });
 const db = new PrismaClient();
 
-function practiceHtml(cls: number, n: number, title: string, qs: Q[], part: "CT" | "AI") {
-  return `<!doctype html><html><head>${style(cls)}</head><body>
-  <div class="band"><div class="chip"><small>${part === "AI" ? "AI CHAPTER" : "CHAPTER"}</small><b>${n}</b></div><div><div class="kicker">${part === "AI" ? "Practice" : "More practice"}</div><h1>${esc(title)}</h1></div></div>
-  ${qs.map((q, i) => questionHtml(q, i + 1)).join("")}</body></html>`;
+const KICKER = "CBSE Handbook questions";
+const INTRO = (part: "CT" | "AI") => part === "AI"
+  ? "The Exercise of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27). Worked answers from the CBSE Teacher Handbook follow."
+  : "Every question of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27), including the Thinking Spot. Worked solutions from the CBSE Teacher Handbook follow.";
+
+/** A question card; short-answer questions get lines to write on. */
+function cardHtml(q: Q, n: string) {
+  const html = questionHtml(q, n);
+  return q.type === "SHORT" ? html.replace(/<\/div><\/section>$/, `<div class="line" style="margin-top:8px">${'<span class="blank long" style="display:block;width:100%;margin:14px 0"></span>'.repeat(3)}</div></div></section>`) : html;
 }
 
-function answersHtml(cls: number, n: number, title: string, qs: Q[], part: "CT" | "AI") {
-  const items = qs.map((q, i): Key => ({ label: String(i + 1), answer: answerText(q), solution: q.solution, figs: q.solutionFigures, skills: q.skills }));
-  return keyHtml(cls, n, title, items, part, `Answer key · ${part === "AI" ? "Practice" : "More practice"}`);
+function practiceHtml(cls: number, n: number, title: string, qs: (Q & { label: string })[], part: "CT" | "AI") {
+  return `<!doctype html><html><head>${style(cls)}</head><body>
+  <div class="band"><div class="chip"><small>${part === "AI" ? "AI CHAPTER" : "CHAPTER"}</small><b>${n}</b></div><div><div class="kicker">${KICKER}</div><h1>${esc(title)}</h1><p class="intro">${INTRO(part)}</p></div></div>
+  ${qs.map((q) => cardHtml(q, q.label)).join("")}</body></html>`;
+}
+
+function answersHtml(cls: number, n: number, title: string, qs: (Q & { label: string })[], part: "CT" | "AI") {
+  const items = qs.map((q): Key => ({ label: q.label, answer: q.type === "SHORT" ? "see the model answer below" : answerText(q), solution: q.solution, figs: q.solutionFigures, skills: q.skills }));
+  return keyHtml(cls, n, title, items, part, `Answer key · ${KICKER}`);
 }
 
 /** The chapter's own answer key (the help-book questions), in the Teacher Handbook style. Replaces the old one-line key. */
@@ -54,12 +64,14 @@ function bookKeyHtml(cls: number, n: number, title: string) {
   for (const cls of classes.length ? classes : [3, 4, 5, 6, 7, 8]) {
     const list = [...CURRICULUM[cls].CT.map((title, i) => ({ part: "CT" as const, n: i + 1, title })), ...(CURRICULUM[cls].AI ?? []).map((title, i) => ({ part: "AI" as const, n: i + 1, title }))];
     for (const { part, n, title } of list) {
-      const label = part === "AI" ? `AI Chapter ${n} · Practice Q` : `Chapter ${n} · More practice Q`;
-      const rows = (await db.question.findMany({ where: { classLevel: cls, status: "PUBLISHED", sourceRef: { contains: `Class ${cls} · ${label}` } } }))
-        .sort((x, y) => Number(x.sourceRef!.split("Q").pop()) - Number(y.sourceRef!.split("Q").pop()));
-      const cands: Q[] = rows.map((r) => ({ code: r.code, stem: r.stem, type: r.type, difficulty: r.difficulty, skills: r.skills.split(","), options: JSON.parse(r.options), answer: JSON.parse(r.answer), solution: r.solution, solutionFigures: r.solutionFigures ? JSON.parse(r.solutionFigures) : null, figure: r.figure ? JSON.parse(r.figure) : null, optionFigures: r.optionFigures ? JSON.parse(r.optionFigures) : null, family: r.family! }));
-      const qs = cands;
-      if (qs.length !== PER_CHAPTER) throw new Error(`Class ${cls} ${part} chapter ${n}: only ${qs.length} questions`);
+      const prefix = `CBSE-${cls}-${part}-${String(n).padStart(2, "0")}-`;
+      const rows = (await db.question.findMany({ where: { classLevel: cls, status: "PUBLISHED", source: "CBSE", code: { startsWith: prefix } } })).sort((x, y) => x.code.localeCompare(y.code));
+      let k = 0;
+      const qs = rows.map((r) => {
+        const spot = /Thinking Spot$/.test(r.sourceRef ?? "");
+        return { code: r.code, stem: r.stem, type: r.type, difficulty: r.difficulty, skills: r.skills.split(","), options: JSON.parse(r.options), answer: JSON.parse(r.answer), solution: r.solution, solutionFigures: r.solutionFigures ? JSON.parse(r.solutionFigures) : null, figure: r.figure ? JSON.parse(r.figure) : null, optionFigures: r.optionFigures ? JSON.parse(r.optionFigures) : null, family: "", label: spot ? "TS" : String(++k) };
+      });
+      if (!qs.length) throw new Error(`Class ${cls} ${part} chapter ${n}: no CBSE questions`);
       chosen[`${cls}-${part}-${n}`] = qs.map((q) => q.code);
       const tag = `c${cls}-${part === "AI" ? "ai" : "ch"}${String(n).padStart(2, "0")}`;
       const pages: Record<string, number> = {};
@@ -85,7 +97,7 @@ function bookKeyHtml(cls: number, n: number, title: string) {
       .list { max-width: 440px; margin: 0 auto; text-align: left; } .row { display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #eef0ff; margin-bottom: 10px; font-weight: 700; }
       .row .chip { min-width: 58px; padding: 6px 8px; } .row .chip b { font-size: 20px; }
     </style></head><body><div class="part"><div class="kicker">Part 2</div><h1>Artificial Intelligence</h1>
-      <p>Learn how machines learn from data, where AI is used, and how to use it fairly and safely. Each chapter has a Learn it section, practice questions and an answer key.</p>
+      <p>Learn how machines learn from data, where AI is used, and how to use it fairly and safely. Each chapter has a Learn it section, the CBSE Handbook questions and their worked answers.</p>
       <div class="list">${ai.map((t, i) => `<div class="row"><div class="chip"><small>AI CHAPTER</small><b>${i + 1}</b></div><div>${esc(t)}</div></div>`).join("")}</div></div></body></html>`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.pdf({ path: path.join(out, `c${cls}-ai-part.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });

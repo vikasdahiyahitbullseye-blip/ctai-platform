@@ -1,10 +1,10 @@
-"""Builds a help-book edition (Classes 3–8) with "Learn it" theory pages and, optionally, "More practice" pages.
+"""Builds a help-book edition (Classes 3–8) with "Learn it" theory pages and, optionally, the CBSE Handbook questions.
 
 Inserts each chapter's theory PDF (made by web/scripts/theory-pages.ts) before that chapter's first page.
-With a practice folder (made by web/scripts/practice-pages.ts), each chapter's 20 "More practice" questions go
+With a practice folder (made by web/scripts/practice-pages.ts), each chapter's CBSE Handbook questions go
 just before the chapter's answer key; the old one-line answer key is replaced by worked solutions in the CBSE
 Teacher Handbook style (Answer, Solution, "Hence, option … is the correct answer.", CT competency), followed by the
-worked answer key of the "More practice" questions. Every page is renumbered
+worked solutions of the CBSE Handbook questions (CBSE Teacher Handbook). Every page is renumbered
 in the book's own footer style, the new pages get the footer, and the cover gets a small "New" badge.
 
 CBSE edition (--cbse <dir>, made by web/scripts/cbse-edition-pages.ts): each chapter's original question pages and
@@ -88,8 +88,8 @@ def overlay(w, h, number, with_footer_text, badge=False, footer=None):
         c.drawString(STYLE["footer_x"], baseline, footer or FOOTER)
     if badge:
         text = ("NEW in this edition: CBSE handbook questions with Teacher Handbook solutions in every chapter" if cbse_dir else
-                ("NEW in this edition: 'Learn it' theory, 'More practice' questions and an Artificial Intelligence part" if cls >= 6
-                 else "NEW in this edition: 'Learn it' theory before every chapter and 'More practice' questions after it") if practice_dir
+                ("NEW in this edition: 'Learn it' theory, all the CBSE Handbook questions with worked solutions, and an AI part" if cls >= 6
+                 else "NEW in this edition: 'Learn it' theory and all the CBSE Handbook questions with worked solutions") if practice_dir
                 else "NEW in this edition: a 'Learn it' theory page before every chapter")
         tw = pdfmetrics.stringWidth(text, "InterB", 10)
         y = h - STYLE["badge_top"]
@@ -383,7 +383,7 @@ if practice_dir and cls >= 6:
 for pg in writer.pages:
     pg.compress_content_streams()
 writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-writer.add_metadata({"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and More practice' if practice_dir else 'with Learn it theory'})"})
+writer.add_metadata({"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and the CBSE Handbook questions' if practice_dir else 'with Learn it theory'})"})
 with open(out, "wb") as f:
     writer.write(f)
 if cbse_dir:

@@ -1,28 +1,27 @@
 # Help books: new edition (Classes 3–8)
 
 The new edition is a **student edition**: notes for teachers, the "Twice as many questions…" line and every
-"N questions" count (contents list and chapter openers) are covered over, and the More practice pages show no
-difficulty marks. Classes 6–8 books end with **Part 2: Artificial Intelligence** — for each of the 4 AI chapters a
-Learn it section (`web/prisma/content/theory/ai.ts`), 20 practice questions (7 AI concepts, 7 data, 6 ethics; same
-difficulty and type mix as below) and an answer key; the AI chapters are added to the contents list and the cover.
+"N questions" count (contents list and chapter openers) are covered over. Classes 6–8 books end with **Part 2:
+Artificial Intelligence** — for each of the 4 AI chapters a Learn it section (`web/prisma/content/theory/ai.ts`),
+the chapter's CBSE Exercise and its worked answers; the AI chapters are added to the contents list and the cover.
 
 For each CT chapter, the new edition has:
 1. **Learn it** theory pages before the chapter;
 2. the chapter's original questions and Thinking Spot;
-3. **More practice**: 20 new questions — 7 Easy, 7 Medium, 6 Hard (Easy first; no difficulty marks are printed); 5 for each CBSE skill (Abstraction, Pattern
-   Recognition, Decomposition, Algorithmic Thinking); 12 multiple choice, 3 true/false, 3 fill in the blank and
-   2 number answers; at least 10 with a picture;
+3. **CBSE Handbook questions**: every question of the chapter in the CBSE CT & AI Student Handbook (2026-27),
+   including the Thinking Spot, with the same stems, pictures and activity introductions as on the platform;
 4. the chapter's **answer key with worked solutions in the CBSE Teacher Handbook style** (Answer, Solution in
    steps, "Hence, option … is the correct answer." and the CT competency) — it replaces the book's old one-line
-   key — then the answer key for More practice in the same style, with the solution pictures.
+   key — then the worked solutions of the CBSE Handbook questions from the CBSE Teacher Handbook, with their pictures.
 
-The More practice questions come from `web/prisma/content/gen/v3/book.ts`. They are also in the platform bank
-(source "Think, Play & Solve Help Book (new edition) · More practice Qn"), so `npm run bank:check` audits them
-and re-solves them independently. Eight answer-key lines in the Class 4 and Class 6 books that printed raw lists
+The earlier "More practice" sets (20 generated questions per chapter, `web/prisma/content/gen/v3/book.ts`) are no
+longer printed: they were not the kinds of question the CBSE handbooks ask. In the platform bank only the ones that
+match a kind of CBSE question are kept, in a chapter of the class whose CBSE questions are of that kind
+(`web/prisma/content/gen/v3/cbseKinds.ts`). Eight answer-key lines in the Class 4 and Class 6 books that printed raw lists
 like "[1, 3, 4, 6, 7]" are reprinted as "1, 3, 4, 6 and 7" (`CORRECTIONS` in `merge_helpbook.py`).
 
 To build the new edition: seed the database (`npm run db:setup`), render the theory pages (step 1 below) and the
-More practice pages:
+CBSE Handbook question pages:
 
 ```bash
 cd web
