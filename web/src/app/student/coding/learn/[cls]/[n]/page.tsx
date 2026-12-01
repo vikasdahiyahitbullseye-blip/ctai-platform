@@ -4,6 +4,9 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { publicQuestions } from "@/lib/codingPractice";
 import { CodingPractice } from "@/components/CodingPractice";
+import { summarise, TEST_MINUTES, testQuestions } from "@/lib/codingTest";
+import { startCodingTest } from "@/app/actions/codingTest";
+import { Pill } from "@/components/ui";
 import { chapterFor } from "@/lib/scratchCourse";
 import { createProject } from "@/app/actions/coding";
 import { CodingChapter } from "@/components/CodingChapter";
@@ -16,8 +19,25 @@ export default async function StudentChapter({ params }: { params: Promise<{ cls
   if (!found) notFound();
   const { course, chapter } = found;
   const best = await prisma.codingPracticeResult.findUnique({ where: { userId_classLevel_chapter: { userId: user.id, classLevel: course.cls, chapter: chapter.n } } });
+  const t = summarise(await prisma.codingTestAttempt.findMany({ where: { userId: user.id, classLevel: course.cls, chapter: chapter.n } }));
+  const testCard = (
+    <div className="space-y-3" data-testid="chapter-test">
+      <p className="text-sm text-ink-2">{testQuestions(course.cls, chapter.n).length} new questions · {TEST_MINUTES} minutes · your answers are saved as you go. Your <strong>first</strong> attempt is the score your teacher sees; you can retake it afterwards for practice.</p>
+      {t.first && (
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          First attempt: <Pill tone="brand">{t.first.score} / {t.first.total}</Pill>
+          {t.count > 1 && <>Best: <Pill tone="good">{t.best!.score} / {t.best!.total}</Pill> ({t.count} attempts)</>}
+          <a href={`/student/coding/learn/${course.cls}/${chapter.n}/test/${t.first.id}`} className="text-brand underline">See my answers</a>
+        </p>
+      )}
+      <form action={startCodingTest.bind(null, course.cls, chapter.n)}>
+        <button className={btn.primary} data-testid="test-start">{t.open ? "Continue the test" : t.first ? "Take the test again" : "Start the test"}</button>
+      </form>
+    </div>
+  );
   return (
     <CodingChapter {...found} base={`/student/coding/learn/${course.cls}`}
+      test={testCard}
       practice={<CodingPractice cls={course.cls} n={chapter.n} questions={publicQuestions(course.cls, chapter.n)} best={best && { best: best.best, total: best.total, tries: best.tries }} />}
       actions={
       <form action={createProject}>

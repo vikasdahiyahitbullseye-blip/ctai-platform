@@ -26,12 +26,15 @@ export function optionOrder(q: PracticeQ & { type: "mcq" }, key: string): number
   return idx;
 }
 
-export function publicQuestions(cls: number, n: number): PublicQ[] {
-  return practiceFor(cls, n).map((q, i) => ({
+/** Questions as the browser may see them. `key` makes each set's option order different (practice vs test). */
+export function publicOf(qs: PracticeQ[], key: string): PublicQ[] {
+  return qs.map((q, i) => ({
     i, type: q.type, q: q.q, ...(q.code ? { code: q.code } : {}),
-    ...(q.type === "mcq" ? { options: optionOrder(q, `${cls}.${n}.${i}`).map((v) => ({ label: q.options[v], value: v })) } : {}),
+    ...(q.type === "mcq" ? { options: optionOrder(q, `${key}.${i}`).map((v) => ({ label: q.options[v], value: v })) } : {}),
   }));
 }
+
+export const publicQuestions = (cls: number, n: number) => publicOf(practiceFor(cls, n), `${cls}.${n}`);
 
 /** Reads a typed number: allows spaces, thousands commas, a leading minus sign or "−". */
 export function parseNumber(s: string): number | null {
@@ -54,8 +57,17 @@ export function isCorrect(q: PracticeQ, given: string | null | undefined): boole
   return v !== null && Math.abs(v - q.answer) < 1e-9;
 }
 
-export function grade(cls: number, n: number, answers: (string | null)[]): { checked: CheckedQ[]; score: number; total: number } {
-  const qs = practiceFor(cls, n);
+/** What the student gave, as text (the option's words, True/False, or the typed number). */
+export function givenText(q: PracticeQ, given: string | null | undefined): string {
+  if (given == null || given === "") return "";
+  if (q.type === "mcq") return q.options[Number(given)] ?? "";
+  if (q.type === "tf") return given === "true" ? "True" : "False";
+  return given;
+}
+
+export const grade = (cls: number, n: number, answers: (string | null)[]) => gradeList(practiceFor(cls, n), answers);
+
+export function gradeList(qs: PracticeQ[], answers: (string | null)[]): { checked: CheckedQ[]; score: number; total: number } {
   const checked = qs.map((q, i) => ({ i, correct: isCorrect(q, answers[i]), answered: answers[i] != null && answers[i] !== "", answerText: answerText(q), why: q.why }));
   return { checked, score: checked.filter((c) => c.correct).length, total: qs.length };
 }

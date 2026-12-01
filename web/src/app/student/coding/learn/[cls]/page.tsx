@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { studentSection } from "@/lib/student";
 import { courseFor, COURSE_CLASSES } from "@/lib/scratchCourse";
+import { summarise } from "@/lib/codingTest";
 import { CourseList } from "@/components/CodingChapter";
 import { PageHeader } from "@/components/ui";
 
@@ -15,6 +16,12 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
   const own = (await studentSection(user.id))?.classLevel;
   const results = await prisma.codingPracticeResult.findMany({ where: { userId: user.id, classLevel: course.cls } });
   const scores = new Map(results.map((r) => [r.chapter, { best: r.best, total: r.total }]));
+  const attempts = await prisma.codingTestAttempt.findMany({ where: { userId: user.id, classLevel: course.cls, submittedAt: { not: null } } });
+  const tests = new Map<number, { score: number; total: number }>();
+  for (const n of new Set(attempts.map((a) => a.chapter))) {
+    const first = summarise(attempts.filter((a) => a.chapter === n)).first!;
+    tests.set(n, { score: first.score ?? 0, total: first.total });
+  }
   return (
     <div className="space-y-6">
       <PageHeader title={`📘 Coding lessons · Class ${course.cls}`} subtitle={`${course.theme}. ${course.intro}`}
@@ -26,7 +33,7 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
           </Link>
         ))}
       </div>
-      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} />
+      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} tests={tests} />
     </div>
   );
 }

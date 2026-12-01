@@ -90,6 +90,7 @@ model User {
   codingExercises    CodingExercise[]       @relation("codingAuthor")
   codingMarked       CodingProject[]        @relation("codingMarker")
   codingPractice     CodingPracticeResult[]
+  codingTests        CodingTestAttempt[]
 }
 
 model ClassSection {
@@ -673,4 +674,22 @@ model CodingPracticeResult {
   updatedAt  DateTime @updatedAt
 
   @@unique([userId, classLevel, chapter])
+}
+
+/// One sitting of a Coding Lab chapter test (prisma/content/scratch/tests). Answers are saved as the student goes;
+/// the first submitted attempt is the one that counts, later ones are retakes.
+model CodingTestAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classLevel  Int
+  chapter     Int
+  answers     String    @default("[]") // JSON (string | null)[] in question order
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  score       Int?
+  total       Int
+  late        Boolean   @default(false) // handed in automatically after the time ran out
+
+  @@index([userId, classLevel, chapter])
 }

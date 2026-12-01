@@ -12,9 +12,9 @@ function rich(text: string) {
     p.startsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : <React.Fragment key={i}>{p}</React.Fragment>);
 }
 
-export function CodingChapter({ course, chapter, prev, next, base, actions, practice, extra }: {
+export function CodingChapter({ course, chapter, prev, next, base, actions, practice, test, extra }: {
   course: ScratchClass; chapter: ScratchChapter; prev: ScratchChapter | null; next: ScratchChapter | null;
-  base: string; actions?: React.ReactNode; practice?: React.ReactNode; extra?: React.ReactNode;
+  base: string; actions?: React.ReactNode; practice?: React.ReactNode; test?: React.ReactNode; extra?: React.ReactNode;
 }) {
   const ch = chapter;
   return (
@@ -28,7 +28,10 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
         <h1 className="font-display text-2xl font-bold tracking-tight">{ch.title}</h1>
         <p className="text-ink-2"><strong>Goal:</strong> {ch.goal}</p>
         <p className="text-sm text-muted">Concepts: {ch.concepts}</p>
-        {practice && <a href="#practice" className="inline-block text-sm text-brand underline">Jump to the practice questions ↓</a>}
+        <div className="flex flex-wrap gap-4 text-sm">
+          {practice && <a href="#practice" className="text-brand underline">Practice questions ↓</a>}
+          {test && <a href="#test" className="text-brand underline">Chapter test ↓</a>}
+        </div>
       </header>
       {actions}
       <Card title="📘 Learn it">
@@ -65,6 +68,7 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
         </ol>
       </Card>
       {practice && <section id="practice"><Card title="🏋️ Practice questions">{practice}</Card></section>}
+      {test && <section id="test"><Card title="📝 Chapter test">{test}</Card></section>}
       {extra}
       <nav className="flex flex-wrap justify-between gap-3 text-sm">
         {prev ? <Link href={`${base}/${prev.n}`} className="text-brand underline">← {prev.n}. {prev.title}</Link> : <span />}
@@ -75,7 +79,7 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
 }
 
 /** The chapter list for one class. */
-export function CourseList({ course, base, scores }: { course: ScratchClass; base: string; scores?: Map<number, { best: number; total: number }> }) {
+export function CourseList({ course, base, scores, tests }: { course: ScratchClass; base: string; scores?: Map<number, { best: number; total: number }>; tests?: Map<number, { score: number; total: number }> }) {
   return (
     <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="course-list">
       {course.chapters.map((ch) => (
@@ -83,7 +87,10 @@ export function CourseList({ course, base, scores }: { course: ScratchClass; bas
           <Link href={`${base}/${ch.n}`} className="block h-full rounded-2xl border-2 border-line p-4 hover:border-brand">
             <div className="flex items-center justify-between gap-2 text-xs font-semibold text-muted">
               <span>Chapter {ch.n}</span>
-              {scores?.get(ch.n) && <Pill tone={scores.get(ch.n)!.best === scores.get(ch.n)!.total ? "good" : "brand"}>Practice {scores.get(ch.n)!.best}/{scores.get(ch.n)!.total}</Pill>}
+              <span className="flex gap-1">
+                {scores?.get(ch.n) && <Pill tone={scores.get(ch.n)!.best === scores.get(ch.n)!.total ? "good" : "brand"}>Practice {scores.get(ch.n)!.best}/{scores.get(ch.n)!.total}</Pill>}
+                {tests?.get(ch.n) && <Pill tone={tests.get(ch.n)!.score >= tests.get(ch.n)!.total * 0.7 ? "good" : "warn"}>Test {tests.get(ch.n)!.score}/{tests.get(ch.n)!.total}</Pill>}
+              </span>
             </div>
             <div className="font-bold">{ch.title}</div>
             <div className="mt-1 line-clamp-2 text-sm text-ink-2">{ch.goal}</div>

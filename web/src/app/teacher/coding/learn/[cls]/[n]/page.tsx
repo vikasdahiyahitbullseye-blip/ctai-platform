@@ -9,6 +9,8 @@ import { btn, Card, Empty, Pill } from "@/components/ui";
 import { prisma } from "@/lib/db";
 import { publicQuestions } from "@/lib/codingPractice";
 import { CodingPractice } from "@/components/CodingPractice";
+import { summarise, TEST_MINUTES } from "@/lib/codingTest";
+import Link from "next/link";
 
 export default async function TeacherChapter({ params }: { params: Promise<{ cls: string; n: string }> }) {
   const user = await requireUser("TEACHER", "ADMIN");
@@ -23,32 +25,44 @@ export default async function TeacherChapter({ params }: { params: Promise<{ cls
   const enrolled = await prisma.enrollment.findMany({ where: { sectionId: { in: classSections.map((s) => s.id) }, user: { role: "STUDENT" } }, include: { user: { select: { id: true, name: true } } }, orderBy: { user: { name: "asc" } } });
   const results = new Map((await prisma.codingPracticeResult.findMany({ where: { userId: { in: enrolled.map((e) => e.userId) }, classLevel: course.cls, chapter: chapter.n } })).map((r) => [r.userId, r]));
   const practiceTotal = publicQuestions(course.cls, chapter.n).length;
+  const attempts = await prisma.codingTestAttempt.findMany({ where: { userId: { in: enrolled.map((e) => e.userId) }, classLevel: course.cls, chapter: chapter.n } });
+  const testOf = new Map(enrolled.map((e) => [e.userId, summarise(attempts.filter((a) => a.userId === e.userId))]));
   const instructions = [`**Task:** ${chapter.task}`, "", ...chapter.tryIt.map((t) => `- ${t}`)].join("\n");
   return (
     <CodingChapter {...found} base={`/teacher/coding/learn/${course.cls}`}
       practice={<><p className="mb-4 text-sm text-muted">Students answer these 8 questions on this page and see the right answers and explanations after checking. You can try them here too (your answers are not saved).</p><CodingPractice cls={course.cls} n={chapter.n} questions={publicQuestions(course.cls, chapter.n)} /></>}
+      test={
+        <div className="space-y-3">
+          <p className="text-sm text-ink-2">10 questions, different from the practice questions · {TEST_MINUTES} minutes, handed in automatically when time runs out. Students see their marks with the answers and explanations after handing in. The first attempt is the one shown below; students may retake for practice.</p>
+          <Link href={`/teacher/coding/learn/${course.cls}/${chapter.n}/test`} className={btn.secondary} data-testid="test-paper">🖨 Question paper and answer key</Link>
+        </div>}
       extra={classSections.length === 0 ? null : (
-        <Card title={`📊 Practice results · Class ${course.cls}`}>
+        <Card title={`📊 Results · Class ${course.cls}`}>
           {enrolled.length === 0 ? <Empty>No students in your Class {course.cls} sections yet.</Empty> : (
             <div className="space-y-6" data-testid="practice-results">
               {classSections.map((sec) => {
                 const kids = enrolled.filter((e) => e.sectionId === sec.id);
                 const done = kids.filter((k) => results.has(k.userId));
                 const avg = done.length ? done.reduce((s, k) => s + results.get(k.userId)!.best, 0) / done.length : 0;
+                const took = kids.filter((k) => testOf.get(k.userId)?.first);
+                const testAvg = took.length ? took.reduce((s, k) => s + (testOf.get(k.userId)!.first!.score ?? 0), 0) / took.length : 0;
                 return (
                   <div key={sec.id}>
-                    <p className="mb-2 font-bold">Class {sec.classLevel}{sec.section} <span className="font-normal text-muted">· {done.length} of {kids.length} tried{done.length ? ` · average best ${avg.toFixed(1)} / ${practiceTotal}` : ""}</span></p>
+                    <p className="mb-2 font-bold">Class {sec.classLevel}{sec.section} <span className="font-normal text-muted">· {done.length} of {kids.length} tried{done.length ? ` · average best ${avg.toFixed(1)} / ${practiceTotal}` : ""} · test: {took.length} of {kids.length} took it{took.length ? `, average ${testAvg.toFixed(1)} / 10` : ""}</span></p>
                     <table className="w-full text-sm">
-                      <thead><tr className="text-left text-muted"><th className="py-1">Student</th><th>Best</th><th>Last</th><th>Tries</th></tr></thead>
+                      <thead><tr className="text-left text-muted"><th className="py-1">Student</th><th>Practice best</th><th>Practice tries</th><th>Test (first)</th><th>Test best</th><th>Test attempts</th></tr></thead>
                       <tbody>
                         {kids.map((k) => {
                           const r = results.get(k.userId);
+                          const t = testOf.get(k.userId)!;
                           return (
                             <tr key={k.id} className="border-t border-line">
                               <td className="py-1.5">{k.user.name}</td>
                               <td>{r ? <Pill tone={r.best === r.total ? "good" : r.best >= r.total / 2 ? "brand" : "warn"}>{r.best} / {r.total}</Pill> : <span className="text-muted">—</span>}</td>
-                              <td>{r ? `${r.last} / ${r.total}` : ""}</td>
                               <td>{r?.tries ?? ""}</td>
+                              <td>{t.first ? <Pill tone={(t.first.score ?? 0) >= t.first.total * 0.7 ? "good" : (t.first.score ?? 0) >= t.first.total / 2 ? "brand" : "warn"}>{t.first.score} / {t.first.total}{t.first.late ? " ⏱" : ""}</Pill> : t.open ? <span className="text-muted">in progress</span> : <span className="text-muted">—</span>}</td>
+                              <td>{t.count > 1 ? `${t.best!.score} / ${t.best!.total}` : ""}</td>
+                              <td>{t.count || ""}</td>
                             </tr>
                           );
                         })}

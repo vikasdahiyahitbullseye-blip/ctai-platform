@@ -81,3 +81,33 @@ describe("Coding Lab practice questions", () => {
     expect(total).toBe(640);
   });
 });
+
+import { TESTS } from "../../../prisma/content/scratch/tests";
+
+describe("Coding Lab chapter tests", () => {
+  it("every chapter has a 10-question test, well formed and different from its practice", () => {
+    let total = 0;
+    for (const c of SCRATCH_COURSE) for (const ch of c.chapters) {
+      const qs = TESTS[c.cls]?.[ch.n] ?? [];
+      const where = `Class ${c.cls} ch ${ch.n} test`;
+      expect(qs.length, where).toBe(10);
+      const practice = new Set((PRACTICE[c.cls]?.[ch.n] ?? []).map((q) => q.q + (q.code ?? "")));
+      expect(new Set(qs.map((q) => q.q + (q.code ?? ""))).size, `${where}: duplicate`).toBe(10);
+      for (const q of qs) {
+        expect(practice.has(q.q + (q.code ?? "")), `${where}: same as practice: ${q.q}`).toBe(false);
+        expect(q.q.trim() && q.why.trim(), where).toBeTruthy();
+        if (q.type === "mcq") {
+          expect(new Set(q.options).size, `${where}: ${q.q}`).toBe(q.options.length);
+          expect(q.options.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${where}: ${q.q}`).toBe(true);
+        }
+        if (q.type === "num") expect(Number.isFinite(q.answer), `${where}: ${q.q}`).toBe(true);
+        if (q.code) {
+          const bad = blocksOf(parse(q.code, { languages: ["en"] })).filter((b) => b.info?.category === "obsolete" || !b.info?.category);
+          expect(bad.map((b) => JSON.stringify(b.info)), `${where}: ${q.q}`).toEqual([]);
+        }
+        total++;
+      }
+    }
+    expect(total).toBe(800);
+  });
+});
