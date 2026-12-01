@@ -86,21 +86,25 @@ model User {
   ownedGroups        StudentGroup[]
   groupMemberships   StudentGroupMember[]
   gamePlays          GamePlay[]
+  codingProjects     CodingProject[]      @relation("codingOwner")
+  codingExercises    CodingExercise[]     @relation("codingAuthor")
+  codingMarked       CodingProject[]      @relation("codingMarker")
 }
 
 model ClassSection {
-  id          String                 @id @default(cuid())
-  schoolId    String
-  school      School                 @relation(fields: [schoolId], references: [id])
-  classLevel  Int
-  section     String
-  leaderboard Boolean                @default(true)
-  enrollments Enrollment[]
-  projectRuns ProjectRun[]
-  challenges  ClassChallenge[]
-  teachers    TeacherAssignment[]
-  assignments AssessmentAssignment[]
-  lessonLogs  LessonLog[]
+  id              String                 @id @default(cuid())
+  schoolId        String
+  school          School                 @relation(fields: [schoolId], references: [id])
+  classLevel      Int
+  section         String
+  leaderboard     Boolean                @default(true)
+  enrollments     Enrollment[]
+  projectRuns     ProjectRun[]
+  challenges      ClassChallenge[]
+  teachers        TeacherAssignment[]
+  assignments     AssessmentAssignment[]
+  lessonLogs      LessonLog[]
+  codingExercises CodingExercise[]
 
   @@unique([schoolId, classLevel, section])
 }
@@ -144,40 +148,40 @@ model Chapter {
 }
 
 model Question {
-  id            String           @id @default(cuid())
-  code          String           @unique
-  classLevel    Int
-  chapterId     String
-  chapter       Chapter          @relation(fields: [chapterId], references: [id])
-  skills        String // comma-separated skill codes
-  type          String // MCQ | MULTI | TRUE_FALSE | NUMERIC | FILL_BLANK | ORDER
-  difficulty    Int // 1 easy, 2 medium, 3 hard
-  stem          String
-  options       String           @default("[]") // JSON string[]
-  figure        String? // JSON picture spec (src/lib/figures.ts)
-  optionFigures String? // JSON (spec|null)[] parallel to options, for picture answers
-  answer        String // JSON: index | index[] | string | number | string[] (order)
-  solution      String // worked solution in the CBSE Teacher Handbook style; "[fig:1]" places solutionFigures[0]
+  id              String           @id @default(cuid())
+  code            String           @unique
+  classLevel      Int
+  chapterId       String
+  chapter         Chapter          @relation(fields: [chapterId], references: [id])
+  skills          String // comma-separated skill codes
+  type            String // MCQ | MULTI | TRUE_FALSE | NUMERIC | FILL_BLANK | ORDER
+  difficulty      Int // 1 easy, 2 medium, 3 hard
+  stem            String
+  options         String           @default("[]") // JSON string[]
+  figure          String? // JSON picture spec (src/lib/figures.ts)
+  optionFigures   String? // JSON (spec|null)[] parallel to options, for picture answers
+  answer          String // JSON: index | index[] | string | number | string[] (order)
+  solution        String // worked solution in the CBSE Teacher Handbook style; "[fig:1]" places solutionFigures[0]
   solutionFigures String? // JSON picture specs shown inside the solution
-  visual        String? // JSON recipe for a step-by-step 3-D explanation of a generated question (prisma/content/visuals/recipes.ts)
-  hint          String?
-  marks         Int              @default(1)
-  timeSec       Int              @default(60)
-  isPuzzle      Boolean          @default(false)
-  source        String           @default("AUTHORED") // AUTHORED | GENERATED (from a question family) | CBSE (CBSE handbook exercise)
-  family        String? // family id for generated items
-  sourceRef     String? // where an external question comes from, e.g. "CBSE CT & AI Student Handbook, Class 6 (2026-27) · CT Chapter 5 · Question 3"
-  status        String           @default("PUBLISHED") // DRAFT | IN_REVIEW | PUBLISHED | RETIRED
-  authorId      String?
-  reviewNote    String?
-  approval      String           @default("UNREVIEWED") // UNREVIEWED | APPROVED | REJECTED (quality sign-off by a reviewer or super-admin)
-  approvedById  String?
-  approvedAt    DateTime?
-  version       Int              @default(1)
-  createdAt     DateTime         @default(now())
-  updatedAt     DateTime         @default(now()) @updatedAt
-  items         AssessmentItem[]
-  responses     Response[]
+  visual          String? // JSON recipe for a step-by-step 3-D explanation of a generated question (prisma/content/visuals/recipes.ts)
+  hint            String?
+  marks           Int              @default(1)
+  timeSec         Int              @default(60)
+  isPuzzle        Boolean          @default(false)
+  source          String           @default("AUTHORED") // AUTHORED | GENERATED (from a question family) | CBSE (CBSE handbook exercise)
+  family          String? // family id for generated items
+  sourceRef       String? // where an external question comes from, e.g. "CBSE CT & AI Student Handbook, Class 6 (2026-27) · CT Chapter 5 · Question 3"
+  status          String           @default("PUBLISHED") // DRAFT | IN_REVIEW | PUBLISHED | RETIRED
+  authorId        String?
+  reviewNote      String?
+  approval        String           @default("UNREVIEWED") // UNREVIEWED | APPROVED | REJECTED (quality sign-off by a reviewer or super-admin)
+  approvedById    String?
+  approvedAt      DateTime?
+  version         Int              @default(1)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @default(now()) @updatedAt
+  items           AssessmentItem[]
+  responses       Response[]
 }
 
 model Assessment {
@@ -354,17 +358,19 @@ model Resource {
 }
 
 model StoredFile {
-  id            String                @id @default(cuid())
-  ownerId       String
-  owner         User                  @relation(fields: [ownerId], references: [id])
-  filename      String
-  mime          String
-  size          Int
-  path          String
-  createdAt     DateTime              @default(now())
-  resources     Resource[]
-  taskResponses TaskResponse[]
-  submissions   MilestoneSubmission[]
+  id             String                @id @default(cuid())
+  ownerId        String
+  owner          User                  @relation(fields: [ownerId], references: [id])
+  filename       String
+  mime           String
+  size           Int
+  path           String
+  createdAt      DateTime              @default(now())
+  resources      Resource[]
+  taskResponses  TaskResponse[]
+  submissions    MilestoneSubmission[]
+  codingProjects CodingProject[]
+  codingStarters CodingExercise[]
 }
 
 // ---------- Projects ----------
@@ -608,4 +614,45 @@ model GamePlay {
 
   @@unique([userId, game, seed])
   @@index([userId, createdAt])
+}
+
+// ---------- Coding Lab (the open-source Scratch 3 editor, served from public/scratch-editor) ----------
+/// A programming exercise a teacher sets for one class section, with instructions and an optional starter project.
+model CodingExercise {
+  id           String          @id @default(cuid())
+  sectionId    String
+  section      ClassSection    @relation(fields: [sectionId], references: [id])
+  createdById  String
+  createdBy    User            @relation("codingAuthor", fields: [createdById], references: [id])
+  title        String
+  instructions String
+  starterId    String?
+  starter      StoredFile?     @relation(fields: [starterId], references: [id])
+  maxMarks     Int             @default(10)
+  dueAt        DateTime?
+  createdAt    DateTime        @default(now())
+  projects     CodingProject[]
+}
+
+/// A student's (or teacher's) program: a Scratch 3 project file (.sb3) kept as a StoredFile and overwritten on save.
+model CodingProject {
+  id          String          @id @default(cuid())
+  ownerId     String
+  owner       User            @relation("codingOwner", fields: [ownerId], references: [id])
+  title       String
+  exerciseId  String?
+  exercise    CodingExercise? @relation(fields: [exerciseId], references: [id])
+  fileId      String?
+  file        StoredFile?     @relation(fields: [fileId], references: [id])
+  status      String          @default("DRAFT") // DRAFT | SUBMITTED | MARKED (a marked project can be returned to DRAFT)
+  submittedAt DateTime?
+  marks       Int?
+  feedback    String?
+  markedById  String?
+  markedBy    User?           @relation("codingMarker", fields: [markedById], references: [id])
+  markedAt    DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@unique([ownerId, exerciseId])
 }

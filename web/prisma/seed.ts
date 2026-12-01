@@ -25,6 +25,10 @@ import { generateBank, generateCbseLevel, generateScenario } from "./content/gen
 import { generateBalanced, type ChapterStats } from "./content/gen/v3";
 import { generateBookSets } from "./content/gen/v3/book";
 import { placeByKind } from "./content/gen/v3/cbseKinds";
+import { DEMO_EXERCISES, starterSb3 } from "./content/coding/demo";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import path from "node:path";
 import { buildClassLibrary } from "../src/lib/library";
 import { cbseQuestions } from "./content/cbse";
 import { standaloneHelpbook, standaloneCbseStem, trimCbseSolution } from "./content/standalone";
@@ -444,6 +448,31 @@ async function main() {
 
   const counts = await Promise.all([db.question.count(), db.attempt.count(), db.response.count(), db.userBadge.count()]);
   console.log(`Seeded: ${counts[0]} questions, ${counts[1]} attempts, ${counts[2]} responses, ${counts[3]} badges.`);
+  // Coding Lab demo: one exercise per class (some with a starter program); Class 3's demo student has handed in work.
+  {
+    const dir = process.env.STORAGE_DIR ?? path.join(process.cwd(), "storage", "uploads");
+    mkdirSync(dir, { recursive: true });
+    const store = async (ownerId: string, title: string, buf: Buffer) => {
+      const name = `${randomUUID()}.sb3`;
+      writeFileSync(path.join(dir, name), buf);
+      return db.storedFile.create({ data: { ownerId, filename: `${title.replace(/[^\w\- ]+/g, "")}.sb3`, mime: "application/x.scratch.sb3", size: buf.length, path: name } });
+    };
+    for (const ex of DEMO_EXERCISES) {
+      const sec = Object.values(sections).find((s) => s.classLevel === ex.cls)!;
+      const starter = ex.starter ? await store(teacher.id, ex.title, await starterSb3(ex.starter)) : null;
+      const row = await db.codingExercise.create({ data: { sectionId: sec.id, createdById: teacher.id, title: ex.title, instructions: ex.instructions, starterId: starter?.id, maxMarks: ex.maxMarks, dueAt: new Date(Date.now() + 7 * 864e5) } });
+      const demo = students.find((st) => st.demo && st.cls === ex.cls);
+      if (demo && ex.cls === 3) {
+        const f = await store(demo.id, ex.title, await starterSb3("dance"));
+        await db.codingProject.create({ data: { ownerId: demo.id, exerciseId: row.id, title: ex.title, fileId: f.id, status: "SUBMITTED", submittedAt: new Date() } });
+      }
+      if (demo && ex.cls === 4 && starter) {
+        const f = await store(demo.id, ex.title, await starterSb3("squareBug"));
+        await db.codingProject.create({ data: { ownerId: demo.id, exerciseId: row.id, title: ex.title, fileId: f.id } });
+      }
+    }
+  }
+
   console.log("Logins (password demo123): teacher, rohan, student3–student8, admin, groupadmin, content, reviewer, superadmin");
 
   // CBSE handbook questions (answers and solutions from CBSE's Teacher Handbooks). Added last so the demo activity above

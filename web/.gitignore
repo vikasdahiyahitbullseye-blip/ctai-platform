@@ -48,3 +48,8 @@ e2e/screenshots/
 
 # uploaded files
 storage/
+
+# Scratch 3 editor files, downloaded by scripts/fetch-scratch-editor.mjs (only our loader is committed)
+/public/scratch-editor/*
+!/public/scratch-editor/index.html
+!/public/scratch-editor/bridge.js
