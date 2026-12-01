@@ -5,6 +5,7 @@ import { studentSection, leaderboard } from "@/lib/student";
 import { studentSummary } from "@/lib/progress";
 import { BADGES } from "@/lib/gamification";
 import { Card, PageHeader, Empty } from "@/components/ui";
+import { BadgeIcon } from "@/components/BadgeIcon";
 
 export default async function RewardsPage() {
   const user = await requireUser("STUDENT");
@@ -20,17 +21,15 @@ export default async function RewardsPage() {
     <div className="space-y-6">
       <PageHeader title="Rewards" subtitle={`${summary.badges.length} of ${Object.keys(BADGES).length} badges earned`} />
       <Card title="Badges">
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Object.entries(BADGES).map(([code, b]) => {
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-testid="badge-grid">
+          {Object.entries(BADGES).sort(([a], [b]) => Number(owned.has(b)) - Number(owned.has(a))).map(([code, b]) => {
             const got = owned.get(code);
             return (
-              <li key={code} className={`flex items-center gap-3 rounded-2xl border p-4 ${got ? "border-accent bg-accent-soft" : "border-line opacity-60"}`}>
-                <span className={`text-3xl ${got ? "" : "grayscale"}`} aria-hidden>{got ? b.icon : "🔒"}</span>
-                <div>
-                  <div className="font-semibold">{b.name}</div>
-                  <div className="text-xs text-muted">{b.description}</div>
-                  {got && <div className="mt-0.5 text-xs text-muted">Earned {got.awardedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</div>}
-                </div>
+              <li key={code} className={`flex flex-col items-center gap-2 rounded-2xl border-2 p-4 text-center transition ${got ? "border-accent bg-accent-soft hover:-translate-y-0.5 hover:shadow-md" : "border-line"}`}>
+                <BadgeIcon code={code} size={72} locked={!got} label={got ? `${b.name} badge` : `${b.name} badge (locked)`} />
+                <div className={`font-bold leading-tight ${got ? "" : "text-muted"}`}>{b.name}</div>
+                <div className="text-xs text-muted">{b.description}</div>
+                {got && <div className="text-xs font-semibold text-ink-2">Earned {got.awardedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</div>}
               </li>
             );
           })}

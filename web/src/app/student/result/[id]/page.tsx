@@ -1,3 +1,4 @@
+import { BadgeIcon } from "@/components/BadgeIcon";
 import Link from "next/link";
 import { SolutionView } from "@/components/SolutionView";
 import { visualFor } from "@/lib/visuals";
@@ -91,7 +92,7 @@ export default async function ResultPage({ params, searchParams }: { params: Pro
             <div className="mt-3 flex flex-wrap gap-3">
               {newBadges.map((b) => (
                 <div key={b} className="flex items-center gap-3 rounded-2xl bg-surface px-4 py-3">
-                  <span className="text-3xl" aria-hidden>{BADGES[b].icon}</span>
+                  <BadgeIcon code={b} size={52} label={`${BADGES[b].name} badge`} />
                   <div><div className="font-semibold">{BADGES[b].name}</div><div className="text-xs text-muted">{BADGES[b].description}</div></div>
                 </div>
               ))}
