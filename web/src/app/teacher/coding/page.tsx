@@ -16,7 +16,8 @@ export default async function TeacherCoding() {
   const field = "w-full rounded-xl border border-line bg-surface px-3 py-2";
   return (
     <div className="space-y-6">
-      <PageHeader title="💻 Coding Lab" subtitle="Block-based programming in the browser, using the open-source Scratch 3 editor. Set an exercise for a class, start students from a ready-made program if you like, then run and mark what they hand in." />
+      <PageHeader title="💻 Coding Lab" subtitle="Block-based programming in the browser, using the open-source Scratch 3 editor. Set an exercise for a class, start students from a ready-made program if you like, then run and mark what they hand in."
+        action={<Link href="/teacher/coding/learn" className={btn.secondary} data-testid="coding-course">📘 Course: chapters and theory (Classes 3–8)</Link>} />
       <Card title="Exercises">
         {exercises.length === 0 ? <Empty>No exercises yet — set one below.</Empty> : (
           <ul className="divide-y divide-line">

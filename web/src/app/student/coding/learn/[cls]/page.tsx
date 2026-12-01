@@ -1,0 +1,29 @@
+// Coding Lab lessons for one class (students can also look back at other classes' lessons).
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { studentSection } from "@/lib/student";
+import { courseFor, COURSE_CLASSES } from "@/lib/scratchCourse";
+import { CourseList } from "@/components/CodingChapter";
+import { PageHeader } from "@/components/ui";
+
+export default async function StudentCourse({ params }: { params: Promise<{ cls: string }> }) {
+  const user = await requireUser("STUDENT");
+  const course = courseFor(Number((await params).cls));
+  if (!course) notFound();
+  const own = (await studentSection(user.id))?.classLevel;
+  return (
+    <div className="space-y-6">
+      <PageHeader title={`📘 Coding lessons · Class ${course.cls}`} subtitle={`${course.theme}. ${course.intro}`}
+        action={<Link href="/student/coding" className="text-sm text-brand underline">← Coding Lab</Link>} />
+      <div className="flex flex-wrap gap-2 text-sm">
+        {COURSE_CLASSES.map((c) => (
+          <Link key={c} href={`/student/coding/learn/${c}`} className={`rounded-full border px-3 py-1 ${c === course.cls ? "border-brand bg-brand text-white" : "border-line"}`}>
+            Class {c}{c === own ? " (my class)" : ""}
+          </Link>
+        ))}
+      </div>
+      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} />
+    </div>
+  );
+}

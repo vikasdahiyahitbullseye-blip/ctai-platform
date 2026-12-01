@@ -1,0 +1,89 @@
+// One chapter of the Coding Lab course: theory, example blocks, activity, task, words and a quick check.
+// Shared by the student and teacher pages; `actions` holds the role-specific buttons.
+import React from "react";
+import Link from "next/link";
+import type { ScratchChapter, ScratchClass } from "@/lib/scratchCourse";
+import { ScratchBlocks } from "./ScratchBlocks";
+import { Card, Pill } from "./ui";
+
+/** **bold** and *italic* only. */
+function rich(text: string) {
+  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) =>
+    p.startsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : <React.Fragment key={i}>{p}</React.Fragment>);
+}
+
+export function CodingChapter({ course, chapter, prev, next, base, actions }: {
+  course: ScratchClass; chapter: ScratchChapter; prev: ScratchChapter | null; next: ScratchChapter | null;
+  base: string; actions?: React.ReactNode;
+}) {
+  const ch = chapter;
+  return (
+    <div className="space-y-6" data-testid="coding-chapter">
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <Link href={base} className="text-brand underline">Class {course.cls} lessons</Link>
+        <span className="text-muted">›</span><span>Chapter {ch.n}</span>
+      </div>
+      <header className="space-y-2">
+        <Pill tone="brand">Class {course.cls} · Chapter {ch.n}</Pill>
+        <h1 className="font-display text-2xl font-bold tracking-tight">{ch.title}</h1>
+        <p className="text-ink-2"><strong>Goal:</strong> {ch.goal}</p>
+        <p className="text-sm text-muted">Concepts: {ch.concepts}</p>
+      </header>
+      {actions}
+      <Card title="📘 Learn it">
+        <div className="space-y-3 text-[15px] leading-relaxed">{ch.learn.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
+      </Card>
+      {ch.code?.length ? (
+        <Card title="🧩 See it in blocks">
+          <div className="grid gap-6 lg:grid-cols-2">{ch.code.map((c, i) => <ScratchBlocks key={i} code={c.blocks} caption={c.caption} />)}</div>
+        </Card>
+      ) : null}
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title="⭐ Remember">
+          <ul className="list-disc space-y-1 pl-5">{ch.points.map((p, i) => <li key={i}>{rich(p)}</li>)}</ul>
+        </Card>
+        <Card title="📖 Words to know">
+          <dl className="space-y-2">{ch.words.map(([w, d]) => <div key={w}><dt className="inline font-bold">{w}: </dt><dd className="inline text-ink-2">{d}</dd></div>)}</dl>
+        </Card>
+      </div>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card title="👩‍🏫 Guided activity"><p>{ch.guided}</p></Card>
+        <Card title="🎯 Your task"><p className="font-semibold">{ch.task}</p></Card>
+      </div>
+      <Card title="💻 Try it in the Coding Lab">
+        <ol className="list-decimal space-y-1 pl-5">{ch.tryIt.map((t, i) => <li key={i}>{rich(t)}</li>)}</ol>
+      </Card>
+      <Card title="✅ Quick check">
+        <ol className="space-y-3">
+          {ch.check.map((c, i) => (
+            <li key={i}>
+              <div className="font-semibold">{i + 1}. {rich(c.q)}</div>
+              <details className="mt-1 text-sm"><summary className="cursor-pointer text-brand">Show the answer</summary><p className="mt-1 text-ink-2">{rich(c.a)}</p></details>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <nav className="flex flex-wrap justify-between gap-3 text-sm">
+        {prev ? <Link href={`${base}/${prev.n}`} className="text-brand underline">← {prev.n}. {prev.title}</Link> : <span />}
+        {next ? <Link href={`${base}/${next.n}`} className="text-brand underline">{next.n}. {next.title} →</Link> : <span />}
+      </nav>
+    </div>
+  );
+}
+
+/** The chapter list for one class. */
+export function CourseList({ course, base }: { course: ScratchClass; base: string }) {
+  return (
+    <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="course-list">
+      {course.chapters.map((ch) => (
+        <li key={ch.n}>
+          <Link href={`${base}/${ch.n}`} className="block h-full rounded-2xl border-2 border-line p-4 hover:border-brand">
+            <div className="text-xs font-semibold text-muted">Chapter {ch.n}</div>
+            <div className="font-bold">{ch.title}</div>
+            <div className="mt-1 line-clamp-2 text-sm text-ink-2">{ch.goal}</div>
+          </Link>
+        </li>
+      ))}
+    </ol>
+  );
+}
