@@ -316,7 +316,8 @@ export const foldPerimeter: Family = {
     for (let i = 0; i < 6; i++) { if (a >= b) a /= 2; else b /= 2; per.push(2 * (a + b)); }
     const k = int(c.r, 1, 4);
     if (!Number.isInteger(per[k]) || per.slice(0, k).includes(per[k])) return null;
-    return item(d, ["ABSTRACT", "ALGORITHMIC"], `A paper sheet measures ${L} cm × ${W} cm. Each time it is folded in half, the LONGER side is halved (if the sheet is a square, any side may be halved). How many times must the sheet be folded so that the perimeter of the folded sheet becomes ${per[k]} cm?`, numMcq(c.r, k, [k + 1, k - 1, k + 2, 0]), sol(`Find the perimeter after each fold:`, per.slice(0, k + 2).map((x, i) => `After ${i} fold${i === 1 ? "" : "s"}: ${x} cm`), `The perimeter first becomes ${per[k]} cm after ${k} fold${k === 1 ? "" : "s"}.`, `So, the answer is ${k}.`));
+    const it = item(d, ["ABSTRACT", "ALGORITHMIC"], `A paper sheet measures ${L} cm × ${W} cm. Each time it is folded in half, the LONGER side is halved (if the sheet is a square, any side may be halved). How many times must the sheet be folded so that the perimeter of the folded sheet becomes ${per[k]} cm?`, numMcq(c.r, k, [k + 1, k - 1, k + 2, 0]), sol(`Find the perimeter after each fold:`, per.slice(0, k + 2).map((x, i) => `After ${i} fold${i === 1 ? "" : "s"}: ${x} cm`), `The perimeter first becomes ${per[k]} cm after ${k} fold${k === 1 ? "" : "s"}.`, `So, the answer is ${k}.`));
+    return it && { ...it, visual: { kit: "foldPaper", args: [L, W, k, per[k]] } };
   },
 };
 

@@ -65,7 +65,7 @@ export async function answerInstant(attemptId: string, questionId: string, answe
   const xp = attempt.assessment.kind === "PUZZLE"
     ? (res.correct ? XP.PUZZLE_SOLVED : 0)
     : XP.PRACTICE_ATTEMPT + (res.correct ? (usedHint ? XP.PRACTICE_CORRECT_WITH_HINT : XP.PRACTICE_CORRECT) : 0);
-  return { correct: res.correct, solution: res.solution, solutionFigures: res.solutionFigures, correctText: formatAnswer(q.type, JSON.parse(q.options), res.answer), xp, visual: visualFor(q.code) };
+  return { correct: res.correct, solution: res.solution, solutionFigures: res.solutionFigures, correctText: formatAnswer(q.type, JSON.parse(q.options), res.answer), xp, visual: visualFor(q.code, q.visual) };
 }
 
 /** Skips a practice question: it counts towards the round but not as right or wrong, and earns no XP. */

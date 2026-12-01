@@ -340,7 +340,7 @@ V["CBSE-5-CT-10-10"] = {
 };
 
 // ----- folding without a picture: layers double -----
-function layerVisual(title: string, folds: number, intro: string, end: string, unfold?: { cols: number; holes: [number, number][] }): Visual {
+export function layerVisual(title: string, folds: number, intro: string, end: string, unfold?: { cols: number; holes: [number, number][] }): Visual {
   const steps = [step(intro, layerStack(0), SIDE)];
   for (let k = 1; k <= folds; k++) steps.push(step(`**Fold ${k}:** the packet is half as wide and has **${2 ** k} layers** (${Array(k).fill(2).join(" × ")} = ${2 ** k}).`, layerStack(k), SIDE));
   const h = unfold ? Math.max(1.6, Math.max(...unfold.holes.map(([, y]) => y)) + 0.4) : 1.6;
@@ -377,7 +377,7 @@ V["HB-4-CT-05-18"] = {
     step("Only **1** fold works.\n\n**Answer: option b, 1.**", cardFoldAt("t", shp("isosceles"), 0, 0), { view: "front" }),
   ],
 };
-function symCount(id: string, title: string, shape: string, lines: number[], groups: string, ans: string): Visual {
+export function symCount(id: string, title: string, shape: string, lines: number[], groups: string, ans: string): Visual {
   const lineObjs = (k: number) => lines.slice(0, k).map((d, i) => ({ ...cardFoldAt(`${id}L${i}`, shp(shape), d, 0)[2], id: `${id}l${i}` }));
   const base = (i: number, t: number) => cardFoldAt(`${id}f${i}`, shp(shape), lines[i], t).slice(0, 2);
   return {

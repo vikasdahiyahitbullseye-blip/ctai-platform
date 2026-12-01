@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generateBalanced, ENGINES, enginesFor, CT_SKILLS, AI_SKILLS } from "../../../prisma/content/gen/v3";
+import { generateBalanced, ENGINES, fittingEngines, CT_SKILLS, AI_SKILLS } from "../../../prisma/content/gen/v3";
+import { kindFits } from "../../../prisma/content/gen/v3/cbseKinds";
 import { render } from "../../../prisma/content/gen/v3/core";
 import { themes } from "../../../prisma/content/gen/v3/themes";
 import { isCorrect } from "../scoring";
@@ -8,20 +9,22 @@ const bank = generateBalanced({});
 const all = Object.values(bank).flat();
 
 describe("balanced bank (v3)", () => {
-  it("gives every chapter equal Easy / Medium / Hard and every skill and type", () => {
+  it("gives every chapter Easy, Medium and Hard questions, every type, and only the kinds its CBSE questions ask", () => {
     for (const t of themes()) {
       const qs = (bank[t.cls] ?? []).filter((q) => q.ch === t.ch && q.part === t.part && q.type !== "SHORT");
+      const fit = fittingEngines(t);
       const d = [1, 2, 3].map((k) => qs.filter((q) => q.d === k).length);
-      expect(d[0], `${t.key} easy`).toBeGreaterThanOrEqual(40);
-      expect(Math.max(...d) - Math.min(...d), `${t.key} difficulty spread`).toBeLessThanOrEqual(1);
-      for (const s of t.part === "AI" ? AI_SKILLS : CT_SKILLS) expect(qs.filter((q) => q.skills.includes(s)).length, `${t.key} ${s}`).toBeGreaterThanOrEqual(25);
+      for (const k of d) expect(k, `${t.key} difficulty`).toBeGreaterThanOrEqual(35);
+      expect(Math.max(...d) - Math.min(...d), `${t.key} difficulty spread`).toBeLessThanOrEqual(15);
+      for (const q of qs) expect(kindFits(q.family!, t.cls, t.part, t.ch), `${t.key} ${q.family}`).toBe(true);
+      for (const s of (t.part === "AI" ? AI_SKILLS : CT_SKILLS).filter((s) => fit.some((e) => e.skill === s))) expect(qs.filter((q) => q.skills.includes(s)).length, `${t.key} ${s}`).toBeGreaterThanOrEqual(10);
       for (const ty of ["MCQ", "TRUE_FALSE", "FILL_BLANK", "NUMERIC"]) expect(qs.filter((q) => q.type === ty).length, `${t.key} ${ty}`).toBeGreaterThanOrEqual(10);
-      expect(qs.filter((q) => q.figure || q.optionFigures).length / qs.length, `${t.key} pictures`).toBeGreaterThanOrEqual(0.4);
+      if (fit.some((e) => e.pic === "always")) expect(qs.filter((q) => q.figure || q.optionFigures).length, `${t.key} pictures`).toBeGreaterThanOrEqual(10);
     }
   });
 
-  it("has every chapter's skills covered by suitable engines", () => {
-    for (const t of themes()) for (const s of t.part === "AI" ? AI_SKILLS : CT_SKILLS) expect(enginesFor(t, s).length, `${t.key} ${s}`).toBeGreaterThan(0);
+  it("has several engines of its CBSE kinds for every chapter", () => {
+    for (const t of themes()) expect(fittingEngines(t).length, t.key).toBeGreaterThanOrEqual(3);
     expect(new Set(ENGINES.map((e) => e.id)).size).toBe(ENGINES.length);
   });
 

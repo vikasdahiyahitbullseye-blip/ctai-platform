@@ -17,4 +17,5 @@ export type SeedQuestion = {
   figure?: Fig;
   optionFigures?: (Fig | null)[];
   solutionFigures?: Fig[]; // pictures in the worked solution, placed with "[fig:1]", "[fig:2]", …
+  visual?: { kit: string; args: unknown[] }; // a 3-D step-by-step explanation built by a kit (prisma/content/visuals/recipes.ts)
 };

@@ -166,11 +166,12 @@ export const angleRatio: Family = {
 export const paintedCube: Family = {
   id: "c-painted-cube", ds: [2, 3],
   make(c, d) {
-    const n = int(c.r, 3, 9);
+    const n = int(c.r, 3, 5);
     const faces = pick(c.r, d === 2 ? [3, 0] : [2, 1, 0]);
     const val = { 3: 8, 2: 12 * (n - 2), 1: 6 * (n - 2) ** 2, 0: (n - 2) ** 3 }[faces] as number;
     const others = [8, 12 * (n - 2), 6 * (n - 2) ** 2, (n - 2) ** 3, n ** 3 - (n - 2) ** 3].filter((v) => v !== val);
-    return item(d, ["ABSTRACT", "DECOMPOSITION"], `A solid cube of side ${n} cm is painted on all its faces and then cut into ${n ** 3} small cubes of side 1 cm. How many small cubes have ${faces === 0 ? "NO face painted" : `exactly ${faces} face${faces === 1 ? "" : "s"} painted`}?`, numMcq(c.r, val, others), sol(`The big cube is ${n} × ${n} × ${n} small cubes, painted on the outside.`, faces === 3 ? `Only the 8 corner cubes have 3 painted faces.` : faces === 2 ? `Cubes with 2 painted faces lie along the 12 edges, but not at the corners. Each edge has ${n} − 2 = ${n - 2} such cubes: 12 × ${n - 2} = ${val}.` : faces === 1 ? `Cubes with 1 painted face are in the middle part of each of the 6 faces. Each face has (${n} − 2) × (${n} − 2) = ${(n - 2) ** 2} such cubes: 6 × ${(n - 2) ** 2} = ${val}.` : `The unpainted cubes form a hidden cube inside, of side ${n} − 2 = ${n - 2}: ${n - 2} × ${n - 2} × ${n - 2} = ${val}.`, `So, the answer is ${val}.`));
+    const it = item(d, ["ABSTRACT", "DECOMPOSITION"], `A solid cube of side ${n} cm is painted on all its faces and then cut into ${n ** 3} small cubes of side 1 cm. How many small cubes have ${faces === 0 ? "NO face painted" : `exactly ${faces} face${faces === 1 ? "" : "s"} painted`}?`, numMcq(c.r, val, others), sol(`The big cube is ${n} × ${n} × ${n} small cubes, painted on the outside.`, faces === 3 ? `Only the 8 corner cubes have 3 painted faces.` : faces === 2 ? `Cubes with 2 painted faces lie along the 12 edges, but not at the corners. Each edge has ${n} − 2 = ${n - 2} such cubes: 12 × ${n - 2} = ${val}.` : faces === 1 ? `Cubes with 1 painted face are in the middle part of each of the 6 faces. Each face has (${n} − 2) × (${n} − 2) = ${(n - 2) ** 2} such cubes: 6 × ${(n - 2) ** 2} = ${val}.` : `The unpainted cubes form a hidden cube inside, of side ${n} − 2 = ${n - 2}: ${n - 2} × ${n - 2} × ${n - 2} = ${val}.`, `So, the answer is ${val}.`));
+    return it && { ...it, visual: { kit: "painted", args: [n, faces, val] } };
   },
 };
 

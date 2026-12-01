@@ -107,7 +107,7 @@ export default async function QuestionBank({ searchParams }: { searchParams: Pro
                 <OptionList options={opts} figuresJson={q.optionFigures} />
                 <details className="mt-3 text-sm">
                   <summary className="cursor-pointer font-medium text-brand">Answer: {formatAnswer(q.type, opts, JSON.parse(q.answer))}</summary>
-                  <div className="mt-2 text-ink-2"><SolutionView text={q.solution} figuresJson={q.solutionFigures} visual={visualFor(q.code)} /></div>
+                  <div className="mt-2 text-ink-2"><SolutionView text={q.solution} figuresJson={q.solutionFigures} visual={visualFor(q.code, q.visual)} /></div>
                   {q.hint && <div className="mt-2 text-muted">Hint: {q.hint}</div>}
                 </details>
               </li>

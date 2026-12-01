@@ -118,7 +118,7 @@ export default async function SolvedQuestions({ searchParams }: { searchParams: 
                       <details className="min-w-0 flex-1 text-sm">
                         <summary className="cursor-pointer font-bold text-brand">View solution</summary>
                         <div className="mt-2">Correct answer: <strong className="text-good">{formatAnswer(q.type, opts, JSON.parse(q.answer))}</strong></div>
-                        <div className="mt-2 text-ink-2"><SolutionView text={q.solution} figuresJson={q.solutionFigures} visual={visualFor(q.code)} /></div>
+                        <div className="mt-2 text-ink-2"><SolutionView text={q.solution} figuresJson={q.solutionFigures} visual={visualFor(q.code, q.visual)} /></div>
                       </details>
                       <form action={retryQuestions}>
                         <input type="hidden" name="questionId" value={q.id} />

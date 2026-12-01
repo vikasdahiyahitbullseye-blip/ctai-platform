@@ -40,6 +40,8 @@ export type Problem = {
   optionFigures?: Fig[];
   /** Pictures in the worked solution, placed in the text with "[fig:1]", "[fig:2]", … */
   solutionFigures?: Fig[];
+  /** A step-by-step 3-D explanation (spatial questions): a kit name and its arguments (prisma/content/visuals/recipes.ts). */
+  visual?: { kit: string; args: unknown[] };
 };
 
 export type Theme = {
@@ -63,6 +65,8 @@ export type Engine = {
   min?: number;
   max?: number;
   make: (c: Ctx, d: D, wantPic: boolean) => Problem | null;
+  /** The chapters whose CBSE handbook questions are of this kind: class → ["CT-n" | "AI-n"]. */
+  at?: Record<number, string[]>;
 };
 
 export const plain = (v: Val) => (typeof v === "number" ? fmt(v) : v);
@@ -91,7 +95,7 @@ export function render(p: Problem, t: QType): Omit<SeedQuestion, "ch" | "part"> 
   const show = p.show ?? plain;
   const ansShown = show(p.answer);
   const wrong = [...new Map(p.wrong.filter((w) => show(w) !== ansShown && String(w) !== String(p.answer)).map((w) => [show(w), w])).values()];
-  const base = { skills: p.skills, d: p.d, solution: p.solution, ...(p.hint ? { hint: p.hint } : {}), ...(p.figure ? { figure: p.figure } : {}), ...(p.solutionFigures?.length ? { solutionFigures: p.solutionFigures } : {}) };
+  const base = { skills: p.skills, d: p.d, solution: p.solution, ...(p.hint ? { hint: p.hint } : {}), ...(p.figure ? { figure: p.figure } : {}), ...(p.solutionFigures?.length ? { solutionFigures: p.solutionFigures } : {}), ...(p.visual ? { visual: p.visual } : {}) };
   const ctx = p.ctx.trim();
   if (t === "FILL_BLANK" || t === "TRUE_FALSE") {
     // The question line is not shown in these formats, so everything it mentions must be in the story or the sentence.

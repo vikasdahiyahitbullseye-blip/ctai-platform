@@ -5,6 +5,8 @@ import { FOLDING } from "./folding";
 import { SYMMETRY } from "./symmetry";
 import { TURNING } from "./turning";
 import { SOLIDS } from "./solids";
+import { fromRecipe } from "./recipes";
 
 export const VISUALS: Record<string, Visual> = { ...PILOT, ...FOLDING, ...SYMMETRY, ...TURNING, ...SOLIDS };
-export const visualFor = (code: string | null | undefined): Visual | null => (code ? VISUALS[code] ?? null : null);
+/** The 3-D explanation of a question: a hand-made one by its code, else one built from its stored recipe (generated questions). */
+export const visualFor = (code: string | null | undefined, recipe?: string | null): Visual | null => (code && VISUALS[code]) || fromRecipe(recipe);

@@ -159,6 +159,7 @@ model Question {
   answer        String // JSON: index | index[] | string | number | string[] (order)
   solution      String // worked solution in the CBSE Teacher Handbook style; "[fig:1]" places solutionFigures[0]
   solutionFigures String? // JSON picture specs shown inside the solution
+  visual        String? // JSON recipe for a step-by-step 3-D explanation of a generated question (prisma/content/visuals/recipes.ts)
   hint          String?
   marks         Int              @default(1)
   timeSec       Int              @default(60)

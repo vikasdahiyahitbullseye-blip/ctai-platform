@@ -84,6 +84,7 @@ async function main() {
           answer: JSON.stringify(q.answer),
           solution: finishSolution(q),
           solutionFigures: q.solutionFigures?.length ? JSON.stringify(q.solutionFigures) : null,
+          visual: q.visual ? JSON.stringify(q.visual) : null,
           hint: q.hint,
           marks: q.d === 3 ? 2 : 1,
           timeSec: 45 + q.d * 30,

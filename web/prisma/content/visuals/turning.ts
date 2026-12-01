@@ -20,7 +20,7 @@ const person = (id: string, deg: number, dx = 0, color = "#f97316", glow = false
 const q = (n: number) => (n === 0 ? "no turn" : `${Math.abs(n) === 2 ? "½" : Math.abs(n) === 3 ? "¾" : "¼"} turn ${n > 0 ? "clockwise" : "anticlockwise"}`);
 
 /** One person making a list of turns (in quarter turns, + = clockwise). */
-function turns(title: string, who: string, start: number, moves: number[], end: string, intro?: string): Visual {
+export function turns(title: string, who: string, start: number, moves: number[], end: string, intro?: string): Visual {
   let d = start;
   const steps = [step(intro ?? `${who} faces **${NAME[start / 90]}**. Count each turn in quarter turns: clockwise = +1, anticlockwise = −1, a half turn = 2.`, [...compassAt("c"), person("p", d)], CAM)];
   moves.forEach((m, k) => {
@@ -78,7 +78,7 @@ V["HB-5-CT-03-P2"] = {
 };
 
 // ----- rotating shapes: smallest turn that looks the same -----
-function rotSym(title: string, pts: [number, number][], color: string, tries: { deg: number; ok: boolean; text: string }[], end: string, intro: string): Visual {
+export function rotSym(title: string, pts: [number, number][], color: string, tries: { deg: number; ok: boolean; text: string }[], end: string, intro: string): Visual {
   const mark: Shape = { pts: circlePts(pts[0][0] + (0.5 - pts[0][0]) * 0.22, pts[0][1] + (0.5 - pts[0][1]) * 0.22, 0.04, 16), color: "#e11d48" };
   const card = (spin: number, glow = false): Obj => ({ id: "s", kind: "card", pos: [0, 1.3, 0], w: 2.6, h: 2.6, clear: true, shapes: [{ pts, color, stroke: INKC, width: 8 }, mark], spin, glow });
   const k = 2.6 / 3.7;

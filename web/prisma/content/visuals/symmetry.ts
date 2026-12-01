@@ -79,7 +79,7 @@ V["HB-3-CT-14-19"] = {
 };
 
 // letters: fold test with a see-through copy
-function letterTest(title: string, letters: string[], intro: string, tests: { dir: "v" | "h"; text: string }[], answer: number | number[], end: string): Visual {
+export function letterTest(title: string, letters: string[], intro: string, tests: { dir: "v" | "h"; text: string }[], answer: number | number[], end: string): Visual {
   const sz = letters.length > 5 ? 1.2 : 1.7, gap = letters.length > 5 ? 1.35 : 2.1;
   const xs = letters.map((_, k) => (k - (letters.length - 1) / 2) * gap);
   const base = (glow: number | number[] = -1) => letters.map((l, k) => txt(`l${k}`, l, [xs[k], 1.2, 0], sz, sz, { glow: Array.isArray(glow) ? glow.includes(k) : k === glow }));
