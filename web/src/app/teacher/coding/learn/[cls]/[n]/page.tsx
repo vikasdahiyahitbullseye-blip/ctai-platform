@@ -5,7 +5,10 @@ import { teacherSections } from "@/lib/teacher";
 import { chapterFor } from "@/lib/scratchCourse";
 import { createExercise } from "@/app/actions/coding";
 import { CodingChapter } from "@/components/CodingChapter";
-import { btn } from "@/components/ui";
+import { btn, Card, Empty, Pill } from "@/components/ui";
+import { prisma } from "@/lib/db";
+import { publicQuestions } from "@/lib/codingPractice";
+import { CodingPractice } from "@/components/CodingPractice";
 
 export default async function TeacherChapter({ params }: { params: Promise<{ cls: string; n: string }> }) {
   const user = await requireUser("TEACHER", "ADMIN");
@@ -16,9 +19,48 @@ export default async function TeacherChapter({ params }: { params: Promise<{ cls
   const all = (await teacherSections(user.id)).map((s) => s.section);
   const sections = [...all.filter((s) => s.classLevel === course.cls), ...all.filter((s) => s.classLevel !== course.cls)];
   const field = "w-full rounded-xl border border-line bg-surface px-3 py-2";
+  const classSections = all.filter((s) => s.classLevel === course.cls);
+  const enrolled = await prisma.enrollment.findMany({ where: { sectionId: { in: classSections.map((s) => s.id) }, user: { role: "STUDENT" } }, include: { user: { select: { id: true, name: true } } }, orderBy: { user: { name: "asc" } } });
+  const results = new Map((await prisma.codingPracticeResult.findMany({ where: { userId: { in: enrolled.map((e) => e.userId) }, classLevel: course.cls, chapter: chapter.n } })).map((r) => [r.userId, r]));
+  const practiceTotal = publicQuestions(course.cls, chapter.n).length;
   const instructions = [`**Task:** ${chapter.task}`, "", ...chapter.tryIt.map((t) => `- ${t}`)].join("\n");
   return (
-    <CodingChapter {...found} base={`/teacher/coding/learn/${course.cls}`} actions={sections.length === 0 ? null : (
+    <CodingChapter {...found} base={`/teacher/coding/learn/${course.cls}`}
+      practice={<><p className="mb-4 text-sm text-muted">Students answer these 8 questions on this page and see the right answers and explanations after checking. You can try them here too (your answers are not saved).</p><CodingPractice cls={course.cls} n={chapter.n} questions={publicQuestions(course.cls, chapter.n)} /></>}
+      extra={classSections.length === 0 ? null : (
+        <Card title={`📊 Practice results · Class ${course.cls}`}>
+          {enrolled.length === 0 ? <Empty>No students in your Class {course.cls} sections yet.</Empty> : (
+            <div className="space-y-6" data-testid="practice-results">
+              {classSections.map((sec) => {
+                const kids = enrolled.filter((e) => e.sectionId === sec.id);
+                const done = kids.filter((k) => results.has(k.userId));
+                const avg = done.length ? done.reduce((s, k) => s + results.get(k.userId)!.best, 0) / done.length : 0;
+                return (
+                  <div key={sec.id}>
+                    <p className="mb-2 font-bold">Class {sec.classLevel}{sec.section} <span className="font-normal text-muted">· {done.length} of {kids.length} tried{done.length ? ` · average best ${avg.toFixed(1)} / ${practiceTotal}` : ""}</span></p>
+                    <table className="w-full text-sm">
+                      <thead><tr className="text-left text-muted"><th className="py-1">Student</th><th>Best</th><th>Last</th><th>Tries</th></tr></thead>
+                      <tbody>
+                        {kids.map((k) => {
+                          const r = results.get(k.userId);
+                          return (
+                            <tr key={k.id} className="border-t border-line">
+                              <td className="py-1.5">{k.user.name}</td>
+                              <td>{r ? <Pill tone={r.best === r.total ? "good" : r.best >= r.total / 2 ? "brand" : "warn"}>{r.best} / {r.total}</Pill> : <span className="text-muted">—</span>}</td>
+                              <td>{r ? `${r.last} / ${r.total}` : ""}</td>
+                              <td>{r?.tries ?? ""}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>)}
+      actions={sections.length === 0 ? null : (
       <details className="rounded-2xl border-2 border-line p-4" data-testid="chapter-set-exercise">
         <summary className="cursor-pointer font-bold text-brand">📝 Set this chapter&apos;s task as an exercise</summary>
         <form action={createExercise} className="mt-3 grid gap-3 md:grid-cols-2">

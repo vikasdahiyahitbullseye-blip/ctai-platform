@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { studentSection } from "@/lib/student";
 import { courseFor, COURSE_CLASSES } from "@/lib/scratchCourse";
 import { CourseList } from "@/components/CodingChapter";
@@ -12,6 +13,8 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
   const course = courseFor(Number((await params).cls));
   if (!course) notFound();
   const own = (await studentSection(user.id))?.classLevel;
+  const results = await prisma.codingPracticeResult.findMany({ where: { userId: user.id, classLevel: course.cls } });
+  const scores = new Map(results.map((r) => [r.chapter, { best: r.best, total: r.total }]));
   return (
     <div className="space-y-6">
       <PageHeader title={`📘 Coding lessons · Class ${course.cls}`} subtitle={`${course.theme}. ${course.intro}`}
@@ -23,7 +26,7 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
           </Link>
         ))}
       </div>
-      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} />
+      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} />
     </div>
   );
 }

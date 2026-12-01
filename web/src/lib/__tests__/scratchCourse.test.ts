@@ -52,3 +52,32 @@ describe("Coding Lab course", () => {
     expect(chapterFor(9, 1)).toBeNull();
   });
 });
+
+import { PRACTICE } from "../../../prisma/content/scratch/practice";
+
+describe("Coding Lab practice questions", () => {
+  it("every chapter has at least 8 well-formed questions", () => {
+    let total = 0;
+    for (const c of SCRATCH_COURSE) for (const ch of c.chapters) {
+      const qs = PRACTICE[c.cls]?.[ch.n] ?? [];
+      const where = `Class ${c.cls} ch ${ch.n}`;
+      expect(qs.length, where).toBeGreaterThanOrEqual(8);
+      expect(new Set(qs.map((q) => q.q + (q.code ?? ""))).size, `${where}: duplicate question`).toBe(qs.length);
+      for (const q of qs) {
+        expect(q.q.trim() && q.why.trim(), where).toBeTruthy();
+        if (q.type === "mcq") {
+          expect(q.options.length, `${where}: ${q.q}`).toBeGreaterThanOrEqual(2);
+          expect(new Set(q.options).size, `${where}: ${q.q}`).toBe(q.options.length);
+          expect(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `${where}: ${q.q}`).toBe(true);
+        }
+        if (q.type === "num") expect(Number.isFinite(q.answer), `${where}: ${q.q}`).toBe(true);
+        if (q.code) {
+          const bad = blocksOf(parse(q.code, { languages: ["en"] })).filter((b) => b.info?.category === "obsolete" || !b.info?.category);
+          expect(bad.map((b) => JSON.stringify(b.info)), `${where}: ${q.q}`).toEqual([]);
+        }
+        total++;
+      }
+    }
+    expect(total).toBe(640);
+  });
+});

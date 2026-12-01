@@ -50,14 +50,14 @@ model AuditLog {
 }
 
 model User {
-  id                 String               @id @default(cuid())
+  id                 String                 @id @default(cuid())
   schoolId           String
-  school             School               @relation(fields: [schoolId], references: [id])
+  school             School                 @relation(fields: [schoolId], references: [id])
   role               String // STUDENT | TEACHER | ADMIN | GROUPADMIN | CONTENT | REVIEWER | SUPERADMIN
   schoolGroupId      String? // GROUPADMIN only: the group of schools this user manages
-  schoolGroup        SchoolGroup?         @relation("groupAdmin", fields: [schoolGroupId], references: [id])
+  schoolGroup        SchoolGroup?           @relation("groupAdmin", fields: [schoolGroupId], references: [id])
   name               String
-  username           String               @unique
+  username           String                 @unique
   passwordHash       String
   rollNo             String?
   // Optional profile details, edited by the school admin (students and staff) or by staff themselves (contact).
@@ -68,10 +68,10 @@ model User {
   designation        String? // staff, e.g. "Computer teacher", "Vice principal"
   email              String?
   phone              String?
-  active             Boolean              @default(true)
-  mustChangePassword Boolean              @default(false)
-  avatar             String               @default("{}") // JSON {animal, bg, accessory}
-  createdAt          DateTime             @default(now())
+  active             Boolean                @default(true)
+  mustChangePassword Boolean                @default(false)
+  avatar             String                 @default("{}") // JSON {animal, bg, accessory}
+  createdAt          DateTime               @default(now())
   files              StoredFile[]
   teamMemberships    ProjectTeamMember[]
   missionClaims      MissionClaim[]
@@ -80,15 +80,16 @@ model User {
   attempts           Attempt[]
   xpEvents           XpEvent[]
   badges             UserBadge[]
-  createdAssessments Assessment[]         @relation("createdBy")
-  observationsAbout  Observation[]        @relation("observedStudent")
-  observationsBy     Observation[]        @relation("observer")
+  createdAssessments Assessment[]           @relation("createdBy")
+  observationsAbout  Observation[]          @relation("observedStudent")
+  observationsBy     Observation[]          @relation("observer")
   ownedGroups        StudentGroup[]
   groupMemberships   StudentGroupMember[]
   gamePlays          GamePlay[]
-  codingProjects     CodingProject[]      @relation("codingOwner")
-  codingExercises    CodingExercise[]     @relation("codingAuthor")
-  codingMarked       CodingProject[]      @relation("codingMarker")
+  codingProjects     CodingProject[]        @relation("codingOwner")
+  codingExercises    CodingExercise[]       @relation("codingAuthor")
+  codingMarked       CodingProject[]        @relation("codingMarker")
+  codingPractice     CodingPracticeResult[]
 }
 
 model ClassSection {
@@ -655,4 +656,21 @@ model CodingProject {
   updatedAt   DateTime        @updatedAt
 
   @@unique([ownerId, exerciseId])
+}
+
+/// A student's results on one Coding Lab chapter's practice questions (prisma/content/scratch/practice).
+model CodingPracticeResult {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classLevel Int
+  chapter    Int
+  total      Int
+  best       Int
+  last       Int
+  tries      Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, classLevel, chapter])
 }
