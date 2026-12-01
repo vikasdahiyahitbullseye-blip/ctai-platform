@@ -35,7 +35,7 @@ export default async function StudentChapter({ params }: { params: Promise<{ id:
           <form action={startPractice}><input type="hidden" name="chapterId" value={ch.id} /><button className={`kbtn text-lg ${state.mastered && next ? "" : "kbtn-accent"}`}>{state.mastered ? "🔁 Practise again" : "▶ Play 15 questions"}</button></form>
           {cbseCount > 0 && <form action={startPractice}><input type="hidden" name="chapterId" value={ch.id} /><input type="hidden" name="source" value="CBSE" /><button className="kbtn text-lg">📗 CBSE book questions ({cbseCount})</button></form>}
         </div>
-        <p className="mt-2 text-sm opacity-90">{state.answered ? `You've answered ${state.answered} questions here.` : "You haven't visited this island yet."}</p>
+        <p className="mt-2 text-sm opacity-90">{state.answered ? <>You&apos;ve answered {state.answered} questions here. <Link href={`/student/solved?ch=${ch.id}`} className="font-bold underline" data-testid="chapter-solved">📖 See the solved questions</Link></> : "You haven't visited this island yet."}</p>
       </section>
       {state.mastered ? (
         <section className="rounded-[2rem] border-2 border-good bg-good-soft p-5" data-testid="mastered">

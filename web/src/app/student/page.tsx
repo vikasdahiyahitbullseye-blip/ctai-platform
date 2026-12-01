@@ -188,7 +188,7 @@ export default async function StudentHome({ searchParams }: { searchParams: Prom
           <h2 className="text-xl font-extrabold">📈 My week</h2>
           <div className="mt-3 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-2xl bg-brand-soft p-3"><div className="text-2xl font-extrabold tabular-nums">⭐ {week.xp}</div><div className="text-xs font-bold text-muted">XP this week</div></div>
-            <div className="rounded-2xl bg-accent-soft p-3"><div className="text-2xl font-extrabold tabular-nums">{week.answered}</div><div className="text-xs font-bold text-muted">questions answered</div></div>
+            <Link href="/student/solved" className="rounded-2xl bg-accent-soft p-3 hover:ring-2 hover:ring-accent" data-testid="home-solved"><div className="text-2xl font-extrabold tabular-nums">{week.answered}</div><div className="text-xs font-bold text-muted">questions answered</div><div className="mt-1 text-xs font-bold text-brand underline">📖 See solved questions</div></Link>
             <div className="rounded-2xl bg-good-soft p-3"><div className="text-2xl font-extrabold tabular-nums">{week.accuracy === null ? "–" : `${week.accuracy}%`}</div><div className="text-xs font-bold text-muted">answers right</div></div>
           </div>
           <p className="mt-3 text-sm font-bold text-ink-2">{week.xp > week.xpLast ? `🚀 That is ${week.xp - week.xpLast} XP more than last week. Great work!` : week.xpLast > 0 ? `Last week you earned ${week.xpLast} XP. Can you beat it?` : "Every question you try earns XP. Have a go!"}</p>

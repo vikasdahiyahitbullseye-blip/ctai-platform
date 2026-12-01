@@ -68,7 +68,7 @@ export default async function PracticePage() {
                     <div className="flex items-center gap-3">
                       <div className="flex-1">
                         <Progress value={acc ?? 0} label={`Accuracy in ${c.title}`} />
-                        <div className="mt-1 text-xs text-muted">{acc === null ? "Not started" : `${acc}% correct · ${s!.n} answered`}</div>
+                        <div className="mt-1 text-xs text-muted">{acc === null ? "Not started" : <>{acc}% correct · <Link href={`/student/solved?ch=${c.id}`} className="font-semibold text-brand underline" data-testid="chapter-solved">{s!.n} answered — see solutions</Link></>}</div>
                       </div>
                       <form action={startPractice}>
                         <input type="hidden" name="chapterId" value={c.id} />
