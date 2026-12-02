@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { chapterFor } from "@/lib/scratchCourse";
 import { finishAttempt, isExpired, parseAnswers, testQuestions } from "@/lib/codingTest";
-import { studentSection } from "@/lib/student";
+import { requireOwnCodingClass, studentSection } from "@/lib/student";
 import { sectionAllows, testRef } from "@/lib/unlocks";
 
 const pageOf = (a: { classLevel: number; chapter: number; id: string }) => `/student/coding/learn/${a.classLevel}/${a.chapter}/test/${a.id}`;
@@ -17,6 +17,7 @@ export async function startCodingTest(cls: number, n: number) {
   const user = await requireUser("STUDENT");
   const found = chapterFor(Number(cls), Number(n));
   if (!found) throw new Error("Chapter not found");
+  await requireOwnCodingClass(user.id, found.course.cls);
   const where = { userId: user.id, classLevel: found.course.cls, chapter: found.chapter.n };
   const open = (await prisma.codingTestAttempt.findMany({ where: { ...where, submittedAt: null } }));
   for (const a of open) if (isExpired(a)) await finishAttempt(prisma, a, parseAnswers(a.answers, a.total), true);

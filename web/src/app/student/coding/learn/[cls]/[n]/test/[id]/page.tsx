@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { chapterFor } from "@/lib/scratchCourse";
+import { requireOwnCodingClass } from "@/lib/student";
 import { deadlineOf, finishAttempt, isExpired, parseAnswers, publicTest, summarise, testQuestions, TEST_MINUTES } from "@/lib/codingTest";
 import { startCodingTest } from "@/app/actions/codingTest";
 import { CodingTest } from "@/components/CodingTest";
@@ -14,6 +15,7 @@ export default async function TestPage({ params }: { params: Promise<{ cls: stri
   const user = await requireUser("STUDENT");
   const { cls, n, id } = await params;
   const found = chapterFor(Number(cls), Number(n));
+  if (found) await requireOwnCodingClass(user.id, found.course.cls);
   let a = await prisma.codingTestAttempt.findUnique({ where: { id } });
   if (!found || !a || a.userId !== user.id || a.classLevel !== found.course.cls || a.chapter !== found.chapter.n) notFound();
   // Time ran out while the student was away: hand in what was saved.

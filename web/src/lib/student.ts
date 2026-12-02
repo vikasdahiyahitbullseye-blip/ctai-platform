@@ -1,4 +1,6 @@
+import { redirect } from "next/navigation";
 import { prisma } from "./db";
+import { courseFor } from "./scratchCourse";
 
 export async function studentSection(userId: string) {
   const e = await prisma.enrollment.findFirst({ where: { userId }, include: { section: true } });
@@ -57,4 +59,17 @@ export async function leaderboard(sectionId: string, since: Date) {
     .map((m) => ({ userId: m.userId, name: m.user.name, xp: xp.get(m.userId) ?? 0 }))
     .sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name))
     .map((r, i) => ({ ...r, rank: i + 1 }));
+}
+
+/** The Coding Lab course class a student may use: their own class's lessons only (null if they aren't in a class yet). */
+export async function studentCodingClass(userId: string) {
+  return courseFor((await studentSection(userId))?.classLevel)?.cls ?? null;
+}
+
+/** Sends a student who opens another class's coding lessons back to their own class's lessons. */
+export async function requireOwnCodingClass(userId: string, cls: number) {
+  const own = await studentCodingClass(userId);
+  if (own !== null && own !== cls) {
+    redirect(`/student/coding/learn/${own}`);
+  }
 }

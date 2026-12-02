@@ -11,7 +11,7 @@ import { chapterFor } from "@/lib/scratchCourse";
 import { createProject } from "@/app/actions/coding";
 import { CodingChapter } from "@/components/CodingChapter";
 import { btn } from "@/components/ui";
-import { studentSection } from "@/lib/student";
+import { requireOwnCodingClass, studentSection } from "@/lib/student";
 import { sectionAllows, testRef } from "@/lib/unlocks";
 
 export default async function StudentChapter({ params }: { params: Promise<{ cls: string; n: string }> }) {
@@ -19,6 +19,7 @@ export default async function StudentChapter({ params }: { params: Promise<{ cls
   const { cls, n } = await params;
   const found = chapterFor(Number(cls), Number(n));
   if (!found) notFound();
+  await requireOwnCodingClass(user.id, found.course.cls);
   const { course, chapter } = found;
   const best = await prisma.codingPracticeResult.findUnique({ where: { userId_classLevel_chapter: { userId: user.id, classLevel: course.cls, chapter: chapter.n } } });
   const t = summarise(await prisma.codingTestAttempt.findMany({ where: { userId: user.id, classLevel: course.cls, chapter: chapter.n } }));

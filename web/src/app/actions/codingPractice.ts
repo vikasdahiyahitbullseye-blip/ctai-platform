@@ -8,6 +8,7 @@ import { addXp } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
 import { chapterFor } from "@/lib/scratchCourse";
 import { grade } from "@/lib/codingPractice";
+import { studentCodingClass } from "@/lib/student";
 
 export async function checkCodingPractice(cls: number, n: number, answers: (string | null)[]) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
@@ -15,6 +16,8 @@ export async function checkCodingPractice(cls: number, n: number, answers: (stri
   if (!found || !Array.isArray(answers)) throw new Error("Chapter not found");
   const { checked, score, total } = grade(found.course.cls, found.chapter.n, answers.slice(0, 50).map((a) => (a == null ? null : String(a).slice(0, 40))));
   if (user.role !== "STUDENT") return { checked, score, total, best: score, xp: 0, saved: false };
+  const own = await studentCodingClass(user.id);
+  if (own !== null && own !== found.course.cls) throw new Error("These lessons are for another class.");
   const key = { userId_classLevel_chapter: { userId: user.id, classLevel: found.course.cls, chapter: found.chapter.n } };
   const before = await prisma.codingPracticeResult.findUnique({ where: key });
   const best = Math.max(before?.best ?? 0, score);
