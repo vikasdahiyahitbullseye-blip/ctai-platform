@@ -7,6 +7,8 @@ import { Card, PageHeader, btn, Empty } from "@/components/ui";
 import { SubjectChips, SkillChips } from "@/components/ProjectBits";
 import { Markdown } from "@/components/Markdown";
 import { launchProject } from "@/app/actions/projects";
+import { UnlockButton } from "@/components/AccessControls";
+import Link from "next/link";
 
 export default async function KitPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -14,6 +16,7 @@ export default async function KitPage({ params }: { params: Promise<{ id: string
   const kit = await prisma.projectKit.findUnique({ where: { id }, include: { milestones: { orderBy: { position: "asc" } }, criteria: { orderBy: { position: "asc" } } } });
   if (!kit) notFound();
   const sections = (await teacherSections(user.id)).filter((s) => s.section.classLevel === kit.classLevel);
+  const opened = new Set((await prisma.sectionUnlock.findMany({ where: { sectionId: { in: sections.map((s) => s.section.id) }, kind: "PROJECT", ref: kit.id } })).map((u) => u.sectionId));
   const input = "mt-1 w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm";
   return (
     <div className="space-y-6">
@@ -35,6 +38,19 @@ export default async function KitPage({ params }: { params: Promise<{ id: string
               <p className="text-xs text-muted">You can move students between teams afterwards.</p>
             </form>
           ) : <Empty>You don&apos;t teach a Class {kit.classLevel} section.</Empty>}
+          {sections.length > 0 && kit.kind === "PROJECT" && (
+            <div className="mt-5 space-y-2 border-t border-line pt-4" data-testid="kit-open-state">
+              <div className="text-sm font-bold">Students start it themselves</div>
+              {sections.map(({ section: sec }) => (
+                <div key={sec.id} className="flex flex-wrap items-center gap-2 text-sm">
+                  <span>Class {sec.classLevel}-{sec.section}:</span>
+                  {sec.projectsAlwaysOpen
+                    ? <span className="text-muted">all projects open (<Link href="/teacher/projects" className="text-brand underline">change</Link>)</span>
+                    : <UnlockButton sectionId={sec.id} kind="PROJECT" refKey={kit.id} open={opened.has(sec.id)} />}
+                </div>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
       <Card title="Milestones and teacher guide">

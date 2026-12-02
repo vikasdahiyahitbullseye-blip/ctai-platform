@@ -79,7 +79,7 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
 }
 
 /** The chapter list for one class. */
-export function CourseList({ course, base, scores, tests }: { course: ScratchClass; base: string; scores?: Map<number, { best: number; total: number }>; tests?: Map<number, { score: number; total: number }> }) {
+export function CourseList({ course, base, scores, tests, openTests }: { course: ScratchClass; base: string; scores?: Map<number, { best: number; total: number }>; tests?: Map<number, { score: number; total: number }>; openTests?: Set<number> }) {
   return (
     <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="course-list">
       {course.chapters.map((ch) => (
@@ -89,6 +89,7 @@ export function CourseList({ course, base, scores, tests }: { course: ScratchCla
               <span>Chapter {ch.n}</span>
               <span className="flex gap-1">
                 {scores?.get(ch.n) && <Pill tone={scores.get(ch.n)!.best === scores.get(ch.n)!.total ? "good" : "brand"}>Practice {scores.get(ch.n)!.best}/{scores.get(ch.n)!.total}</Pill>}
+                {openTests?.has(ch.n) && !tests?.get(ch.n) && <Pill tone="good">📝 Test open</Pill>}
                 {tests?.get(ch.n) && <Pill tone={tests.get(ch.n)!.score >= tests.get(ch.n)!.total * 0.7 ? "good" : "warn"}>Test {tests.get(ch.n)!.score}/{tests.get(ch.n)!.total}</Pill>}
               </span>
             </div>

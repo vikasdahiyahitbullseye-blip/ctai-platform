@@ -11,6 +11,8 @@ import { publicQuestions } from "@/lib/codingPractice";
 import { CodingPractice } from "@/components/CodingPractice";
 import { summarise, TEST_MINUTES } from "@/lib/codingTest";
 import Link from "next/link";
+import { testRef } from "@/lib/unlocks";
+import { UnlockButton } from "@/components/AccessControls";
 
 export default async function TeacherChapter({ params }: { params: Promise<{ cls: string; n: string }> }) {
   const user = await requireUser("TEACHER", "ADMIN");
@@ -27,6 +29,7 @@ export default async function TeacherChapter({ params }: { params: Promise<{ cls
   const practiceTotal = publicQuestions(course.cls, chapter.n).length;
   const attempts = await prisma.codingTestAttempt.findMany({ where: { userId: { in: enrolled.map((e) => e.userId) }, classLevel: course.cls, chapter: chapter.n } });
   const testOf = new Map(enrolled.map((e) => [e.userId, summarise(attempts.filter((a) => a.userId === e.userId))]));
+  const opened = new Set((await prisma.sectionUnlock.findMany({ where: { sectionId: { in: classSections.map((s) => s.id) }, kind: "CODING_TEST", ref: testRef(course.cls, chapter.n) } })).map((u) => u.sectionId));
   const instructions = [`**Task:** ${chapter.task}`, "", ...chapter.tryIt.map((t) => `- ${t}`)].join("\n");
   return (
     <CodingChapter {...found} base={`/teacher/coding/learn/${course.cls}`}
@@ -34,6 +37,18 @@ export default async function TeacherChapter({ params }: { params: Promise<{ cls
       test={
         <div className="space-y-3">
           <p className="text-sm text-ink-2">10 questions, different from the practice questions · {TEST_MINUTES} minutes, handed in automatically when time runs out. Students see their marks with the answers and explanations after handing in. The first attempt is the one shown below; students may retake for practice.</p>
+          {classSections.length > 0 && (
+            <ul className="space-y-2" data-testid="test-open-state">
+              {classSections.map((sec) => (
+                <li key={sec.id} className="flex flex-wrap items-center gap-3 text-sm">
+                  <strong>Class {sec.classLevel}{sec.section}:</strong>
+                  {sec.testsAlwaysOpen
+                    ? <span className="text-muted">open all the time (<Link href={`/teacher/coding/learn/${course.cls}`} className="text-brand underline">change</Link>)</span>
+                    : <UnlockButton sectionId={sec.id} kind="CODING_TEST" refKey={testRef(course.cls, chapter.n)} open={opened.has(sec.id)} />}
+                </li>
+              ))}
+            </ul>
+          )}
           <Link href={`/teacher/coding/learn/${course.cls}/${chapter.n}/test`} className={btn.secondary} data-testid="test-paper">🖨 Question paper and answer key</Link>
         </div>}
       extra={classSections.length === 0 ? null : (

@@ -8,12 +8,17 @@ import { courseFor, COURSE_CLASSES } from "@/lib/scratchCourse";
 import { summarise } from "@/lib/codingTest";
 import { CourseList } from "@/components/CodingChapter";
 import { PageHeader } from "@/components/ui";
+import { openedRefs, testRef } from "@/lib/unlocks";
 
 export default async function StudentCourse({ params }: { params: Promise<{ cls: string }> }) {
   const user = await requireUser("STUDENT");
   const course = courseFor(Number((await params).cls));
   if (!course) notFound();
-  const own = (await studentSection(user.id))?.classLevel;
+  const section = await studentSection(user.id);
+  const own = section?.classLevel;
+  // When the teacher opens tests one at a time, flag the ones that are open now.
+  const opened = section && !section.testsAlwaysOpen ? await openedRefs(prisma, section.id, "CODING_TEST") : null;
+  const openTests = opened ? new Set(course.chapters.filter((ch) => opened.has(testRef(course.cls, ch.n))).map((ch) => ch.n)) : undefined;
   const results = await prisma.codingPracticeResult.findMany({ where: { userId: user.id, classLevel: course.cls } });
   const scores = new Map(results.map((r) => [r.chapter, { best: r.best, total: r.total }]));
   const attempts = await prisma.codingTestAttempt.findMany({ where: { userId: user.id, classLevel: course.cls, submittedAt: { not: null } } });
@@ -33,7 +38,7 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
           </Link>
         ))}
       </div>
-      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} tests={tests} />
+      <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} tests={tests} openTests={openTests} />
     </div>
   );
 }

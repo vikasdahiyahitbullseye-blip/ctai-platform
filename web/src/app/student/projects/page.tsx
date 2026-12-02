@@ -5,6 +5,7 @@ import { studentSection } from "@/lib/student";
 import { teamProgress } from "@/lib/projects";
 import { PageHeader, Empty } from "@/components/ui";
 import { SubjectChips } from "@/components/ProjectBits";
+import { openedRefs } from "@/lib/unlocks";
 
 export default async function StudentProjects() {
   const user = await requireUser("STUDENT");
@@ -13,10 +14,14 @@ export default async function StudentProjects() {
     prisma.projectTeam.findMany({ where: { members: { some: { userId: user.id } } }, include: { run: { include: { kit: { include: { milestones: true } } } }, members: { include: { user: true } }, submissions: true }, orderBy: { run: { startedAt: "desc" } } }),
     section ? prisma.projectTeam.findMany({ where: { showcase: true, run: { sectionId: section.id } }, include: { run: { include: { kit: true } }, members: { include: { user: true } }, submissions: { where: { status: "APPROVED" }, orderBy: { submittedAt: "desc" }, take: 1 } } }) : [],
   ]);
+  // Projects the student may start on their own: all of the class's projects, or only those the teacher opened.
+  const opened = section && !section.projectsAlwaysOpen ? await openedRefs(prisma, section.id, "PROJECT") : null;
+  const library = section ? (await prisma.projectKit.findMany({ where: { published: true, kind: "PROJECT", classLevel: section.classLevel }, orderBy: { title: "asc" } })).filter((k) => !opened || opened.has(k.id)) : [];
+  const teamFor = new Map(mine.filter((t) => t.run.status === "ACTIVE").map((t) => [t.run.kitId, t.id]));
   return (
     <div className="space-y-8">
       <PageHeader title="🚀 My projects" subtitle="Work with your team to solve real problems — step by step." />
-      {mine.length === 0 ? <Empty>No projects yet. Your teacher will start one soon!</Empty> : (
+      {mine.length === 0 ? <Empty>{library.length ? "No projects yet. Pick an open project below to get started!" : "No projects yet. Your teacher will start one soon!"}</Empty> : (
         <div className="grid gap-5 md:grid-cols-2">
           {mine.map((t) => {
             const p = teamProgress(t.run.kit.milestones.sort((a, b) => a.position - b.position).map((m) => m.id), t.submissions);
@@ -41,6 +46,22 @@ export default async function StudentProjects() {
             );
           })}
         </div>
+      )}
+      {library.length > 0 && (
+        <section data-testid="open-projects">
+          <h2 className="mb-1 text-xl font-extrabold">📚 Open projects</h2>
+          <p className="mb-3 text-sm text-ink-2">Start one on your own or join a classmate&apos;s team. Your teacher checks each step.</p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {library.map((k) => (
+              <Link key={k.id} href={teamFor.has(k.id) ? `/student/projects/${teamFor.get(k.id)}` : `/student/projects/kit/${k.id}`} className="rounded-3xl border-2 border-line bg-surface p-5 transition hover:-translate-y-0.5 hover:border-brand">
+                <div className="text-4xl" aria-hidden>{k.emoji}</div>
+                <div className="mt-1 font-bold">{k.title}</div>
+                <div className="text-sm text-ink-2">{k.tagline}</div>
+                <div className="mt-2 text-xs font-semibold text-brand">{teamFor.has(k.id) ? "You're working on this →" : "Find out more →"}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
       {showcase.length > 0 && (
         <section>

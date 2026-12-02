@@ -11,6 +11,8 @@ import { chapterFor } from "@/lib/scratchCourse";
 import { createProject } from "@/app/actions/coding";
 import { CodingChapter } from "@/components/CodingChapter";
 import { btn } from "@/components/ui";
+import { studentSection } from "@/lib/student";
+import { sectionAllows, testRef } from "@/lib/unlocks";
 
 export default async function StudentChapter({ params }: { params: Promise<{ cls: string; n: string }> }) {
   const user = await requireUser("STUDENT");
@@ -20,6 +22,7 @@ export default async function StudentChapter({ params }: { params: Promise<{ cls
   const { course, chapter } = found;
   const best = await prisma.codingPracticeResult.findUnique({ where: { userId_classLevel_chapter: { userId: user.id, classLevel: course.cls, chapter: chapter.n } } });
   const t = summarise(await prisma.codingTestAttempt.findMany({ where: { userId: user.id, classLevel: course.cls, chapter: chapter.n } }));
+  const testOpen = !!t.open || await sectionAllows(prisma, await studentSection(user.id), "CODING_TEST", testRef(course.cls, chapter.n));
   const testCard = (
     <div className="space-y-3" data-testid="chapter-test">
       <p className="text-sm text-ink-2">{testQuestions(course.cls, chapter.n).length} new questions · {TEST_MINUTES} minutes · your answers are saved as you go. Your <strong>first</strong> attempt is the score your teacher sees; you can retake it afterwards for practice.</p>
@@ -30,9 +33,13 @@ export default async function StudentChapter({ params }: { params: Promise<{ cls
           <a href={`/student/coding/learn/${course.cls}/${chapter.n}/test/${t.first.id}`} className="text-brand underline">See my answers</a>
         </p>
       )}
-      <form action={startCodingTest.bind(null, course.cls, chapter.n)}>
-        <button className={btn.primary} data-testid="test-start">{t.open ? "Continue the test" : t.first ? "Take the test again" : "Start the test"}</button>
-      </form>
+      {testOpen ? (
+        <form action={startCodingTest.bind(null, course.cls, chapter.n)}>
+          <button className={btn.primary} data-testid="test-start">{t.open ? "Continue the test" : t.first ? "Take the test again" : "Start the test"}</button>
+        </form>
+      ) : (
+        <p className="rounded-xl bg-surface-2 p-3 text-sm font-semibold" data-testid="test-closed">🔒 This test isn&apos;t open yet. Your teacher will open it in class.</p>
+      )}
     </div>
   );
   return (

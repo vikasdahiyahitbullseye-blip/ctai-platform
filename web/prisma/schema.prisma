@@ -94,19 +94,22 @@ model User {
 }
 
 model ClassSection {
-  id              String                 @id @default(cuid())
-  schoolId        String
-  school          School                 @relation(fields: [schoolId], references: [id])
-  classLevel      Int
-  section         String
-  leaderboard     Boolean                @default(true)
-  enrollments     Enrollment[]
-  projectRuns     ProjectRun[]
-  challenges      ClassChallenge[]
-  teachers        TeacherAssignment[]
-  assignments     AssessmentAssignment[]
-  lessonLogs      LessonLog[]
-  codingExercises CodingExercise[]
+  id                 String                 @id @default(cuid())
+  schoolId           String
+  school             School                 @relation(fields: [schoolId], references: [id])
+  classLevel         Int
+  section            String
+  leaderboard        Boolean                @default(true)
+  testsAlwaysOpen    Boolean                @default(true) // Coding Lab chapter tests: open all the time, or only those a teacher opens
+  projectsAlwaysOpen Boolean                @default(false) // project library: every project for the class open to students, or only those a teacher opens
+  unlocks            SectionUnlock[]
+  enrollments        Enrollment[]
+  projectRuns        ProjectRun[]
+  challenges         ClassChallenge[]
+  teachers           TeacherAssignment[]
+  assignments        AssessmentAssignment[]
+  lessonLogs         LessonLog[]
+  codingExercises    CodingExercise[]
 
   @@unique([schoolId, classLevel, section])
 }
@@ -432,6 +435,7 @@ model ProjectRun {
   section   ClassSection  @relation(fields: [sectionId], references: [id])
   teacherId String
   status    String        @default("ACTIVE") // ACTIVE | COMPLETED
+  selfServe Boolean       @default(false) // made when students start an open project themselves
   startedAt DateTime      @default(now())
   dueAt     DateTime?
   teams     ProjectTeam[]
@@ -692,4 +696,20 @@ model CodingTestAttempt {
   late        Boolean   @default(false) // handed in automatically after the time ran out
 
   @@index([userId, classLevel, chapter])
+}
+
+/**
+ * Something a teacher has opened for one section: a Coding Lab chapter test (kind CODING_TEST, ref "cls.n")
+ * or a project kit (kind PROJECT, ref = kit id). Removing the row closes it again.
+ */
+model SectionUnlock {
+  id         String       @id @default(cuid())
+  sectionId  String
+  section    ClassSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  kind       String // CODING_TEST | PROJECT
+  ref        String
+  openedById String
+  openedAt   DateTime     @default(now())
+
+  @@unique([sectionId, kind, ref])
 }

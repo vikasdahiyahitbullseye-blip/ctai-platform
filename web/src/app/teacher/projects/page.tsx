@@ -5,19 +5,46 @@ import { teacherSections } from "@/lib/teacher";
 import { teamProgress } from "@/lib/projects";
 import { Card, PageHeader, Pill, Progress, Empty } from "@/components/ui";
 import { SubjectChips } from "@/components/ProjectBits";
+import { AlwaysOpenSwitch, UnlockButton } from "@/components/AccessControls";
 
 export default async function TeacherProjects() {
   const user = await requireUser("TEACHER", "ADMIN");
   const sections = await teacherSections(user.id);
   const sectionIds = sections.map((s) => s.section.id);
   const levels = [...new Set(sections.map((s) => s.section.classLevel))];
-  const [runs, kits] = await Promise.all([
+  const [runs, kits, unlocks] = await Promise.all([
     prisma.projectRun.findMany({ where: { sectionId: { in: sectionIds } }, include: { kit: { include: { milestones: true } }, section: true, teams: { include: { submissions: true } } }, orderBy: { startedAt: "desc" } }),
     prisma.projectKit.findMany({ where: { published: true, kind: "PROJECT", classLevel: { in: levels } }, orderBy: [{ classLevel: "asc" }] }),
+    prisma.sectionUnlock.findMany({ where: { sectionId: { in: sectionIds }, kind: "PROJECT" } }),
   ]);
   return (
     <div className="space-y-6">
       <PageHeader title="Projects" subtitle="Classes 6–8: two 20-hour interdisciplinary projects per year (CBSE). Classes 3–5: optional mini-projects." />
+      {sections.length > 0 && (
+        <Card title="🔐 Projects students can start on their own">
+          <p className="mb-4 text-sm text-muted">Besides the projects you launch with teams, students can start an open project themselves, alone or by joining a classmate&apos;s team (up to 5). Their work comes to you for review like any other project, under “Running and past projects”.</p>
+          <div className="space-y-5" data-testid="project-access">
+            {sections.map(({ section: sec }) => {
+              const own = kits.filter((k) => k.classLevel === sec.classLevel);
+              return (
+                <div key={sec.id} className="space-y-2">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <strong>Class {sec.classLevel}{sec.section}</strong>
+                    <AlwaysOpenSwitch sectionId={sec.id} kind="PROJECT" on={sec.projectsAlwaysOpen} />
+                  </div>
+                  {sec.projectsAlwaysOpen ? (
+                    <p className="text-sm text-muted">All {own.length} Class {sec.classLevel} projects are open to students all the time.</p>
+                  ) : own.length === 0 ? <p className="text-sm text-muted">No projects for Class {sec.classLevel} in the library.</p> : (
+                    <div className="flex flex-wrap gap-2">
+                      {own.map((k) => <UnlockButton key={k.id} sectionId={sec.id} kind="PROJECT" refKey={k.id} open={unlocks.some((u) => u.sectionId === sec.id && u.ref === k.id)} label={`${k.emoji} ${k.title}`} />)}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
       <Card title="Running and past projects">
         {runs.length === 0 ? <Empty>No projects yet — launch one from the library below.</Empty> : (
           <ul className="divide-y divide-line">
@@ -34,6 +61,7 @@ export default async function TeacherProjects() {
                   </div>
                   <div className="w-40"><Progress value={avg} label="Average progress" /><div className="mt-1 text-xs text-muted">{avg}% of milestones approved</div></div>
                   {pending > 0 && <Pill tone="warn">{pending} to review</Pill>}
+                  {r.selfServe && <Pill tone="good">Started by students</Pill>}
                   <Pill tone={r.status === "ACTIVE" ? "brand" : "default"}>{r.status === "ACTIVE" ? "Active" : "Completed"}</Pill>
                 </li>
               );
