@@ -1,6 +1,6 @@
 // Class 6: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
-import { row, grid, shape, circ, sq, type Shape } from "./draw";
+import { row, grid, shape, circ, sq, tri, type Shape } from "./draw";
 import { INK, svg, txt, cellTable, pie } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
@@ -47,6 +47,20 @@ const clock2 = (h: number, m: number) => {
 };
 /** Segment PQ with eight equally spaced points; only P and Q are named. */
 const seg2 = () => svg(330, 44, `<line x1="15" y1="20" x2="315" y2="20" stroke="${INK}" stroke-width="2.5"/>` + Array.from({ length: 8 }, (_, i) => `<circle cx="${15 + i * (300 / 7)}" cy="20" r="4.5" fill="${INK}"/>`).join("") + txt(15, 40, "P") + txt(315, 40, "Q"));
+
+// ---------- Chapter 3 helpers ----------
+const W3 = (t: string | number) => `<span style="color:#fff">${t}</span>`;
+/** A grid where digits mark black squares and "." marks white squares (optionally with a number). */
+const coinGrid = (rows: string[]) => cellTable(rows.map((r) => [...r].map((k) => (k === "." ? "" : W3(k)))), 40, (r, c) => (rows[r][c] === "." ? "#fff" : "#1f2340"));
+/** A number triangle on top of two circles. */
+const numTri = (top: string | number, a: string | number, b: string | number) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">${tri(top)}${row([circ(a), circ(b)], 8)}</div>`;
+const arrowRow = (items: string[]) => row(items.map((k) => (k === "→" ? `<span style="font-size:22px;font-weight:800">→</span>` : sq(k))), 4);
+/** Seven numbered dots placed on a circle (no three dots in a straight line). */
+const dots3 = (nums: number[]) => svg(210, 210, nums.map((n, i) => { const a = (2 * Math.PI * i) / nums.length, x = 105 + 75 * Math.sin(a), y = 105 - 75 * Math.cos(a);
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${INK}"/>${txt(105 + 92 * Math.sin(a), 110 - 92 * Math.cos(a), n, 'font-size="15"')}`; }).join(""));
+const G3 = [[5, 2, 9], [7, 3, 6], [1, 8, 4]];
+const pick3 = (cells: [number, number][], s = 30) => cellTable(G3.map((r) => r.map(String)), s, (r, c) => (cells.some(([a, b]) => a === r && b === c) ? "#fbbf24" : "#fff"));
+const SH3: [Shape, string][] = [["star", "#ca8a04"], ["square", "#2563eb"], ["triangle", "#ef4444"], ["circle", "#f97316"], ["hexagon", "#7c3aed"]];
 
 export const C6: Record<number, HQ[]> = {
   1: [
@@ -266,6 +280,122 @@ export const C6: Record<number, HQ[]> = {
         "- Blue is longer than D and shorter than White, so Blue is not 1st or 5th, and it is not 2nd (Green). So, Blue is 3rd or 4th.\n  If Blue were 4th, White would have to be 5th, but A (5th) is not White ✗. So, Blue is 3rd: B is Blue, and White is 4th or 5th → White is 4th.\n" +
         "- D is shorter than Blue (3rd), so D is 1st or 2nd. C is Yellow, so C is not 2nd (Green) or 4th (White): C is 1st, and D is 2nd (Green).\n- E is the 4th rope (longer than C ✓), so E is White.\n" +
         "- The colour left is Red, and the rope left is A.\nSo, rope A is Red.",
+    },
+  ],
+  3: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "Sachin rolls a standard die numbered 1 to 6 and scores the number shown at each roll. The game ends as soon as he rolls a 6 twice IN A ROW (one 6 just after another).\n\nIf his total score at the end of the game is 41, what is the MINIMUM number of rolls he could have made?",
+      options: ["6", "7", "9", "8"], answer: 3,
+      solution: "The game ends with two 6s in a row, worth 6 + 6 = 12 points. The other rolls give 41 − 12 = 29 points.\nThe rules for those other rolls:\n- Two 6s can never come one after another (the game would have ended).\n- The roll just before the final two 6s cannot be a 6 either (that would make 6, 6 earlier).\n" +
+        "To use few rolls, score as much as possible in each: alternate 6 and 5, ending with a 5.\n- 5 rolls: the best is 6, 5, 6, 5, 5 = 27 points, less than 29 ✗\n- 6 rolls: 6, 5, 6, 5, 6, 5 = 33 points, so 29 can be reached, for example 6, 5, 6, 5, 6, 1 ✓\n" +
+        "So, the minimum is 6 + 2 = 8 rolls (for example 6, 5, 6, 5, 6, 1, 6, 6).",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "In the grid, each white square hides 1, 2, 3 or 4 coins. Each black square shows the LARGEST number of coins in the white squares next to it. Every row has the same total number of coins. (Squares are next to each other only if they share a side.)\n\nWhat is the MAXIMUM possible number of white squares that contain exactly one coin?",
+      fig: coinGrid(["1...", ".3..", "..4."]),
+      options: ["4", "6", "5", "7"], answer: 2,
+      solution: "Name the rows 1 to 3 from the top.\n- Black 1: both white squares next to it have 1 coin (row 1, column 2 and row 2, column 1).\n" +
+        "- Black 3: its neighbours above and left have 1 coin, so its right or lower neighbour has 3 coins and the other has at most 3.\n- Black 4: those same two squares have at most 3, so its right neighbour (row 3, column 4) has 4 coins.\n" +
+        "Case 1: the square below black 3 has 3 coins. Row 3 then has at least 1 + 3 + 4 = 8. Row 2 can reach 8 only as 1 + 3 + 4, and row 1 as 1 + 3 + 4. Only 3 squares have one coin.\n" +
+        "Case 2: the square right of black 3 has 3 coins. Row 2 is 1 + 3 + (last square), and row 3 is (first) + (second) + 4, at least 6.\n- To get the most single coins, make every row total 6: row 3 = 1 + 1 + 4, row 2 = 1 + 3 + 2, row 1 = 1 + 1 + 4 (or 1 + 4 + 1).\n" +
+        "- Single coins: two in row 1, one in row 2, two in row 3 = 5. Row 1 cannot have three 1s (its total would be 3, but row 3 has at least 6).\nSo, the maximum is 5.",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "Each figure follows the same rule.\n\nWhat number will come in place of \"?\"",
+      fig: row([numTri(7, 3, 5), numTri(14, 4, 6), numTri(5, 7, 2), numTri(41, 8, "?")], 22),
+      options: ["5", "6", "9", "7"], answer: 3,
+      solution: "Find the rule from the first three figures: the top number = (product of the two circles) − (sum of the two circles).\n- 3 × 5 − (3 + 5) = 15 − 8 = 7 ✓\n- 4 × 6 − (4 + 6) = 24 − 10 = 14 ✓\n- 7 × 2 − (7 + 2) = 14 − 9 = 5 ✓\n" +
+        "For the last figure: 8 × ? − (8 + ?) = 41.\nTry 7: 8 × 7 − (8 + 7) = 56 − 15 = 41 ✓\n(Try 6: 48 − 14 = 34 ✗; try 9: 72 − 17 = 55 ✗)\nSo, 7 comes in place of \"?\".",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "An arrow between two squares always points towards the square with the LARGER number. A, B and C are single digits, and all seven squares show different digits.\n\nWhat is the difference between the LARGEST and the SMALLEST possible 7-digit numbers that can be formed using all seven squares?",
+      fig: arrowRow(["1", "→", "A", "→", "4", "→", "B", "→", "7", "→", "C", "→", "9"]),
+      options: ["8530642", "8631642", "8630642", "8640642"], answer: 2,
+      solution: "- A is larger than 1 and smaller than 4: A is 2 or 3.\n- B is larger than 4 and smaller than 7: B is 5 or 6.\n- C is larger than 7 and smaller than 9: C is 8.\n" +
+        "Largest number: choose the larger values A = 3, B = 6. The digits are 1, 3, 4, 6, 7, 8, 9, arranged from largest to smallest: 9876431.\n" +
+        "Smallest number: choose A = 2, B = 5. The digits are 1, 2, 4, 5, 7, 8, 9, arranged from smallest to largest: 1245789.\nDifference = 9876431 − 1245789 = 8630642.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Seven dots are placed on a circle, so no three dots lie on a straight line. Any three dots can be joined to make a triangle.\n\nHow many different triangles have corner numbers that add up to 15?",
+      fig: dots3([3, 4, 4, 5, 6, 6, 8]),
+      options: ["5", "6", "8", "7"], answer: 3,
+      solution: "The numbers are 3, 4, 4, 5, 6, 6, 8. Find every group of three numbers with a sum of 15, then count the dots.\n" +
+        "- 3 + 4 + 8 = 15: there are two 4s → 2 triangles\n- 3 + 6 + 6 = 15: only one way (both 6s) → 1 triangle\n- 4 + 5 + 6 = 15: two 4s and two 6s → 2 × 2 = 4 triangles\n" +
+        "- Others fail: 3 + 4 + 4 = 11, 4 + 4 + 6 = 14, 5 + 6 + 6 = 17, 3 + 5 + 6 = 14, 3 + 5 + 8 = 16 …\nTotal = 2 + 1 + 4 = 7 triangles.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "Amat and Ankit each pick three DIFFERENT numbers from the set {1, 2, 3, 4, 5, 6, 7, 8}.\n- Amat's three numbers add up to the SECOND highest possible sum.\n- Ankit's three numbers add up to the THIRD highest possible sum.\n\nWhich number is SURELY picked by both of them?",
+      options: ["8", "7", "5", "Both 7 and 8"], answer: 0,
+      solution: "- Highest sum: 8 + 7 + 6 = 21\n- Second highest: 20, made only by 8 + 7 + 5. So, Amat picked 8, 7 and 5.\n" +
+        "- Third highest: 19, made in two ways: 8 + 7 + 4 or 8 + 6 + 5. So, Ankit picked one of these.\n" +
+        "Numbers in common with Amat:\n- If Ankit picked 8, 7, 4 → common: 8 and 7\n- If Ankit picked 8, 6, 5 → common: 8 and 5\nOnly 8 is common in both cases.\nSo, 8 is surely picked by both.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "A box has seven numbered circles: WHITE 8, 5, 5, 0 and BLACK 7, 3, 1. A 7-digit number is formed using all seven circles, and the colours must alternate. The number cannot start with 0.\n\nWhat is the difference between the SECOND LARGEST and the SECOND SMALLEST numbers that can be formed?",
+      options: ["3649932", "3649140", "3649635", "3649437"], answer: 1,
+      solution: "There are 4 white and 3 black circles, so the colours must go: White, Black, White, Black, White, Black, White.\n" +
+        "Largest: put the largest digits first in each colour → 8 7 5 3 5 1 0 = 8753510.\nSecond largest: keep 8753 and change the end: 8 7 5 3 0 1 5 = 8753015.\n" +
+        "Smallest: the first digit cannot be 0, so start with white 5 → 5 1 0 3 5 7 8 = 5103578.\nSecond smallest: keep 5103 and change the end: 5 1 0 3 8 7 5 = 5103875.\n" +
+        "Difference = 8753015 − 5103875 = 3649140.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "I am a 6-digit number that reads the same backwards and forwards (a palindrome).\n- I have both even and odd digits.\n- No digit appears more than twice.\n- The greatest difference between any two of my digits is 7.\n\nWhat is the SMALLEST possible sum of my digits?",
+      options: ["14", "18", "16", "20"], answer: 2,
+      solution: "A 6-digit palindrome looks like ABCCBA, so every digit appears twice. As no digit appears more than twice, A, B and C are all different.\nSum of digits = 2 × (A + B + C), so we need A + B + C as small as possible.\n" +
+        "The greatest difference is 7, so the smallest and largest digits are 0 and 7, or 1 and 8, or 2 and 9.\n- With 0 and 7: the third digit is between them and not 0 or 7; the smallest choice is 1. A + B + C = 0 + 7 + 1 = 8.\n" +
+        "- With 1 and 8 or 2 and 9, the sum is already at least 9.\nDigits 0, 1, 7 have both even and odd digits ✓, and A cannot be 0, so for example 107701.\nSmallest sum = 2 × 8 = 16.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "Blocks are next to each other only if they share a side.\n\nHow many blocks are next to at least one block with a SMALLER number AND at least one block with a LARGER number?",
+      fig: cellTable([["4", "9", "2", "7"], ["6", "1", "8", "3"], ["5", "10", "12", "11"]], 40),
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Check each block against its neighbours:\n- 4 (9, 6): both larger ✗\n- 9 (4, 2, 1): all smaller ✗\n- 2 (9, 7, 8): all larger ✗\n- 7 (2, 3): both smaller ✗\n" +
+        "- 6 (4, 1, 5): all smaller ✗\n- 1 (9, 6, 8, 10): all larger ✗\n- 8 (2, 1, 3, 12): smaller and larger ✓\n- 3 (7, 8, 11): all larger ✗\n" +
+        "- 5 (6, 10): both larger ✗\n- 10 (1, 5, 12): smaller and larger ✓\n- 12 (8, 10, 11): all smaller ✗\n- 11 (3, 12): smaller and larger ✓\nSo, 3 blocks (8, 10 and 11).",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Avi, Sam, Riya and Maya each choose a different cell of the grid.\n- Avi's digit + Sam's digit = Maya's digit.\n- Riya's digit is the largest of the four.\n- No two chosen cells share a side.\n\nWhich option shows a possible set of cells chosen by the four friends?",
+      fig: cellTable(G3.map((r) => r.map(String)), 40),
+      options: [pick3([[0, 0], [0, 2], [2, 0], [1, 1]]), pick3([[0, 1], [1, 0], [1, 2], [2, 1]]), pick3([[0, 0], [1, 0], [2, 1], [0, 1]]), pick3([[0, 2], [1, 1], [2, 0], [2, 2]])], optHtml: true, answer: 3,
+      solution: "Riya takes the largest digit. The other three must have two digits that add up to the third.\n- Option a: 5, 9, 1, 3. Riya 9; from 5, 1, 3: 1 + 3 = 4, 1 + 5 = 6, 3 + 5 = 8 ✗\n" +
+        "- Option b: 2, 7, 6, 8. Riya 8; from 2, 7, 6: 2 + 6 = 8, 2 + 7 = 9, 6 + 7 = 13 ✗\n- Option c: 5, 7, 8, 2. The digits work (2 + 5 = 7, Riya 8), but 5 shares a side with 7 and with 2 ✗\n" +
+        "- Option d: 9, 3, 1, 4. Riya 9; 1 + 3 = 4, so Avi and Sam take 1 and 3 and Maya takes 4. No two of these cells share a side ✓",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "A 3-digit number has all different digits.\n- Its digits add up to 15.\n- The hundreds digit is twice the units digit.\n- The number is even.\n\nHow many such numbers are there?",
+      options: ["1", "3", "2", "4"], answer: 2,
+      solution: "The number is even, so the units digit is 0, 2, 4, 6 or 8. The hundreds digit is twice it and must be a single digit from 1 to 9.\n" +
+        "- Units 0 → hundreds 0 ✗ (a 3-digit number cannot start with 0)\n- Units 2 → hundreds 4 → tens = 15 − 4 − 2 = 9 → 492 ✓\n- Units 4 → hundreds 8 → tens = 15 − 8 − 4 = 3 → 834 ✓\n" +
+        "- Units 6 or 8 → hundreds 12 or 16 ✗ (not digits)\nBoth 492 and 834 have all different digits.\nSo, there are 2 such numbers.",
+    },
+    {
+      for: "extra", skill: "GENERALISATION",
+      stem: "A palindrome reads the same backwards and forwards, like 353.\n\nHow many 3-digit palindromes have digits that add up to 10?",
+      options: ["4", "6", "9", "5"], answer: 3,
+      solution: "A 3-digit palindrome looks like ABA, where A is 1 to 9 and B is 0 to 9.\nDigit sum = A + B + A = 2 × A + B = 10, so B = 10 − 2 × A.\n" +
+        "- A = 1 → B = 8 → 181\n- A = 2 → B = 6 → 262\n- A = 3 → B = 4 → 343\n- A = 4 → B = 2 → 424\n- A = 5 → B = 0 → 505\n- A = 6 → B would be −2 ✗\nSo, there are 5 such palindromes.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Five friends A, B, C, D and E each choose a different shape from the row below.\n- A's shape is beside neither B's shape nor D's shape.\n- B's and D's shapes have exactly one shape between them.\n- D's shape is to the left of C's shape.\n- E did not choose the square or the hexagon.\n\nWho chose the circle?",
+      fig: row(SH3.map(([k, c]) => shape(k, { fill: true, colour: c, size: 40 })), 16),
+      options: ["A", "B", "D", "E"], answer: 3,
+      solution: "Number the places 1 to 5 from the left: star, square, triangle, circle, hexagon.\nA cannot be beside B or D, so A's neighbours can only be C or E.\n" +
+        "- If A is in places 2, 3 or 4, both neighbours are C and E, and B and D take the two places left: (4, 5), (1, 5) or (1, 2). None has exactly one shape between them ✗\nSo, A is at an end.\n" +
+        "- A in place 1: place 2 is C or E, and B and D take places 3 and 5. D left of C rules out C in place 2, so E is in place 2 — the square ✗\n" +
+        "- A in place 5: place 4 is C or E, and B and D take places 1 and 3, with the last of C, E in place 2. E cannot be in place 2 (square), so E is in place 4 and C in place 2. D is left of C → D in place 1, B in place 3.\n" +
+        "Final: D star, C square, B triangle, E circle, A hexagon.\nSo, E chose the circle.",
     },
   ],
 };
