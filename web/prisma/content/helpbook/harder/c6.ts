@@ -182,7 +182,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: 1, skill: "PATTERN",
       stem: "The following series follows a fixed pattern: 1, 3, 3, 5, 5, 5, 7, 7, 7, 7, 9, …\n\nWhat is the 60th term of the series?",
-      options: ["19", "21", "23", "20"], answer: 1,
+      options: ["21", "19", "23", "20"], answer: 0,
       solution: "The series uses the odd numbers in order. The 1st odd number (1) appears once, the 2nd odd number (3) appears twice, the 3rd odd number (5) appears 3 times, and so on.\n" +
         "Count how many terms are used up:\n- After 1: 1 term\n- After 3: 1 + 2 = 3 terms\n- After 5: 3 + 3 = 6 terms\n- Continue: 10, 15, 21, 28, 36, 45, 55, 66\n" +
         "After the 10th odd number, 55 terms are used. The 11th odd number fills terms 56 to 66, so it is the 60th term.\nThe 11th odd number is 2 × 11 − 1 = 21.\nSo, the 60th term is 21.",
@@ -190,7 +190,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: 2, skill: "PATTERN",
       stem: "The following number series is based on a pattern. One term is incorrect.\n1, 2, 6, 15, 31, 57, 92, 141\n\nIdentify the incorrect term.",
-      options: ["15", "92", "57", "141"], answer: 2,
+      options: ["57", "92", "15", "141"], answer: 0,
       solution: "Step 1: Find the differences between consecutive terms.\n- 2 − 1 = 1, 6 − 2 = 4, 15 − 6 = 9, 31 − 15 = 16\n- 57 − 31 = 26, 92 − 57 = 35, 141 − 92 = 49\n" +
         "Step 2: Identify the pattern.\nThe first differences are 1, 4, 9, 16: the square numbers. The next ones should be 25, 36 and 49.\n" +
         "Step 3: Verify the terms.\n31 + 25 = 56, not 57. With 56: 92 − 56 = 36 ✓ and 141 − 92 = 49 ✓\nThe correct series is 1, 2, 6, 15, 31, 56, 92, 141.\nSo, 57 is the incorrect term.",
@@ -198,7 +198,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: 3, skill: "PATTERN",
       stem: "Look at the series:\n1@*, @5*, 7@*, @11*, 13@*, @17*, 19@*, …\n\nWhat is the 10th term of the series?",
-      options: ["28@*", "@29@", "@29*", "29@*"], answer: 2,
+      options: ["@29*", "@29@", "28@*", "29@*"], answer: 0,
       solution: "Each term is a group of three consecutive numbers: 1-2-3, 4-5-6, 7-8-9, and so on.\n- An even number is replaced by \"@\".\n- A multiple of 3 is replaced by \"*\" (even if it is also even, like 6 and 12).\n- Every other number is written as it is.\n" +
         "Check: 4-5-6 → @ 5 * ✓, 13-14-15 → 13 @ * ✓\nThe 10th term uses the numbers 28, 29 and 30 (the 10th group of three ends at 3 × 10 = 30).\n- 28 is even → @\n- 29 is written as it is\n- 30 is a multiple of 3 → *\nSo, the 10th term is @29*.",
     },
@@ -206,7 +206,7 @@ export const C6: Record<number, HQ[]> = {
       for: 4, skill: "PATTERN",
       stem: "The first four terms of a block series are shown below. Each term adds a new bottom row with 2 more blocks than the row above it.\n\nHow many blocks are in the BOTTOM row of the first term that has MORE than 150 blocks?",
       fig: row([1, 2, 3, 4].map((n) => lab(pyr(n), `Term ${n}`)), 18),
-      options: ["23", "13", "27", "25"], answer: 3,
+      options: ["25", "13", "27", "23"], answer: 0,
       solution: "Count the blocks in each term:\n- Term 1: 1\n- Term 2: 1 + 3 = 4\n- Term 3: 1 + 3 + 5 = 9\n- Term 4: 1 + 3 + 5 + 7 = 16\nThe totals are square numbers: term n has n × n blocks.\n" +
         "- Term 12: 12 × 12 = 144 (not more than 150)\n- Term 13: 13 × 13 = 169 (more than 150) ✓\nSo, term 13 is the first such term. Its bottom row is the 13th odd number: 2 × 13 − 1 = 25 blocks.\nSo, the bottom row has 25 blocks.",
     },
@@ -231,14 +231,14 @@ export const C6: Record<number, HQ[]> = {
       for: 7, skill: "GENERALISATION",
       stem: "The first three terms of a pattern of grey and white tiles are shown below. Each term is a square with a grey border.\n\nIf the pattern continues, how many GREY tiles are in the term that has 64 white tiles?",
       fig: row([1, 2, 3].map((n) => lab(frame1(n), `Term ${n}`)), 18),
-      options: ["32", "100", "40", "36"], answer: 3,
+      options: ["36", "100", "40", "32"], answer: 0,
       solution: "Count the tiles in each term:\n- Term 1: 3 × 3 square, 1 white, 8 grey\n- Term 2: 4 × 4 square, 4 white, 12 grey\n- Term 3: 5 × 5 square, 9 white, 16 grey\n" +
         "The white tiles form an n × n square, and the grey tiles go up by 4 each time: grey = 4 × (n + 1).\n64 white tiles = 8 × 8, so it is term 8.\nGrey tiles = 4 × (8 + 1) = 36.\n(Check: term 8 is a 10 × 10 square: 100 − 64 = 36 ✓)\nSo, there are 36 grey tiles.",
     },
     {
       for: 8, skill: "PATTERN",
       stem: "Set P: (2, 6, 12, 21, 30, 41)\nSet Q: (17, 20, 25, 29, 33, 37, 42)\n\nTWO numbers from Set P must be interchanged with two numbers from Set Q so that both sets follow a pattern. Which two numbers from Set P are moved?",
-      options: ["12 and 30", "21 and 30", "21 and 41", "6 and 41"], answer: 2,
+      options: ["21 and 41", "21 and 30", "12 and 30", "6 and 41"], answer: 0,
       solution: "Step 1: Examine Set Q.\nMost of its numbers, 17, 25, 29, 33, 37, go up by 4. The full pattern would be 17, 21, 25, 29, 33, 37, 41.\nSo, 20 should be 21 and 42 should be 41.\n" +
         "Step 2: Check Set P.\nSet P contains 21 and 41, so the two swaps are possible: 21 ↔ 20 and 41 ↔ 42.\n" +
         "Step 3: Verify.\n- Set P becomes 2, 6, 12, 20, 30, 42. The differences are +4, +6, +8, +10, +12 ✓\n- Set Q becomes 17, 21, 25, 29, 33, 37, 41 (+4 each time) ✓\nSo, 21 and 41 are moved from Set P.",
@@ -247,14 +247,14 @@ export const C6: Record<number, HQ[]> = {
       for: 9, skill: "GENERALISATION",
       stem: "The first three terms of a series of circles are shown below. If the pattern continues in the same manner, which term will have EXACTLY 200 circles?",
       fig: row([1, 2, 3].map((n) => lab(tee(n), `Term ${n}`)), 22),
-      options: ["Term 65", "Term 66", "Term 67", "Term 68"], answer: 1,
+      options: ["Term 66", "Term 65", "Term 67", "Term 68"], answer: 0,
       solution: "Count the circles in each term:\n- Term 1: top row 3, stem 2 → 5 circles\n- Term 2: top row 5, stem 3 → 8 circles\n- Term 3: top row 7, stem 4 → 11 circles\n" +
         "Each term has 3 more circles than the one before. Term n has (2n + 1) + (n + 1) = 3n + 2 circles.\n3n + 2 = 200 → 3n = 198 → n = 66\nCheck: term 66 has 133 circles in the top row and 67 in the stem: 133 + 67 = 200 ✓\nSo, term 66 has exactly 200 circles.",
     },
     {
       for: 10, skill: "ABSTRACT",
       stem: "A tower is built from cubes. Each level is a solid SQUARE of cubes, and the side of each level is 2 cubes shorter than the side of the level below it.\n\nIf the tower uses at most 100 cubes, what is the MAXIMUM number of levels it can have?",
-      options: ["3", "4", "5", "6"], answer: 1,
+      options: ["4", "3", "5", "6"], answer: 0,
       solution: "To get the most levels, the top level must be as small as possible.\n- Top level with side 1: the sides from the top are 1, 3, 5, 7, … and the levels use 1, 9, 25, 49, … cubes.\n" +
         "  1 + 9 + 25 + 49 = 84 cubes for 4 levels. A 5th level needs 81 more cubes (84 + 81 = 165), which is too many.\n" +
         "- Top level with side 2: the sides are 2, 4, 6, 8, … and the levels use 4, 16, 36, 64, …\n  4 + 16 + 36 = 56 for 3 levels; a 4th level makes 120, which is too many.\nSo, the tower can have at most 4 levels.",
@@ -262,7 +262,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: "extra", skill: "GENERALISATION",
       stem: "Look at the pattern:\n1 = 1 × 1\n1 + 3 = 2 × 2\n1 + 3 + 5 = 3 × 3\n1 + 3 + 5 + 7 = 4 × 4\n\nUsing this pattern, find 21 + 23 + 25 + … + 39.",
-      options: ["400", "290", "300", "310"], answer: 2,
+      options: ["300", "290", "400", "310"], answer: 0,
       solution: "The pattern says the sum of the first n odd numbers is n × n.\n- 1 + 3 + … + 39: 39 is the 20th odd number, so the sum is 20 × 20 = 400.\n" +
         "- 1 + 3 + … + 19: 19 is the 10th odd number, so the sum is 10 × 10 = 100.\n21 + 23 + … + 39 is the first sum without the second: 400 − 100 = 300.\nSo, the sum is 300.",
     },
@@ -270,7 +270,7 @@ export const C6: Record<number, HQ[]> = {
       for: "extra", skill: "PATTERN",
       stem: "Numbers are written in rows of 6. The first row goes left to right, the second row goes right to left, and so on, as shown.\n\nWhich number will be DIRECTLY BELOW 50?",
       fig: cellTable([["1", "2", "3", "4", "5", "6"], ["12", "11", "10", "9", "8", "7"], ["13", "14", "15", "16", "17", "18"], ["…", "…", "…", "…", "…", "…"]], 34),
-      options: ["56", "59", "62", "58"], answer: 1,
+      options: ["59", "56", "62", "58"], answer: 0,
       solution: "Each row has 6 numbers, so row 8 ends at 6 × 8 = 48 and row 9 has 49 to 54.\nRow 9 is an odd row, so it goes left to right: 49 is in column 1 and 50 is in column 2.\n" +
         "Row 10 has 55 to 60 and goes right to left: column 1 is 60, column 2 is 59.\nSo, 59 is directly below 50.",
     },
@@ -278,7 +278,7 @@ export const C6: Record<number, HQ[]> = {
       for: "P", skill: "DECOMPOSITION",
       stem: "You must shoot exactly ONE item from each box, in any order, to eliminate it from its box. When an item is shot, the same item in each box NEXT to it is also eliminated. An item that is already eliminated cannot be shot.\n\nWhat is the MAXIMUM number of items that can be eliminated after all 4 shots?",
       fig: shotBoxes(["TSC", "TCDP", "CPH", "PSD"]),
-      options: ["8", "10", "9", "7"], answer: 2,
+      options: ["9", "10", "8", "7"], answer: 0,
       solution: "One shot can eliminate at most 3 items (one in its box and one in each neighbour). Boxes A and D have only one neighbour, so their shots eliminate at most 2.\nSo, the most possible is 2 + 3 + 3 + 2 = 10. Can we reach 10?\n" +
         "- For 3 from box B, the shot item must also be in A and C: only the circle.\n- For 3 from box C, the shot item must also be in B and D: only the pentagon.\n" +
         "- For 2 from box D, the shot item must also be in C: only the pentagon. But boxes C and D cannot both shoot the pentagon, because the first shot removes the other one. So, 10 is impossible.\n" +
@@ -291,7 +291,7 @@ export const C6: Record<number, HQ[]> = {
       for: 1, skill: "DECOMPOSITION",
       stem: "Eight friends sit at equal distances around a round table, each facing the centre. The seats point North, North-East, East, South-East, South, South-West, West and North-West from the centre, as shown. (Left and right are as seen by the person sitting, facing the centre.)\n- A is facing South-West.\n- B is facing a direction 135° clockwise from the direction A is facing.\n- C sits exactly opposite B.\n- D sits second to the right of C.\n\nWhat is the angle between the directions that A and D are facing?",
       fig: table2(),
-      options: ["45 degrees", "90 degrees", "135 degrees", "180 degrees"], answer: 2,
+      options: ["135 degrees", "90 degrees", "45 degrees", "180 degrees"], answer: 0,
       solution: "Everyone faces the centre, so each person faces the direction opposite to their seat.\n- A faces South-West, so A sits in the North-East seat.\n" +
         "- 135° clockwise from South-West: South-West → West (45°) → North-West (90°) → North (135°). So, B faces North and sits in the South seat.\n- C sits opposite B, in the North seat, and faces South.\n" +
         "- C faces South, so C's right hand points West. The first seat to C's right is North-West and the second is West. So, D sits in the West seat and faces East.\n" +
@@ -309,7 +309,7 @@ export const C6: Record<number, HQ[]> = {
       for: 3, skill: "ABSTRACT",
       stem: "A regular hexagon is made of six equal triangles coloured as shown.\n\nAt minimum, by how many degrees should it be rotated anticlockwise so that it looks EXACTLY like the original figure?",
       fig: hexColour(["#ef4444", "#ef4444", "#3b82f6", "#ef4444", "#ef4444", "#3b82f6"]),
-      options: ["60 degrees", "120 degrees", "360 degrees", "180 degrees"], answer: 3,
+      options: ["180 degrees", "120 degrees", "360 degrees", "60 degrees"], answer: 0,
       solution: "The six triangles meet at the centre, so each triangle covers 360° ÷ 6 = 60°.\nGoing around, the colours are: red, red, blue, red, red, blue. The block \"red, red, blue\" repeats after 3 triangles.\n" +
         "- 60° moves every triangle one place: a blue triangle lands where a red one was ✗\n- 120° moves two places: again a blue lands on a red place ✗\n- 180° moves three places: red, red, blue lands on red, red, blue ✓\n" +
         "So, the smallest rotation is 3 × 60° = 180 degrees. (Without the colours, a plain hexagon would need only 60°.)",
@@ -351,7 +351,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: 8, skill: "ABSTRACT",
       stem: "Three corners of set squares are placed around a point P, side by side, with no gaps and no overlaps: a 90° corner, a 60° corner and a 45° corner. A fourth piece is then cut to fill the rest of the space around P exactly.\n\nWhat is the angle of the fourth piece at P, and what type of angle is it?",
-      options: ["165°, a reflex angle", "195°, a reflex angle", "165°, an obtuse angle", "135°, an obtuse angle"], answer: 2,
+      options: ["165°, an obtuse angle", "195°, a reflex angle", "165°, a reflex angle", "135°, an obtuse angle"], answer: 0,
       solution: "The angles around a point add up to 360°.\nThe three corners use 90° + 60° + 45° = 195°.\nThe fourth piece fills 360° − 195° = 165°.\n" +
         "- An acute angle is less than 90°.\n- An obtuse angle is more than 90° but less than 180°.\n- A reflex angle is more than 180°.\n165° is between 90° and 180°, so it is obtuse.\n(195° is the angle of the three corners together, not the fourth piece.)\nSo, the angle is 165°, an obtuse angle.",
     },
@@ -376,14 +376,14 @@ export const C6: Record<number, HQ[]> = {
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "Riya stands facing North. She turns 135° clockwise, then 270° anticlockwise, and then 90° clockwise.\n\nWhich direction is she facing now?",
-      options: ["North-East", "South-West", "North-West", "South-East"], answer: 2,
+      options: ["North-West", "South-West", "North-East", "South-East"], answer: 0,
       solution: "Count clockwise turns as + and anticlockwise turns as −.\nTotal turn = +135° − 270° + 90° = −45°.\nSo, overall, she has turned 45° anticlockwise from North.\n45° anticlockwise from North is North-West.\n" +
         "Check step by step:\n- North, 135° clockwise → South-East\n- South-East, 270° anticlockwise (the same as 90° clockwise) → South-West\n- South-West, 90° clockwise → North-West ✓\nSo, she faces North-West.",
     },
     {
       for: "extra", skill: "ABSTRACT",
       stem: "O is a point on the straight line AB. Rays OC and OD are drawn on the same side of AB, in the order A, C, D, B.\n- ∠AOC is twice ∠COD.\n- ∠DOB is three times ∠COD.\n\nWhat is ∠AOD?",
-      options: ["60°", "120°", "90°", "150°"], answer: 2,
+      options: ["90°", "120°", "60°", "150°"], answer: 0,
       solution: "The angles on a straight line add up to 180°: ∠AOC + ∠COD + ∠DOB = 180°.\nIf ∠COD is 1 part, ∠AOC is 2 parts and ∠DOB is 3 parts: 6 parts = 180°, so 1 part = 30°.\n" +
         "- ∠COD = 30°, ∠AOC = 60°, ∠DOB = 90°\n∠AOD = ∠AOC + ∠COD = 60° + 30° = 90°.\n(Check: ∠AOD + ∠DOB = 90° + 90° = 180° ✓)\nSo, ∠AOD = 90°.",
     },
@@ -410,7 +410,7 @@ export const C6: Record<number, HQ[]> = {
       for: 2, skill: "ABSTRACT",
       stem: "In the grid, each white square hides 1, 2, 3 or 4 coins. Each black square shows the LARGEST number of coins in the white squares next to it. Every row has the same total number of coins. (Squares are next to each other only if they share a side.)\n\nWhat is the MAXIMUM possible number of white squares that contain exactly one coin?",
       fig: coinGrid(["1...", ".3..", "..4."]),
-      options: ["4", "6", "5", "7"], answer: 2,
+      options: ["5", "6", "4", "7"], answer: 0,
       solution: "Name the rows 1 to 3 from the top.\n- Black 1: both white squares next to it have 1 coin (row 1, column 2 and row 2, column 1).\n" +
         "- Black 3: its neighbours above and left have 1 coin, so its right or lower neighbour has 3 coins and the other has at most 3.\n- Black 4: those same two squares have at most 3, so its right neighbour (row 3, column 4) has 4 coins.\n" +
         "Case 1: the square below black 3 has 3 coins. Row 3 then has at least 1 + 3 + 4 = 8. Row 2 can reach 8 only as 1 + 3 + 4, and row 1 as 1 + 3 + 4. Only 3 squares have one coin.\n" +
@@ -429,7 +429,7 @@ export const C6: Record<number, HQ[]> = {
       for: 4, skill: "ABSTRACT",
       stem: "An arrow between two squares always points towards the square with the LARGER number. A, B and C are single digits, and all seven squares show different digits.\n\nWhat is the difference between the LARGEST and the SMALLEST possible 7-digit numbers that can be formed using all seven squares?",
       fig: arrowRow(["1", "→", "A", "→", "4", "→", "B", "→", "7", "→", "C", "→", "9"]),
-      options: ["8530642", "8631642", "8630642", "8640642"], answer: 2,
+      options: ["8630642", "8631642", "8530642", "8640642"], answer: 0,
       solution: "- A is larger than 1 and smaller than 4: A is 2 or 3.\n- B is larger than 4 and smaller than 7: B is 5 or 6.\n- C is larger than 7 and smaller than 9: C is 8.\n" +
         "Largest number: choose the larger values A = 3, B = 6. The digits are 1, 3, 4, 6, 7, 8, 9, arranged from largest to smallest: 9876431.\n" +
         "Smallest number: choose A = 2, B = 5. The digits are 1, 2, 4, 5, 7, 8, 9, arranged from smallest to largest: 1245789.\nDifference = 9876431 − 1245789 = 8630642.",
@@ -463,7 +463,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: 8, skill: "DECOMPOSITION",
       stem: "I am a 6-digit number that reads the same backwards and forwards (a palindrome).\n- I have both even and odd digits.\n- No digit appears more than twice.\n- The greatest difference between any two of my digits is 7.\n\nWhat is the SMALLEST possible sum of my digits?",
-      options: ["14", "18", "16", "20"], answer: 2,
+      options: ["16", "18", "14", "20"], answer: 0,
       solution: "A 6-digit palindrome looks like ABCCBA, so every digit appears twice. As no digit appears more than twice, A, B and C are all different.\nSum of digits = 2 × (A + B + C), so we need A + B + C as small as possible.\n" +
         "The greatest difference is 7, so the smallest and largest digits are 0 and 7, or 1 and 8, or 2 and 9.\n- With 0 and 7: the third digit is between them and not 0 or 7; the smallest choice is 1. A + B + C = 0 + 7 + 1 = 8.\n" +
         "- With 1 and 8 or 2 and 9, the sum is already at least 9.\nDigits 0, 1, 7 have both even and odd digits ✓, and A cannot be 0, so for example 107701.\nSmallest sum = 2 × 8 = 16.",
@@ -472,7 +472,7 @@ export const C6: Record<number, HQ[]> = {
       for: 9, skill: "ABSTRACT",
       stem: "Blocks are next to each other only if they share a side.\n\nHow many blocks are next to at least one block with a SMALLER number AND at least one block with a LARGER number?",
       fig: cellTable([["4", "9", "2", "7"], ["6", "1", "8", "3"], ["5", "10", "12", "11"]], 40),
-      options: ["2", "4", "3", "5"], answer: 2,
+      options: ["3", "4", "2", "5"], answer: 0,
       solution: "Check each block against its neighbours:\n- 4 (9, 6): both larger ✗\n- 9 (4, 2, 1): all smaller ✗\n- 2 (9, 7, 8): all larger ✗\n- 7 (2, 3): both smaller ✗\n" +
         "- 6 (4, 1, 5): all smaller ✗\n- 1 (9, 6, 8, 10): all larger ✗\n- 8 (2, 1, 3, 12): smaller and larger ✓\n- 3 (7, 8, 11): all larger ✗\n" +
         "- 5 (6, 10): both larger ✗\n- 10 (1, 5, 12): smaller and larger ✓\n- 12 (8, 10, 11): all smaller ✗\n- 11 (3, 12): smaller and larger ✓\nSo, 3 blocks (8, 10 and 11).",
@@ -489,7 +489,7 @@ export const C6: Record<number, HQ[]> = {
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "A 3-digit number has all different digits.\n- Its digits add up to 15.\n- The hundreds digit is twice the units digit.\n- The number is even.\n\nHow many such numbers are there?",
-      options: ["1", "3", "2", "4"], answer: 2,
+      options: ["2", "3", "1", "4"], answer: 0,
       solution: "The number is even, so the units digit is 0, 2, 4, 6 or 8. The hundreds digit is twice it and must be a single digit from 1 to 9.\n" +
         "- Units 0 → hundreds 0 ✗ (a 3-digit number cannot start with 0)\n- Units 2 → hundreds 4 → tens = 15 − 4 − 2 = 9 → 492 ✓\n- Units 4 → hundreds 8 → tens = 15 − 8 − 4 = 3 → 834 ✓\n" +
         "- Units 6 or 8 → hundreds 12 or 16 ✗ (not digits)\nBoth 492 and 834 have all different digits.\nSo, there are 2 such numbers.",
@@ -554,7 +554,7 @@ export const C6: Record<number, HQ[]> = {
       for: 5, skill: "DECOMPOSITION",
       stem: "The bar graph shows the marbles collected by six friends, but the names are hidden.\n- Monica collected as many as Rachel and Ross together.\n- Chandler collected as many as Rachel and Joey together.\n- Ross collected fewer marbles than Joey.\n- Phoebe collected the most marbles.\n\nHow many marbles did Chandler collect?",
       fig: barChart(["", "", "", "", "", ""], [15, 27, 8, 23, 12, 20], 30, 5, "Marbles"),
-      options: ["20", "27", "23", "Cannot be determined"], answer: 2,
+      options: ["23", "27", "20", "Cannot be determined"], answer: 0,
       solution: "The numbers are 8, 12, 15, 20, 23 and 27. Phoebe has the most, so Phoebe = 27.\nThe others are 8, 12, 15, 20, 23. Look for sums of two of them that are also in the list:\n- 8 + 12 = 20, 8 + 15 = 23 (12 + 15 = 27 belongs to Phoebe, and other sums are too big)\n" +
         "Monica and Chandler are both sums that share Rachel, so Rachel = 8.\n- Case 1: Monica = 8 + 12 = 20 (Ross 12), Chandler = 8 + 15 = 23 (Joey 15). Ross < Joey ✓\n" +
         "- Case 2: Monica = 8 + 15 = 23 (Ross 15), Chandler = 8 + 12 = 20 (Joey 12). Ross < Joey ✗\nSo, Chandler collected 23 marbles.",
@@ -580,7 +580,7 @@ export const C6: Record<number, HQ[]> = {
       for: 8, skill: "DECOMPOSITION",
       stem: "A class recorded its favourite colours in a tally chart. The Blue tally was smudged. Later, 4 students changed from Red to Blue, and 3 new students chose Blue. After that, Blue had 2 more students than Red.\n\nHow many students chose Blue at first?",
       fig: `<table class="htab" style="font-size:14px"><tr><td class="b">Red</td><td>${tally(17)}</td></tr><tr><td class="b">Green</td><td>${tally(12)}</td></tr><tr><td class="b">Blue</td><td style="font-weight:800">?</td></tr></table>`,
-      options: ["10", "6", "8", "12"], answer: 2,
+      options: ["8", "6", "10", "12"], answer: 0,
       solution: "Red has 3 bundles of five and 2 more: 17 students.\nAfter 4 students leave Red: 17 − 4 = 13.\nBlue then has 2 more than Red: 13 + 2 = 15.\n" +
         "Blue gained 4 students from Red and 3 new students: 4 + 3 = 7.\nSo, Blue had 15 − 7 = 8 students at first.",
     },
@@ -588,7 +588,7 @@ export const C6: Record<number, HQ[]> = {
       for: 9, skill: "ABSTRACT",
       stem: "The bar graph shows the quiz scores of six students. They are grouped as follows:\n- Group 1: scores that are composite numbers\n- Group 2: scores that make a perfect square when added to at least one other student's score\n- Group 3: scores greater than the average of all six scores\n\nHow many students belong to EXACTLY two of these groups?",
       fig: barChart(["A", "B", "C", "D", "E", "F"], [13, 21, 4, 12, 5, 23], 25, 5, "Quiz scores"),
-      options: ["2", "4", "3", "5"], answer: 2,
+      options: ["3", "4", "2", "5"], answer: 0,
       solution: "Scores: A 13, B 21, C 4, D 12, E 5, F 23.\nGroup 1 (composite): 21, 4, 12 → B, C, D (13, 5 and 23 are prime).\n" +
         "Group 2: 13 + 12 = 25, 21 + 4 = 25, 5 + 4 = 9, 23 + 13 = 36 → all six students.\nGroup 3: average = (13 + 21 + 4 + 12 + 5 + 23) ÷ 6 = 78 ÷ 6 = 13. Greater than 13: B, F (A equals 13, so it is not greater).\n" +
         "Count the groups for each student:\n- A: 2 only → 1 group\n- B: 1, 2, 3 → 3 groups\n- C: 1, 2 → 2 ✓\n- D: 1, 2 → 2 ✓\n- E: 2 only → 1\n- F: 2, 3 → 2 ✓\nSo, 3 students (C, D and F).",
@@ -597,7 +597,7 @@ export const C6: Record<number, HQ[]> = {
       for: 10, skill: "DECOMPOSITION",
       stem: "Raj saved money every month from January to June. The chart shows his six savings, but arranged from smallest to largest, NOT by month.\n- He saved Rs. 30,000 in total from January to March.\n- He saved nothing in March.\n- The largest total in any two months in a row is Rs. 40,000.\n- He saved more in June than in April.\n\nHow much did Raj save in April?",
       fig: barChart(["", "", "", "", "", ""], [0, 5, 10, 15, 20, 25], 25, 5, "Savings (in Rs. thousands)"),
-      options: ["Rs. 15,000", "Rs. 25,000", "Rs. 5,000", "Cannot be determined"], answer: 2,
+      options: ["Rs. 5,000", "Rs. 25,000", "Rs. 15,000", "Cannot be determined"], answer: 0,
       solution: "The savings (in thousands) are 0, 5, 10, 15, 20, 25, with a total of 75.\n- March is 0, so January + February = 30: either 5 and 25, or 10 and 20.\n" +
         "- Case 1: January and February are 5 and 25. April, May, June are 10, 15, 20; the biggest two-month total is then at most 30 (Jan + Feb) or 35 (20 + 15), never 40 ✗\n" +
         "- Case 2: January and February are 10 and 20. April, May, June are 5, 15, 25. To make a two-month total of 40, 15 and 25 must be next to each other.\n" +
