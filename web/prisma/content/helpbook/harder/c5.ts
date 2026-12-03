@@ -151,6 +151,15 @@ const grid13 = (at?: [number, number]) => cellTable(GRID13.map((r) => [...r].map
 });
 const frame13 = () => cellTable(FRAME13.map((r) => [...r].map(() => "")), 26, (r, c) => (FRAME13[r][c] === "#" ? "#64748b" : "#fff"));
 
+// ---------- Chapter 14 helpers ----------
+const G14 = [".R.R.", "R#..R", ".R.#.", "R..R.", ".G#R."];
+const grid14 = (mark: string[] = []) => cellTable(G14.map((r) => [...r].map((k) => (k === "G" ? "Start" : ""))), 34, (r, c) => (mark.includes(`${r}${c}`) ? "#fde047" : G14[r][c] === "R" ? "#f87171" : G14[r][c] === "#" ? "#1f2937" : G14[r][c] === "G" ? "#4ade80" : "#fff"));
+const STAR14 = ["*..*.", ".**..", "..*.*", "*...*", ".*.*."];
+const P14: Record<string, [number, number]> = { A: [4, 1], B: [4, 3], C: [3, 2] };
+const grid14p = () => cellTable(STAR14.map((r, i) => [...r].map((k, j) => { const who = Object.entries(P14).find(([, [a, b]]) => a === i && b === j); return who ? `<b>${who[0]}</b>` : k === "*" ? "★" : ""; })), 34, (r, c) => (Object.values(P14).some(([a, b]) => a === r && b === c) ? "#bfdbfe" : "#fff"));
+const ROT14: Record<string, number> = { "→": 0, "↓": 90, "←": 180, "↑": 270 };
+const arrow14 = (ch: string, white: boolean) => `<svg width="40" height="40" viewBox="-20 -20 40 40"><rect x="-19" y="-19" width="38" height="38" fill="#fff" stroke="#94a3b8"/><g transform="rotate(${ROT14[ch]})"><path d="M-13,-5 L3,-5 L3,-11 L14,0 L3,11 L3,5 L-13,5 Z" fill="${white ? "#fff" : INK}" stroke="${INK}" stroke-width="2"/></g></svg>`;
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -1408,6 +1417,96 @@ export const C5: Record<number, HQ[]> = {
       solution: "The frame is 2 rows × 3 columns, so its top-left square can be in rows 1–4 and columns 1–4 of the grid: 16 places to check.\n" +
         "- For each place, check the frame's 4 grey squares: top-left, top-right, bottom-middle and bottom-right.\n- Only 3 places have no grey-on-grey clash: top-left corner at (row 1, column 2), (row 3, column 3) and (row 4, column 1).\n[fig:1]\nSo, the frame fits in 3 places.",
       sfigs: [row([grid13([0, 1]), grid13([2, 2]), grid13([3, 0])], 14)],
+    },
+  ],
+  14: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "A town's streets form a grid 3 blocks wide (East–West) and 2 blocks tall (North–South). Aman starts at the South-West corner and walks only EAST or NORTH along the streets to the North-East corner.\n\nHow many different routes can he take?",
+      options: ["6", "8", "12", "10"], answer: 3,
+      solution: "Write at every street corner the number of ways to reach it. A corner can be reached only from the corner to its West or to its South, so add those two numbers.\n" +
+        "- Bottom row (going East only): 1, 1, 1, 1\n- Middle row: 1, 2, 3, 4\n- Top row: 1, 3, 6, 10\nThe North-East corner gets 10.\nSo, there are 10 routes.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "P is to the West of Q. R is to the South of P. T is to the North of Q. S is to the East of T. V is to the West of R.\n\nIn which direction is S from V?",
+      options: ["South-West", "North-West", "North-East", "South-East"], answer: 2,
+      solution: "Draw the villages with Q in the middle.\n- P is left of Q, and R is below P. V is further left of R, on the same level as R.\n- T is above Q, and S is to the right of T.\n" +
+        "- Compared with V, S is further to the RIGHT (East) and HIGHER (North).\nSo, S is North-East of V.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "A direction pole was knocked and turned, so that the pointer marked EAST now points NORTH. A traveller follows the pointer marked SOUTH-EAST.\n\nIn which direction is he REALLY going?",
+      options: ["North-East", "South-West", "North-West", "South-East"], answer: 0,
+      solution: "- East → North is a turn of 90° ANTICLOCKWISE. Every pointer has turned the same way.\n- The South-East pointer also turns 90° anticlockwise: South-East → North-East.\nSo, he is really going North-East.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "Riya walks North, then East, then South, then East, then North, then West, and finally North.\n\nHow many RIGHT turns did she take?",
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Check each change of direction (a right turn goes clockwise: N → E → S → W → N):\n- North → East: right ✓\n- East → South: right ✓\n- South → East: left\n- East → North: left\n- North → West: left\n- West → North: right ✓\nSo, 3 right turns.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "In the evening, Riya walks so that her shadow falls straight IN FRONT of her. Then she turns left and walks on.\n\nWhich direction is she walking now?",
+      options: ["South", "North", "West", "East"], answer: 1,
+      solution: "- In the evening, the sun is in the West, so shadows fall towards the East.\n- Her shadow is in front of her, so she is walking East.\n- A left turn from East points North.\nSo, she walks North.",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Starting from the green block, a person can move only UP or RIGHT, one block at a time, and cannot enter a black block.\n\nHow many RED blocks can he NEVER reach?",
+      fig: grid14(),
+      options: ["3", "4", "5", "2"], answer: 1,
+      solution: "Number rows 1–5 from the top and columns 1–5 from the left. Start is row 5, column 2.\n- Right is blocked by the black block, so first go UP into column 2. From any block of column 2 below the black block (rows 3–4), go right.\n" +
+        "- Never reached: the red block at row 4 column 1 and row 2 column 1 (they are to the LEFT), row 1 column 2 (above the black block in column 2, and no way in from the left), and row 5 column 4 (it is below every path, and down moves are not allowed).\n[fig:1]\nSo, 4 red blocks.",
+      sfigs: [grid14(["01", "10", "30", "43"])],
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Sam faces North. He makes 3 turns of 45° to the right, then 1 turn of 90° to the left. Bob faces West. He makes 2 turns of 45° to the left, then 3 turns of 90° to the right.\n\nWhich directions are they facing now?",
+      options: ["Sam North-West, Bob East", "Sam North-East, Bob West", "Sam North-East, Bob East", "Sam East, Bob North"], answer: 2,
+      solution: "- Sam: 3 × 45° = 135° right, then 90° left → 45° right in total. North → North-East.\n- Bob: 2 × 45° = 90° left, then 3 × 90° = 270° right → 180° right in total (a half turn). West → East.\nSo, Sam faces North-East and Bob faces East.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Four cars A, B, C and D all start going North.\n- A turns right, then left, then right.\n- B turns left twice.\n- C turns right four times.\n- D turns left three times.\n\nWhich two cars are now going in the SAME direction?",
+      options: ["A and C", "B and D", "C and D", "A and D"], answer: 3,
+      solution: "Count the turns (right = clockwise, left = anticlockwise).\n- A: right 2, left 1 → 1 right → East\n- B: 2 left → South\n- C: 4 right → a full turn → North\n- D: 3 left = 1 right → East\nSo, A and D both go East.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "Two planes A and B are flying North, side by side, 10 m apart, with A on the right. After 50 m:\n- A turns right and flies 30 m, then turns left and flies 40 m.\n- B turns left and flies 50 m, then turns right and flies 40 m.\n\nHow far apart are they now?",
+      options: ["80 m", "90 m", "100 m", "70 m"], answer: 1,
+      solution: "- Both turn into North again and fly 40 m, so they end level with each other (same distance North).\n- East–West: A goes 30 m East and B goes 50 m West, and they started 10 m apart.\n" +
+        "- Distance: 10 + 30 + 50 = 90 m.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Riya faces North-East. She turns 135° clockwise, and then 90° anticlockwise.\n\nWhich direction does she face?",
+      options: ["South", "East", "South-East", "North"], answer: 1,
+      solution: "- Net turn: 135° clockwise − 90° = 45° clockwise.\n- North-East turned 45° clockwise → East.\nSo, she faces East.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "At 9 AM, Ali stands with the sun behind him.\n\nWhich direction is he facing?",
+      options: ["East", "North", "West", "South"], answer: 2,
+      solution: "- In the morning, the sun is in the East.\n- The sun is behind him, so he faces the opposite way: West.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "Meena walks 6 m North, 4 m East, 3 m South and 4 m West.\n\nHow far is she from her starting point, and in which direction?",
+      options: ["3 m North", "3 m South", "9 m North", "7 m East"], answer: 0,
+      solution: "- East 4 m and West 4 m cancel out.\n- North 6 m and South 3 m → 3 m North.\nSo, she is 3 m North of the start.",
+    },
+    {
+      for: "P", skill: "PATTERN",
+      stem: "A, B and C stand on the grid. Each takes the 5 steps shown, in order, one block per arrow:\n- BLACK arrow: move the SAME way as the arrow.\n- WHITE arrow: move the OPPOSITE way.\nThey score 1 point EACH time they step onto a star.\n\nWho scores the MOST points?",
+      fig: row([grid14p(), `<div style="display:flex;gap:4px">${([["↑", false], ["→", true], ["→", false], ["↑", false], ["←", true]] as [string, boolean][]).map(([a, w]) => arrow14(a, w)).join("")}</div>`], 20),
+      options: ["A", "B", "C", "All score the same"], answer: 2,
+      solution: "The real moves are: up, LEFT (white →), right, up, RIGHT (white ←).\nNumber rows 1–5 from the top and columns 1–5 from the left.\n" +
+        "- A (row 5, col 2): row 4 col 2, row 4 col 1 ★, row 4 col 2, row 3 col 2, row 3 col 3 ★ → 2 points\n" +
+        "- B (row 5, col 4): row 4 col 4, row 4 col 3, row 4 col 4, row 3 col 4, row 3 col 5 ★ → 1 point\n" +
+        "- C (row 4, col 3): row 3 col 3 ★, row 3 col 2, row 3 col 3 ★, row 2 col 3 ★, row 2 col 4 → 3 points\nSo, C scores the most.",
     },
   ],
 };
