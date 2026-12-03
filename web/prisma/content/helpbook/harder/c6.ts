@@ -140,6 +140,32 @@ const unionJack = () => svg(150, 150, `<rect x="5" y="5" width="140" height="140
   [[5, 5, 145, 145], [145, 5, 5, 145], [75, 5, 75, 145], [5, 75, 145, 75]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${INK}" stroke-width="2.5"/>`).join(""));
 const stair8 = () => { const s = 26; let o = ""; for (let i = 0; i < 4; i++) for (let j = 0; j <= i; j++) o += `<rect x="${4 + j * s}" y="${4 + i * s}" width="${s}" height="${s}" fill="#fff" stroke="#b45309" stroke-width="3"/>`; return svg(4 * s + 8, 4 * s + 8, o); };
 
+// ---------- Chapter 9 helpers ----------
+const SP9: Record<string, string> = {
+  square: "8,8 32,8 32,32 8,32", tri: "20,5 36,33 4,33", hex: "12,6 28,6 36,20 28,34 12,34 4,20", rect: "3,12 37,12 37,28 3,28",
+  plus: "15,4 25,4 25,15 36,15 36,25 25,25 25,36 15,36 15,25 4,25 4,15 15,15", star: "20,3 24,15 37,15 27,23 31,36 20,28 9,36 13,23 3,15 16,15",
+  pent: "20,4 36,16 30,35 10,35 4,16", para: "12,10 37,10 28,30 3,30", rtri: "6,6 6,34 36,34", arrow: "4,15 24,15 24,6 37,20 24,34 24,25 4,25",
+};
+const sh9 = (k: string, col = "#1f2340") => svg(40, 40, k === "circle" ? `<circle cx="20" cy="20" r="14" fill="${col}"/>` : `<polygon points="${SP9[k]}" fill="${col}" stroke-linejoin="round"/>`);
+const card9 = (cells: string[][]) => cellTable(cells, 46);
+const holes9 = (holes: [number, number][], fold = false) => { const s = 28; let o = `<rect x="2" y="2" width="${4 * s}" height="${4 * s}" fill="#e2e8f0" stroke="${INK}" stroke-width="2"/>`;
+  if (fold) o += `<line x1="${2 + 2 * s}" y1="2" x2="${2 + 2 * s}" y2="${2 + 4 * s}" stroke="${INK}" stroke-dasharray="4 3"/><line x1="2" y1="${2 + 2 * s}" x2="${2 + 4 * s}" y2="${2 + 2 * s}" stroke="${INK}" stroke-dasharray="4 3"/>`;
+  o += holes.map(([r, c]) => `<circle cx="${2 + c * s + s / 2}" cy="${2 + r * s + s / 2}" r="7" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`).join(""); return svg(4 * s + 4, 4 * s + 4, o); };
+const g3x3 = (cs: [number, number][]) => grid(Array.from({ length: 3 }, (_, r) => Array.from({ length: 3 }, (_, c) => (cs.some(([a, b]) => a === r && b === c) ? "#7c3aed" : "#fff"))), 20);
+const quarter9 = () => { const s = 22; let o = ""; for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) o += `<rect x="${2 + c * s}" y="${2 + r * s}" width="${s}" height="${s}" fill="${[[0, 2], [1, 0], [1, 1], [2, 1], [2, 2]].some(([a, b]) => a === r && b === c) ? "#0ea5e9" : "#fff"}" stroke="#94a3b8"/>`;
+  o += `<line x1="${2 + 3 * s}" y1="0" x2="${2 + 3 * s}" y2="${4 + 6 * s}" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4"/><line x1="0" y1="${2 + 3 * s}" x2="${4 + 6 * s}" y2="${2 + 3 * s}" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="6 4"/>`; return svg(6 * s + 4, 6 * s + 4, o); };
+/** A regular hexagon with three cutting lines. */
+const hex9 = () => { const V = (k: number) => [100 + 80 * Math.cos((Math.PI / 3) * k), 95 + 80 * Math.sin((Math.PI / 3) * k)], M = (k: number) => { const [a, b] = V(k), [c, d] = V(k + 1); return [(a + c) / 2, (b + d) / 2]; };
+  const L = (p: number[], q: number[], col: string, l1: string, l2: string) => `<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${col}" stroke-width="2" stroke-dasharray="5 3"/>${txt(p[0] + (p[0] - 100) * 0.14, p[1] + (p[1] - 95) * 0.14 + 4, l1, `fill="${col}"`)}${txt(q[0] + (q[0] - 100) * 0.14, q[1] + (q[1] - 95) * 0.14 + 4, l2, `fill="${col}"`)}`;
+  return svg(200, 190, `<polygon points="${[0, 1, 2, 3, 4, 5].map((k) => V(k).map((v) => v.toFixed(1)).join(",")).join(" ")}" fill="#fef3c7" stroke="${INK}" stroke-width="2.5"/>` +
+    L(V(1), V(4), "#2563eb", "C", "D") + L(M(0), M(3), "#dc2626", "E", "F") + L(V(2), M(5), "#16a34a", "A", "B")); };
+/** A shape with a dashed line through it. */
+const dash9 = (pts: string, line: number[], n: number) => lab(svg(90, 80, `<polygon points="${pts}" fill="#dbeafe" stroke="${INK}" stroke-width="2"/><line x1="${line[0]}" y1="${line[1]}" x2="${line[2]}" y2="${line[3]}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>`), String(n));
+const pentPts = (() => { const p = [0, 1, 2, 3, 4].map((k) => [45 + 34 * Math.sin((2 * Math.PI * k) / 5), 42 - 34 * Math.cos((2 * Math.PI * k) / 5)]); return { pts: p.map((v) => v.map((x) => x.toFixed(1)).join(",")).join(" "), mid: [(p[2][0] + p[3][0]) / 2, (p[2][1] + p[3][1]) / 2] }; })();
+const symGrid10 = () => { const s = 34, sh = [[0, 1], [1, 0], [1, 1], [2, 3], [3, 2]], lb: Record<string, [number, number]> = { P: [0, 2], Q: [2, 2], R: [3, 1], S: [1, 3] }; let o = "";
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o += `<rect x="${2 + c * s}" y="${2 + r * s}" width="${s}" height="${s}" fill="${sh.some(([a, b]) => a === r && b === c) ? "#6b7280" : "#fff"}" stroke="${INK}" stroke-width="1.5"/>`;
+  o += Object.entries(lb).map(([k, [r, c]]) => txt(2 + c * s + s / 2, 2 + r * s + s / 2 + 5, k, 'font-size="16"')).join(""); return svg(4 * s + 4, 4 * s + 4, o); };
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -1000,6 +1026,110 @@ export const C6: Record<number, HQ[]> = {
         "- The 3 in row 3: its empty neighbours are row 2 col 2, row 3 col 1 and row 3 col 3 (the cell below is a number). All three must be shaded.\n" +
         "- The 2 in row 1: its empty neighbours are row 1 col 2 (not shaded), row 1 col 4 and row 2 col 3, so both of these are shaded.\n" +
         "- The 1 in row 3: row 3 col 3 is already shaded, so row 2 col 4 and row 4 col 4 are not.\nShaded cells: row 1 col 4, row 2 col 2, row 2 col 3, row 3 col 1, row 3 col 3 → 5 cells.",
+    },
+  ],
+  9: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "Card A is placed exactly on top of card B, without turning it.\n\nIn how many places does a letter with a VERTICAL line of symmetry lie on a shape that ALSO has a vertical line of symmetry?",
+      fig: row([lab(card9([["M", "B", "T", "A"], ["U", "E", "Y", "K"]].map((r) => r.map((k) => `<span style="font-size:26px">${k}</span>`))), "Card A"),
+        lab(card9([[sh9("square"), sh9("circle"), sh9("para"), sh9("star")], [sh9("rtri"), sh9("arrow"), sh9("pent"), sh9("tri")]]), "Card B")], 24),
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Letters with a vertical line of symmetry: M, T, A, U, Y (not B, E, K, which have a horizontal line).\nShapes with a vertical line of symmetry: square, circle, star, pentagon, triangle (not the slanted parallelogram, the right-angled triangle, or the arrow, which has only a horizontal line).\n" +
+        "Check each place:\n- M on square ✓\n- B on circle: B ✗\n- T on parallelogram: shape ✗\n- A on star ✓\n- U on right-angled triangle: shape ✗\n- E on arrow ✗\n- Y on pentagon ✓\n- K on triangle: K ✗\nSo, there are 3 such places.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A square sheet is folded in half from LEFT to RIGHT, and then in half again from TOP to BOTTOM. One hole is punched in the TOP-RIGHT small square of the folded sheet.\n\nWhich option shows the sheet when it is opened?",
+      options: [holes9([[0, 0], [0, 3], [3, 0], [3, 3]], true), holes9([[1, 1], [1, 2], [2, 1], [2, 2]], true), holes9([[1, 3], [2, 3]], true), holes9([[1, 0], [1, 3], [2, 0], [2, 3]], true)], optHtml: true, answer: 3,
+      solution: "Think of the sheet as a 4 × 4 grid. After both folds, the folded sheet sits over the bottom-right quarter (rows 3–4, columns 3–4).\n" +
+        "- Its top-right small square is row 3, column 4. Punch there.\n- Unfold top to bottom: the hole is mirrored across the middle line into row 2, column 4.\n" +
+        "- Unfold left to right: both holes are mirrored across the middle line into column 1: rows 2 and 3.\nHoles: rows 2 and 3 of the left and right edge columns.\n(Option a puts the holes in the corners, option b in the centre, and option c forgets the second unfolding.)",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "Each picture is a mirror image of the one before it. The mirror is used left-right, then top-bottom, then left-right, and so on.\n\nWhat will come in place of \"?\"",
+      fig: row([g3x3([[0, 0], [0, 1], [1, 0], [1, 2]]), "→", g3x3([[0, 2], [0, 1], [1, 2], [1, 0]]), "→", g3x3([[2, 2], [2, 1], [1, 2], [1, 0]]), "→", g3x3([[2, 0], [2, 1], [1, 0], [1, 2]]), "→", `<span class="hsq" style="width:60px;height:60px">?</span>`], 8),
+      options: [g3x3([[2, 2], [2, 1], [1, 2], [1, 0]]), g3x3([[0, 0], [0, 1], [1, 0], [1, 2]]), g3x3([[0, 2], [0, 1], [1, 2], [1, 0]]), g3x3([[2, 0], [2, 1], [1, 0], [1, 2]])], optHtml: true, answer: 1,
+      solution: "The steps are: left-right mirror, top-bottom mirror, left-right mirror, and next a top-bottom mirror.\n- Picture 4 has its purple cells in the bottom row (left and middle) and the middle row (left and right).\n" +
+        "- A top-bottom mirror moves the bottom row to the top: purple cells in the top row (left and middle) and the middle row (left and right).\nThis is exactly picture 1. Two left-right and two top-bottom mirrors cancel out, so the pattern returns to the start.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "Only the top-left quarter of a design is shown. The design is completed so that BOTH dotted red lines become lines of symmetry.\n\nHow many squares will be shaded in the completed design?",
+      fig: quarter9(),
+      options: ["10", "15", "25", "20"], answer: 3,
+      solution: "The top-left quarter has 5 shaded squares.\n- Mirroring across the vertical line copies them into the top-right quarter: 5 more.\n- Mirroring across the horizontal line copies the whole top half into the bottom half: 10 more.\n" +
+        "No square lies on a red line, so no copy lands on another.\nTotal = 5 × 4 = 20 shaded squares.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "A square sheet is folded in half and in half again, making a smaller square. The corner of the folded square that is at the CENTRE of the original sheet is cut off with one straight cut, the same distance from the corner along both edges.\n\nHow many lines of symmetry does the opened sheet have?",
+      options: ["2", "8", "4", "1"], answer: 2,
+      solution: "The cut removes a small right-angled triangle from the centre corner. Unfolding twice copies it four times around the centre, making a small square hole turned like a diamond.\n" +
+        "- The sheet is still a square with all its corners: it has 4 lines of symmetry (2 through the middles of opposite sides and 2 diagonals).\n- The diamond-shaped hole is centred, and each of those 4 lines also cuts it into two mirror halves.\nSo, the opened sheet has 4 lines of symmetry.",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Each square of the grid has a black shape. A shape has 90° rotational symmetry if it looks the same after a quarter turn about its centre.\n\nHow many squares are next to (share a side with) EXACTLY TWO squares whose shapes have 90° rotational symmetry?",
+      fig: cellTable([[sh9("square"), sh9("tri"), sh9("hex"), sh9("circle")], [sh9("rect"), sh9("plus"), sh9("star"), sh9("square")]], 50),
+      options: ["1", "2", "4", "3"], answer: 3,
+      solution: "First find the shapes with 90° rotational symmetry: the two squares, the circle and the plus. (The triangle needs 120°, the hexagon 60° — not 90° — the rectangle 180°, and the 5-pointed star 72°.)\n" +
+        "Count each square's neighbours that have it:\n- Top row: square 0; triangle 2 (square, plus) ✓; hexagon 1 (circle); circle 1 (square below)\n" +
+        "- Bottom row: rectangle 2 (square above, plus) ✓; plus 0; star 2 (plus, square) ✓; square 1 (circle)\nSo, 3 squares.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "A paper sheet is a regular hexagon. Three possible straight cuts are drawn: AB, CD and EF.\n\nAlong which line should it be cut to get two IDENTICAL PENTAGONS?",
+      fig: hex9(),
+      options: ["AB", "CD", "EF", "None of these"], answer: 2,
+      solution: "- CD joins two opposite corners. Each piece has 3 sides of the hexagon + the cut = 4 sides: two identical quadrilaterals ✗\n" +
+        "- EF joins the midpoints of two opposite sides. Each piece has 2 full sides, 2 half sides and the cut = 5 sides, and the two pieces are mirror images: two identical pentagons ✓\n" +
+        "- AB joins a corner to the midpoint of a side that is not opposite. The pieces have different numbers of sides (one has 4, the other 5) ✗\nSo, cut along EF.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Eight shapes are shown, each with a dotted line.\n\nIn how many shapes is the dotted line a line of symmetry?",
+      fig: row([dash9("15,15 75,15 75,75 15,75", [15, 15, 75, 75], 1), dash9("5,20 85,20 85,60 5,60", [5, 20, 85, 60], 2), dash9("25,20 85,20 65,60 5,60", [15, 40, 75, 40], 3), dash9("25,15 65,15 85,65 5,65", [45, 8, 45, 72], 4),
+        dash9("25,5 65,5 85,40 65,75 25,75 5,40", [5, 40, 85, 40], 5), dash9("5,20 85,20 85,60 5,60", [45, 12, 45, 68], 6), dash9("10,10 10,70 80,70", [10, 70, 45, 40], 7), dash9(pentPts.pts, [45, 8, pentPts.mid[0], pentPts.mid[1]], 8)], 6),
+      options: ["4", "6", "3", "5"], answer: 3,
+      solution: "A line of symmetry folds the shape onto itself exactly.\n- 1 Square, diagonal ✓\n- 2 Rectangle, diagonal ✗ (the halves do not match when folded)\n- 3 Slanted parallelogram, line across the middle ✗ (a parallelogram has no line of symmetry)\n" +
+        "- 4 Isosceles trapezium, middle upright line ✓\n- 5 Regular hexagon, line through two opposite corners ✓\n- 6 Rectangle, line through the middles of the long sides ✓\n- 7 Right-angled triangle with unequal sides ✗\n" +
+        "- 8 Regular pentagon, corner to the middle of the opposite side ✓\nSo, 5 shapes.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "Look at the capital letters of the word: MATCHBOXKIT\n\nHow many of its letters have BOTH a vertical AND a horizontal line of symmetry?",
+      options: ["7", "4", "8", "11"], answer: 1,
+      solution: "Sort the letters:\n- Vertical line only: M, A, T, T\n- Horizontal line only: C, B, K\n- Both lines: H, O, X, I\nSo, 4 letters have both. (8 letters have a vertical line, 7 have a horizontal line, and all 11 have at least one.)",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Exactly one of the squares P, Q, R and S must be shaded grey to make the whole grid symmetric about at least one line.\n\nWhich square must be shaded?",
+      fig: symGrid10(),
+      options: ["P", "R", "Q", "S"], answer: 2,
+      solution: "The grey squares are: row 1 col 2, row 2 cols 1 and 2, row 3 col 4, row 4 col 3. Check the diagonal from the top-left to the bottom-right corner:\n" +
+        "- row 1 col 2 ↔ row 2 col 1 ✓\n- row 2 col 2 is on the diagonal ✓\n- row 3 col 4 ↔ row 4 col 3 ✓\nAdding Q (row 3, col 3) on this diagonal keeps it symmetric, and it also makes the other diagonal a line of symmetry.\n" +
+        "- P, R or S would each need a partner square that is not grey, and no up-down or left-right line works either.\nSo, Q must be shaded.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "Some letters look the same after a HALF TURN (180°), even if they have no line of symmetry.\n\nHow many letters of the word SNOWZIP look the same after a half turn?",
+      options: ["3", "4", "7", "5"], answer: 3,
+      solution: "Turn each letter upside down (half turn):\n- S ✓, N ✓, O ✓, Z ✓, I ✓\n- W becomes M ✗, P becomes a different shape ✗\nSo, 5 letters. (S, N and Z have no line of symmetry, but they still look the same after a half turn.)",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A clock without numbers is seen in a mirror. In the mirror, the time looks like 3:40.\n\nWhat is the actual time?",
+      options: ["9:20", "8:20", "3:20", "8:40"], answer: 1,
+      solution: "A mirror swaps left and right, so the actual time and the mirror time add up to 12:00.\n12:00 − 3:40 = 8:20.\nCheck: at 8:20 the hour hand is just past 8 and the minute hand on 4. In the mirror, 8 looks like 4 and 4 looks like 8: the hands appear just past 3 (hour) and on 8 (minute), which reads 3:40 ✓",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Gold is hidden in exactly one of four boxes. Each box has a message, and EXACTLY ONE message is true.\n- Box 1: \"The gold is not in Box 1.\"\n- Box 2: \"The gold is in Box 1 or Box 3.\"\n- Box 3: \"The gold is in Box 1 or Box 2.\"\n- Box 4: \"The gold is in Box 2.\"\n\nWhich box has the gold?",
+      options: ["Box 1", "Box 2", "Box 3", "Box 4"], answer: 3,
+      solution: "Try each box and count the true messages:\n- Gold in Box 1: messages 2 and 3 are true → 2 true ✗\n- Gold in Box 2: messages 1, 3 and 4 are true → 3 true ✗\n" +
+        "- Gold in Box 3: messages 1 and 2 are true → 2 true ✗\n- Gold in Box 4: only message 1 is true → exactly 1 ✓\nSo, the gold is in Box 4.",
     },
   ],
 };
