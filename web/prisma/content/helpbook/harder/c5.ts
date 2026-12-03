@@ -931,4 +931,95 @@ export const C5: Record<number, HQ[]> = {
         "- Opposite side: Sweet is opposite Electronics and Furniture is opposite Toy.\n- Dairy is next to Furniture, but the spot opposite Electronics is taken by Sweet, so Dairy is opposite Clothes.\n- The Medical shop takes the last spot, opposite Book.\nSo, the Dairy is opposite the Clothes shop.",
     },
   ],
+  9: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "QUESTION: 6 new students join a class. Can the whole class now be split into teams of 9 with nobody left over?\nStatement A: If 15 students had joined instead of 6, the class could be split into teams of 9 with nobody left over.\nStatement B: After the 6 students join, the class has an even number of students.\n\nWhich statement(s) are needed to answer the question?",
+      options: ["Statement B alone is enough", "Statement A alone is enough", "Both statements are needed", "Neither statement is enough"], answer: 1,
+      solution: "- Statement A: (class + 15) is a multiple of 9. Class + 6 is exactly 9 less than class + 15, and a multiple of 9 minus 9 is still a multiple of 9. So, YES, teams of 9 work. Enough ✓\n" +
+        "- Statement B: an even number can be 18 (teams of 9 work) or 20 (they do not). Not enough ✗\nSo, Statement A alone is enough.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "48 soldiers stand in rows and columns, with the same number in every row and the same number in every column. Every row must have MORE than 3 soldiers, and every column must also have MORE than 3 soldiers.\n\nIn how many different ways can they stand?",
+      options: ["6", "4", "8", "10"], answer: 1,
+      solution: "List all the ways to write 48 as rows × soldiers in each row:\n1 × 48, 2 × 24, 3 × 16, 4 × 12, 6 × 8, 8 × 6, 12 × 4, 16 × 3, 24 × 2, 48 × 1\n" +
+        "- The number of rows is the number of soldiers in each COLUMN, so it must be more than 3 → remove 1, 2 and 3 rows.\n- The soldiers in each row must be more than 3 → remove 16 × 3, 24 × 2 and 48 × 1.\n" +
+        "- Left: 4 × 12, 6 × 8, 8 × 6, 12 × 4.\nSo, there are 4 ways.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "In a grid, the three numbers in each row must leave DIFFERENT remainders when divided by 3.\n\nWhich of these rows does NOT follow the rule?",
+      options: ["104, 108, 112", "121, 128, 135", "110, 116, 122", "131, 133, 135"], answer: 2,
+      solution: "Remainders on dividing by 3 can only be 0, 1 or 2. All three must appear.\n- a: 104 → 2, 108 → 0, 112 → 1 ✓\n- b: 121 → 1, 128 → 2, 135 → 0 ✓\n" +
+        "- c: the numbers go up by 6, a multiple of 3, so the remainder never changes: 110, 116, 122 all leave 2 ✗\n- d: 131 → 2, 133 → 1, 135 → 0 ✓\nSo, row c breaks the rule.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "A three-digit number is divisible by 12 and leaves a remainder of 4 when divided by 8.\n\nHow many such numbers are there?",
+      options: ["37", "75", "38", "25"], answer: 2,
+      solution: "- Look at multiples of 12 divided by 8: 12 → remainder 4, 24 → 0, 36 → 4, 48 → 0, … The remainders take turns: 4, 0, 4, 0.\n" +
+        "- So, we need the 1st, 3rd, 5th, … multiples of 12 (12 × an ODD number).\n- Three-digit multiples of 12 go from 108 = 12 × 9 to 996 = 12 × 83.\n" +
+        "- Odd numbers from 9 to 83: 9, 11, 13, …, 83 → (83 − 9) ÷ 2 + 1 = 38.\nSo, there are 38 numbers.",
+    },
+    {
+      for: 5, skill: "ALGORITHMIC",
+      stem: "The SAME operator (+, −, × or ÷) must replace BOTH @ signs:\n12 @ 3 @ 2 > 10\n\nWhich operators make the statement true?",
+      options: ["+ only", "× and ÷", "+ and ×", "−, + and ×"], answer: 2,
+      solution: "Try each one (work from left to right):\n- +: 12 + 3 + 2 = 17 > 10 ✓\n- −: 12 − 3 − 2 = 7, not > 10 ✗\n- ×: 12 × 3 × 2 = 72 > 10 ✓\n- ÷: 12 ÷ 3 ÷ 2 = 4 ÷ 2 = 2 ✗\nSo, + and × work.",
+    },
+    {
+      for: 6, skill: "ALGORITHMIC",
+      stem: "Each letter gets the value of the expression above it (do × and ÷ before + and −):\n- A: 3 × 8 − 5\n- B: 45 ÷ 5 + 11\n- C: 6 × 6 − 20\n- D: 50 − 7 × 4\n- E: 9 + 9 ÷ 3\n- F: 72 ÷ 8 × 2\nThe letters, now in the order A B C D E F, are rearranged from the LARGEST value to the smallest.\n\nHow many letters stay in the same place?",
+      options: ["0", "1", "2", "3"], answer: 1,
+      solution: "Values:\n- A = 24 − 5 = 19\n- B = 9 + 11 = 20\n- C = 36 − 20 = 16\n- D = 50 − 28 = 22\n- E = 9 + 3 = 12\n- F = 9 × 2 = 18\n" +
+        "Largest to smallest: D (22), B (20), A (19), F (18), C (16), E (12)\nCompare with A B C D E F place by place: only B stays in place 2.\nSo, 1 letter stays.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Captain Malhotra has between 100 and 200 soldiers.\n- In rows of 12, 5 soldiers are left over.\n- In rows of 15, 8 soldiers are left over.\n- In rows of 8, 1 soldier is left over.\n\nHow many soldiers are there?",
+      options: ["173", "113", "53", "125"], answer: 1,
+      solution: "- 5 left in rows of 12 means 7 more soldiers would fill another row (12 − 5 = 7). 8 left in rows of 15 also means 7 more would fill a row (15 − 8 = 7).\n" +
+        "- So, (soldiers + 7) is a multiple of both 12 and 15, that is, a multiple of 60: 60, 120, 180, …\n- Soldiers: 53, 113, 173 → between 100 and 200: 113 or 173.\n" +
+        "- Rows of 8: 113 = 8 × 14 + 1 ✓; 173 = 8 × 21 + 5 ✗\nSo, there are 113 soldiers.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "A worker at a pizza shop gets 3 slices for every day he works, plus 2 EXTRA slices on every 5th day (day 5, day 10, …). He works for 23 days. A pizza has 8 slices.\n\nHow much pizza does he get in all?",
+      options: ["8 pizzas and 5 slices", "9 pizzas and 5 slices", "9 pizzas and 3 slices", "10 pizzas and 1 slice"], answer: 1,
+      solution: "- Daily slices: 23 × 3 = 69.\n- Every 5th day up to day 23: days 5, 10, 15, 20 → 4 days × 2 = 8 extra slices.\n- Total: 69 + 8 = 77 slices.\n" +
+        "- 77 ÷ 8 = 9 remainder 5 (9 × 8 = 72, 77 − 72 = 5).\nSo, 9 whole pizzas and 5 slices.",
+    },
+    {
+      for: 9, skill: "ALGORITHMIC",
+      stem: "In each blank, put × if the digits on BOTH sides are ODD; otherwise put +. Then work out the value (× before +).\n\nWhich expression gives the HIGHEST value?",
+      options: ["3 _ 5 _ 2 _ 7", "4 _ 7 _ 9 _ 2", "9 _ 1 _ 3 _ 6", "5 _ 7 _ 8 _ 1"], answer: 1,
+      solution: "- a: 3 × 5 + 2 + 7 = 15 + 9 = 24\n- b: 4 + 7 × 9 + 2 = 4 + 63 + 2 = 69\n- c: 9 × 1 × 3 + 6 = 27 + 6 = 33\n- d: 5 × 7 + 8 + 1 = 35 + 9 = 44\nThe highest is 69.\nSo, option b.",
+    },
+    {
+      for: 10, skill: "PATTERN",
+      stem: "Find the two missing terms of the series:\n4, 7, 14, 17, 34, ?, ?\n\nWhat is the SUM of the two missing terms?",
+      options: ["108", "111", "105", "115"], answer: 1,
+      solution: "The rule takes turns: + 3, then × 2.\n- 4 + 3 = 7, 7 × 2 = 14, 14 + 3 = 17, 17 × 2 = 34\n- Next: 34 + 3 = 37, then 37 × 2 = 74\n- Sum: 37 + 74 = 111\nSo, the sum is 111.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Which is the smallest number GREATER THAN 1 that leaves a remainder of 1 when divided by 2, by 3, by 4, by 5 and by 6?",
+      options: ["31", "121", "61", "59"], answer: 2,
+      solution: "- The number minus 1 must be divisible by 2, 3, 4, 5 and 6.\n- The smallest such number is 60 (4 × 3 × 5; it is also divisible by 2 and 6).\n- So, the number is 60 + 1 = 61.\nCheck: 61 = 6 × 10 + 1 = 4 × 15 + 1 ✓",
+    },
+    {
+      for: "extra", skill: "PATTERN",
+      stem: "What comes next? 2, 6, 5, 15, 14, 42, ?",
+      options: ["41", "43", "84", "126"], answer: 0,
+      solution: "The rule takes turns: × 3, then − 1.\n- 2 × 3 = 6, 6 − 1 = 5, 5 × 3 = 15, 15 − 1 = 14, 14 × 3 = 42\n- Next: 42 − 1 = 41.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "In each word, change EXACTLY ONE letter (without moving the other letters) to make a number name, such as TEN or NINE.\nFINE   FOUL   TOO   NONE   FIGHT   SEVER   TREE\n\nHow many of these words can be changed into a number name?",
+      options: ["5", "7", "6", "8"], answer: 2,
+      solution: "Check each word; the new word must have the same number of letters.\n- FINE → FIVE or NINE ✓\n- FOUL → FOUR ✓\n- TOO → TWO ✓\n- NONE → NINE ✓\n- FIGHT → EIGHT ✓\n- SEVER → SEVEN ✓\n" +
+        "- TREE → THREE needs an extra letter, not a changed one ✗\nSo, 6 words.",
+    },
+  ],
 };
