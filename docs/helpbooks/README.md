@@ -116,7 +116,7 @@ The practice folder is still needed for the AI part. The cover, the "For teacher
 Teachers asked for practice questions a step harder than the CBSE Handbook. In the New Edition, each chapter's old
 practice exercises are replaced by:
 
-1. Challenge questions: one harder question for each CBSE question, of the same type, plus one or two questions of
+1. Practice Questions (called Challenge questions in the code): one harder question for each CBSE question, of the same type, plus one or two questions of
    another type on the same topic and a "Thinking Spot" puzzle at the end (`web/prisma/content/helpbook/harder/cX.ts`).
 2. The CBSE Handbook questions, exactly as printed.
 3. Worked solutions for the Challenge questions, written like the CBSE Teacher Handbook solutions.

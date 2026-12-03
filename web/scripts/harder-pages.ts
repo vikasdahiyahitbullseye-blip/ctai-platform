@@ -83,12 +83,12 @@ function ordered(qs: HQ[]) { return [...qs.filter((q) => !isSpot(q)), ...qs.filt
       const qHtml = `<!doctype html><html><head>${style(cls)}${css(cls)}</head><body>
         <div class="chap"><div class="num"><small>Chapter</small><b>${ch}</b></div><div><h1>${esc(head.title)}</h1><p>${esc(head.desc)}</p>
         <div class="pills">${skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div></div>
-        <div class="sect">Challenge questions</div>
-        <p class="sintro">Think carefully: these questions are a step harder than the CBSE Handbook questions that follow them. Read every clue, work it out on rough paper, then check your answer against all the clues.</p>
+        <div class="sect">Practice Questions</div>
+        <p class="sintro">Think carefully: Read every clue, work it out on rough paper, then check your answer against all the clues.</p>
         ${qs.map((q, i) => questionHtml(q, i + 1, isSpot(q))).join("")}</body></html>`;
       const kHtml = `<!doctype html><html><head>${style(cls)}${css(cls)}</head><body>
         <div class="band"><div class="chip"><small>CHAPTER</small><b>${ch}</b></div><div><div class="kicker">Answer key: Chapter ${ch}</div><h1>${esc(head.title)}</h1></div></div>
-        <div class="sect">Challenge questions</div><p class="sintro">Worked solutions.</p>
+        <div class="sect">Practice Questions</div><p class="sintro">Worked solutions.</p>
         ${qs.map((q, i) => keyHtml(q, i + 1, isSpot(q))).join("")}</body></html>`;
       const pages: Record<string, number> = {};
       for (const [kind, html] of [["hb", qHtml], ["hb-key", kHtml]] as const) {
