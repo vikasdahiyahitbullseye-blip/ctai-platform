@@ -62,6 +62,40 @@ const G3 = [[5, 2, 9], [7, 3, 6], [1, 8, 4]];
 const pick3 = (cells: [number, number][], s = 30) => cellTable(G3.map((r) => r.map(String)), s, (r, c) => (cells.some(([a, b]) => a === r && b === c) ? "#fbbf24" : "#fff"));
 const SH3: [Shape, string][] = [["star", "#ca8a04"], ["square", "#2563eb"], ["triangle", "#ef4444"], ["circle", "#f97316"], ["hexagon", "#7c3aed"]];
 
+// ---------- Chapter 4 helpers ----------
+/** Tally marks for n, in bundles of five. */
+const tally = (n: number) => {
+  const g = Math.floor(n / 5), r = n % 5, w = g * 46 + r * 9 + 6;
+  let o = "";
+  for (let i = 0; i < g; i++) { const x = 4 + i * 46; for (let k = 0; k < 4; k++) o += `<line x1="${x + k * 9}" y1="4" x2="${x + k * 9}" y2="30" stroke="${INK}" stroke-width="2.2"/>`; o += `<line x1="${x - 3}" y1="26" x2="${x + 30}" y2="8" stroke="${INK}" stroke-width="2.2"/>`; }
+  for (let k = 0; k < r; k++) { const x = 4 + g * 46 + k * 9; o += `<line x1="${x}" y1="4" x2="${x}" y2="30" stroke="${INK}" stroke-width="2.2"/>`; }
+  return svg(Math.max(w, 10), 34, o);
+};
+const BAR = ["#3b82f6", "#f97316", "#16a34a", "#a855f7", "#ef4444", "#eab308"];
+/** A small bar chart without axes (for pattern questions). */
+const miniBars = (v: number[], u = 10) => svg(v.length * 20 + 8, 6 * u + 6, `<line x1="2" y1="${6 * u + 3}" x2="${v.length * 20 + 6}" y2="${6 * u + 3}" stroke="${INK}" stroke-width="2"/>` +
+  v.map((h, i) => `<rect x="${6 + i * 20}" y="${6 * u + 3 - h * u}" width="14" height="${h * u}" fill="${BAR[i]}" stroke="${INK}" stroke-width="1.2"/>`).join(""));
+/** A bar chart with a value axis. labels may be empty strings. */
+const barChart = (labels: string[], v: number[], max: number, step: number, title = "", bw = 30) => {
+  const H = 170, L = 38, gap = 18, W = L + v.length * (bw + gap) + 10, y = (x: number) => 10 + H - (x / max) * H;
+  let o = "";
+  for (let t = 0; t <= max; t += step) o += `<line x1="${L}" y1="${y(t)}" x2="${W - 4}" y2="${y(t)}" stroke="#cbd5e1" stroke-width="1"/>${txt(L - 14, y(t) + 4, t, 'font-size="10" font-weight="600"')}`;
+  o += v.map((h, i) => `<rect x="${L + 10 + i * (bw + gap)}" y="${y(h)}" width="${bw}" height="${y(0) - y(h)}" fill="${BAR[i % 6]}" stroke="${INK}" stroke-width="1.2"/>` + (labels[i] ? txt(L + 10 + i * (bw + gap) + bw / 2, y(0) + 15, labels[i], 'font-size="10"') : "")).join("");
+  o += `<line x1="${L}" y1="10" x2="${L}" y2="${y(0)}" stroke="${INK}" stroke-width="2"/><line x1="${L}" y1="${y(0)}" x2="${W - 4}" y2="${y(0)}" stroke="${INK}" stroke-width="2"/>`;
+  return `<div style="text-align:center">${svg(W, H + 32, o)}${title ? `<div style="font-size:11px;font-weight:700">${title}</div>` : ""}</div>`;
+};
+/** One pictograph symbol: q quarters (1 to 4) of a circle. */
+const sym4 = (q: number) => {
+  if (q === 4) return svg(26, 26, `<circle cx="13" cy="13" r="11" fill="#38bdf8" stroke="${INK}" stroke-width="1.5"/>`);
+  const a = (q * Math.PI) / 2, x = 13 + 11 * Math.sin(a), y = 13 - 11 * Math.cos(a);
+  return svg(26, 26, `<path d="M13 13 L13 2 A11 11 0 ${q > 2 ? 1 : 0} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="#38bdf8" stroke="${INK}" stroke-width="1.5"/>`);
+};
+/** A pictograph: rows of [label, number of quarter-symbols]. */
+const picto4 = (rows: [string, number][], key: string) => `<div style="display:inline-block"><table class="htab" style="font-size:13px">${rows.map(([l, q]) => `<tr><td class="b" style="min-width:90px">${l}</td><td style="text-align:left">${row([...Array(Math.floor(q / 4)).fill(4), ...(q % 4 ? [q % 4] : [])].map(sym4), 3)}</td></tr>`).join("")}</table><div style="font-size:12px;font-weight:700;margin-top:4px;display:flex;align-items:center;gap:4px;justify-content:center">${sym4(4)} = ${key}</div></div>`;
+/** The circle grid for the Thinking Spot: values by cell ("" for empty), and connected pairs. */
+const circGrid4 = (vals: string[][], edges: [number, number, number, number][]) => svg(190, 190, edges.map(([a, b, c, d]) => `<line x1="${35 + b * 60}" y1="${35 + a * 60}" x2="${35 + d * 60}" y2="${35 + c * 60}" stroke="${INK}" stroke-width="3"/>`).join("") +
+  vals.flatMap((r, i) => r.map((v, j) => `<circle cx="${35 + j * 60}" cy="${35 + i * 60}" r="19" fill="${/[AB]/.test(v) ? "#fde68a" : "#fff"}" stroke="${INK}" stroke-width="2"/>${txt(35 + j * 60, 41 + i * 60, v, 'font-size="16"')}`)).join(""));
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -396,6 +430,118 @@ export const C6: Record<number, HQ[]> = {
         "- A in place 1: place 2 is C or E, and B and D take places 3 and 5. D left of C rules out C in place 2, so E is in place 2 — the square ✗\n" +
         "- A in place 5: place 4 is C or E, and B and D take places 1 and 3, with the last of C, E in place 2. E cannot be in place 2 (square), so E is in place 4 and C in place 2. D is left of C → D in place 1, B in place 3.\n" +
         "Final: D star, C square, B triangle, E circle, A hexagon.\nSo, E chose the circle.",
+    },
+  ],
+  4: [
+    {
+      for: 1, skill: "PATTERN",
+      stem: "Each word is shown by tally marks using the same rule.\n\nWhich tally marks will come in place of \"?\"",
+      fig: `<table class="htab" style="font-size:14px">${([["CAT", 2], ["HORSE", 6], ["ELEPHANT", 15]] as [string, number][]).map(([w, n]) => `<tr><td class="b">${w}</td><td>${tally(n)}</td></tr>`).join("")}<tr><td class="b">MONKEY</td><td style="font-weight:800">?</td></tr></table>`,
+      options: [tally(6), tally(10), tally(9), tally(8)], optHtml: true, answer: 3,
+      solution: "Count the vowels (A, E, I, O, U) and the other letters (consonants) in each word.\n- CAT: 1 vowel, 2 consonants → 1 × 2 = 2 ✓\n- HORSE: 2 vowels (O, E), 3 consonants → 2 × 3 = 6 ✓\n" +
+        "- ELEPHANT: 3 vowels (E, E, A), 5 consonants → 3 × 5 = 15 ✓\nThe tally = vowels × consonants. (Counting the letters does not work: CAT has 3 letters, not 2.)\n" +
+        "MONKEY: 2 vowels (O, E) and 4 consonants (M, N, K, Y) → 2 × 4 = 8.\nSo, the answer is 8 tally marks: one bundle of five and 3 more.",
+    },
+    {
+      for: 2, skill: "PATTERN",
+      stem: "The bar graphs change from one to the next following a fixed rule.\n\nWhich graph will come in place of \"?\"",
+      fig: row([miniBars([2, 4, 1]), "→", miniBars([2, 2, 4]), "→", miniBars([5, 2, 2]), "→", `<span class="hsq" style="width:60px;height:66px">?</span>`], 12),
+      options: [miniBars([2, 5, 3]), miniBars([3, 5, 2]), miniBars([3, 2, 5]), miniBars([2, 5, 2])], optHtml: true, answer: 1,
+      solution: "Compare graph 1 (2, 4, 1) with graph 2 (2, 2, 4):\n- Every bar moves one place to the right, and the last bar comes to the front: 2, 4, 1 → 1, 2, 4.\n- Then the new first bar grows by 1: 1, 2, 4 → 2, 2, 4 ✓\n" +
+        "Check with graph 3: 2, 2, 4 → move → 4, 2, 2 → first bar + 1 → 5, 2, 2 ✓\nNext: 5, 2, 2 → move → 2, 5, 2 → first bar + 1 → 3, 5, 2.\nSo, the next graph has bars 3, 5, 2.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "The pictograph shows the milk sold by 4 stores. Each full symbol stands for x litres, where x is a whole number. The milk sold by every store is a whole number of litres and is LESS than 100 litres.\n\nWhat is the MAXIMUM possible total milk sold by the four stores?",
+      fig: picto4([["Store A", 14], ["Store B", 21], ["Store C", 28], ["Store D", 19]], "x litres"),
+      options: ["287 L", "246 L", "164 L", "240 L"], answer: 1,
+      solution: "Read the symbols (a quarter circle is ¼ of a symbol):\n- A: 3½ symbols, B: 5¼ symbols, C: 7 symbols, D: 4¾ symbols\n" +
+        "- Store C sells 7x, which must be less than 100, so x is at most 14.\n- B sells 5¼ × x, which must be a whole number, so x must be a multiple of 4.\n- The largest multiple of 4 that is 14 or less is 12.\n" +
+        "With x = 12: A = 42, B = 63, C = 84, D = 57 (all whole and less than 100 ✓)\nTotal = 42 + 63 + 84 + 57 = 246 litres.\n(x = 14 would give B = 73.5 litres, which is not whole.)",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "The weights (in kg) of six friends A, B, C, D, E and F are shown in the bar graph, but NOT in the same order.\n- E is lighter than C.\n- B and D are both lighter than E, and B and D are equally far from E's weight.\n- F is exactly 12 kg heavier than A.\n\nWhat is the difference between the weights of C and B?",
+      fig: barChart(["", "", "", "", "", ""], [30, 24, 42, 18, 36, 24], 48, 6, "Weights (kg)"),
+      options: ["12 kg", "24 kg", "6 kg", "18 kg"], answer: 3,
+      solution: "The six weights are 18, 24, 24, 30, 36 and 42 kg.\n- B and D are lighter than E by the same amount, so B and D weigh the same. The only repeated weight is 24, so B = D = 24 kg.\n" +
+        "- The others, A, C, E and F, share 18, 30, 36 and 42.\n- F = A + 12: the possible pairs are (A 18, F 30) or (A 30, F 42).\n" +
+        "  If A = 30 and F = 42, then E and C share 18 and 36. E must be heavier than B (24), so E = 36, and C = 18 is lighter than E ✗\n" +
+        "  So, A = 18 and F = 30. E and C share 36 and 42, and E is lighter than C: E = 36, C = 42.\nDifference between C and B = 42 − 24 = 18 kg.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "The bar graph shows the marbles collected by six friends, but the names are hidden.\n- Monica collected as many as Rachel and Ross together.\n- Chandler collected as many as Rachel and Joey together.\n- Ross collected fewer marbles than Joey.\n- Phoebe collected the most marbles.\n\nHow many marbles did Chandler collect?",
+      fig: barChart(["", "", "", "", "", ""], [15, 27, 8, 23, 12, 20], 30, 5, "Marbles"),
+      options: ["20", "27", "23", "Cannot be determined"], answer: 2,
+      solution: "The numbers are 8, 12, 15, 20, 23 and 27. Phoebe has the most, so Phoebe = 27.\nThe others are 8, 12, 15, 20, 23. Look for sums of two of them that are also in the list:\n- 8 + 12 = 20, 8 + 15 = 23 (12 + 15 = 27 belongs to Phoebe, and other sums are too big)\n" +
+        "Monica and Chandler are both sums that share Rachel, so Rachel = 8.\n- Case 1: Monica = 8 + 12 = 20 (Ross 12), Chandler = 8 + 15 = 23 (Joey 15). Ross < Joey ✓\n" +
+        "- Case 2: Monica = 8 + 15 = 23 (Ross 15), Chandler = 8 + 12 = 20 (Joey 12). Ross < Joey ✗\nSo, Chandler collected 23 marbles.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "The pictograph shows the favourite fruits of some students. X students like Watermelon and Y students like Muskmelon (not shown).\n- X is half the total number of students who like Strawberry and Banana.\n- Y is the total number of students who like Pear and Mango.\n\nWhich fruit is liked by exactly (Y − X) students?",
+      fig: picto4([["Strawberry", 22], ["Banana", 10], ["Pear", 8], ["Mango", 18]], "4 students"),
+      options: ["Strawberry", "Banana", "Pear", "Mango"], answer: 1,
+      solution: "Each full symbol is 4 students, so half a symbol is 2 students.\n- Strawberry: 5½ symbols = 22\n- Banana: 2½ symbols = 10\n- Pear: 2 symbols = 8\n- Mango: 4½ symbols = 18\n" +
+        "X = (22 + 10) ÷ 2 = 16\nY = 8 + 18 = 26\nY − X = 26 − 16 = 10, which is the number of students who like Banana.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "The pictograph shows students in a school, with one full symbol = 100 students. Extra symbols (full or half) can be ADDED, but none can be removed, so that:\n- the number of students goes up by exactly 200 every 4 years, and\n- the number of students in every year is a multiple of 100.\n\nWhat is the MINIMUM number of symbols that must be added?",
+      fig: picto4([["2010", 10], ["2012", 16], ["2014", 12], ["2016", 22], ["2018", 24]], "100 students"),
+      options: ["3½", "4", "4½", "5"], answer: 1,
+      solution: "Now: 2010 = 250, 2012 = 400, 2014 = 300, 2016 = 550, 2018 = 600.\nThe 4-year links are 2010 → 2014 → 2018 and 2012 → 2016.\n" +
+        "Chain 1: 2010 must be a multiple of 100 and at least 250, so at least 300. Then 2014 = 500 and 2018 = 700 (both are at least the shown 300 and 600 ✓). Adding more would only add more symbols.\n- 2010: 250 → 300, add ½\n- 2014: 300 → 500, add 2\n- 2018: 600 → 700, add 1\n" +
+        "Chain 2: 2016 must be at least 550 and a multiple of 100, so at least 600; then 2012 = 400 (the shown 400 ✓).\n- 2012: add 0\n- 2016: 550 → 600, add ½\nTotal = ½ + 2 + 1 + 0 + ½ = 4 symbols.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "A class recorded its favourite colours in a tally chart. The Blue tally was smudged. Later, 4 students changed from Red to Blue, and 3 new students chose Blue. After that, Blue had 2 more students than Red.\n\nHow many students chose Blue at first?",
+      fig: `<table class="htab" style="font-size:14px"><tr><td class="b">Red</td><td>${tally(17)}</td></tr><tr><td class="b">Green</td><td>${tally(12)}</td></tr><tr><td class="b">Blue</td><td style="font-weight:800">?</td></tr></table>`,
+      options: ["10", "6", "8", "12"], answer: 2,
+      solution: "Red has 3 bundles of five and 2 more: 17 students.\nAfter 4 students leave Red: 17 − 4 = 13.\nBlue then has 2 more than Red: 13 + 2 = 15.\n" +
+        "Blue gained 4 students from Red and 3 new students: 4 + 3 = 7.\nSo, Blue had 15 − 7 = 8 students at first.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "The bar graph shows the quiz scores of six students. They are grouped as follows:\n- Group 1: scores that are composite numbers\n- Group 2: scores that make a perfect square when added to at least one other student's score\n- Group 3: scores greater than the average of all six scores\n\nHow many students belong to EXACTLY two of these groups?",
+      fig: barChart(["A", "B", "C", "D", "E", "F"], [13, 21, 4, 12, 5, 23], 25, 5, "Quiz scores"),
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Scores: A 13, B 21, C 4, D 12, E 5, F 23.\nGroup 1 (composite): 21, 4, 12 → B, C, D (13, 5 and 23 are prime).\n" +
+        "Group 2: 13 + 12 = 25, 21 + 4 = 25, 5 + 4 = 9, 23 + 13 = 36 → all six students.\nGroup 3: average = (13 + 21 + 4 + 12 + 5 + 23) ÷ 6 = 78 ÷ 6 = 13. Greater than 13: B, F (A equals 13, so it is not greater).\n" +
+        "Count the groups for each student:\n- A: 2 only → 1 group\n- B: 1, 2, 3 → 3 groups\n- C: 1, 2 → 2 ✓\n- D: 1, 2 → 2 ✓\n- E: 2 only → 1\n- F: 2, 3 → 2 ✓\nSo, 3 students (C, D and F).",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "Raj saved money every month from January to June. The chart shows his six savings, but arranged from smallest to largest, NOT by month.\n- He saved Rs. 30,000 in total from January to March.\n- He saved nothing in March.\n- The largest total in any two months in a row is Rs. 40,000.\n- He saved more in June than in April.\n\nHow much did Raj save in April?",
+      fig: barChart(["", "", "", "", "", ""], [0, 5, 10, 15, 20, 25], 25, 5, "Savings (in Rs. thousands)"),
+      options: ["Rs. 15,000", "Rs. 25,000", "Rs. 5,000", "Cannot be determined"], answer: 2,
+      solution: "The savings (in thousands) are 0, 5, 10, 15, 20, 25, with a total of 75.\n- March is 0, so January + February = 30: either 5 and 25, or 10 and 20.\n" +
+        "- Case 1: January and February are 5 and 25. April, May, June are 10, 15, 20; the biggest two-month total is then at most 30 (Jan + Feb) or 35 (20 + 15), never 40 ✗\n" +
+        "- Case 2: January and February are 10 and 20. April, May, June are 5, 15, 25. To make a two-month total of 40, 15 and 25 must be next to each other.\n" +
+        "  Orders: 5-15-25, 5-25-15, 15-25-5, 25-15-5. June more than April leaves only 5-15-25 and 5-25-15.\nIn both, April = 5.\nSo, Raj saved Rs. 5,000 in April (even though May and June cannot be found).",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "In a pictograph, one symbol stands for 6 books, and Class A is shown by 7½ symbols. The key is then changed so that one symbol stands for 10 books.\n\nHow many symbols will Class A need now?",
+      options: ["7½", "4", "5", "4½"], answer: 3,
+      solution: "With the old key: 7½ × 6 = 45 books.\nWith the new key: 45 ÷ 10 = 4½ symbols.\nSo, Class A needs 4½ symbols.",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "The average score of 5 students is 24. Four of them scored 18, 30, 22 and 26. Then a sixth student who scored 36 joins.\n\nWhat is the new average of all six students?",
+      options: ["25", "27", "26", "30"], answer: 2,
+      solution: "Total of 5 students = 5 × 24 = 120.\n(The fifth student scored 120 − (18 + 30 + 22 + 26) = 120 − 96 = 24.)\nNew total = 120 + 36 = 156.\nNew average = 156 ÷ 6 = 26.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Each circle in the grid must hold a number from 1 to 6.\n- Every pair of connected circles holds consecutive numbers (they differ by 1).\n- No two circles in the same row or the same column hold the same number.\n- A number can be used in more than one circle.\n\nWhat is the difference between A and B?",
+      fig: circGrid4([["A", "", "5"], ["", "B", ""], ["6", "", ""]], [[0, 0, 0, 1], [0, 1, 0, 2], [2, 0, 2, 1], [1, 0, 2, 0], [1, 1, 2, 1], [1, 2, 2, 2]]),
+      options: ["1", "2", "4", "3"], answer: 3,
+      solution: "- The middle circle of the top row is connected to 5, so it is 4 or 6.\n  If it were 6, A (connected to it) would be 5 or 7. 7 is not allowed, and 5 is already in the top row ✗. So, it is 4.\n" +
+        "- A is connected to 4, so A is 3 or 5. 5 is already in the top row, so A = 3.\n- The circles above and to the right of the 6 (in the bottom-left corner) are connected to 6, so they are both 5.\n" +
+        "- B is connected to the 5 below it, so B is 4 or 6. The middle column already has 4 at the top, so B = 6.\nDifference = 6 − 3 = 3.",
     },
   ],
 };
