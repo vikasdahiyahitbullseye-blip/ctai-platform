@@ -1,7 +1,7 @@
 // Class 6: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
 import { row, grid, shape, circ, sq, tri, type Shape } from "./draw";
-import { INK, svg, txt, cellTable, pie } from "./c4";
+import { INK, svg, txt, cellTable, pie, dataTable } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
 const lab = (fig: string, t: string) => `<div style="text-align:center">${fig}<div style="font-size:12px;font-weight:700;margin-top:3px">${t}</div></div>`;
@@ -165,6 +165,17 @@ const pentPts = (() => { const p = [0, 1, 2, 3, 4].map((k) => [45 + 34 * Math.si
 const symGrid10 = () => { const s = 34, sh = [[0, 1], [1, 0], [1, 1], [2, 3], [3, 2]], lb: Record<string, [number, number]> = { P: [0, 2], Q: [2, 2], R: [3, 1], S: [1, 3] }; let o = "";
   for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o += `<rect x="${2 + c * s}" y="${2 + r * s}" width="${s}" height="${s}" fill="${sh.some(([a, b]) => a === r && b === c) ? "#6b7280" : "#fff"}" stroke="${INK}" stroke-width="1.5"/>`;
   o += Object.entries(lb).map(([k, [r, c]]) => txt(2 + c * s + s / 2, 2 + r * s + s / 2 + 5, k, 'font-size="16"')).join(""); return svg(4 * s + 4, 4 * s + 4, o); };
+
+// ---------- Chapter 10 helpers ----------
+const numLine10 = () => { const vals = ["−20", "−17", "−13", "−8", "−2", "?", "?", "?", "?"]; let o = `<line x1="10" y1="30" x2="430" y2="30" stroke="${INK}" stroke-width="2"/>`;
+  vals.forEach((v, i) => { const x = 25 + i * 50; o += `<line x1="${x}" y1="22" x2="${x}" y2="38" stroke="${INK}" stroke-width="2"/>${txt(x, 58, v)}${txt(x, 14, "P" + (i + 1), 'font-size="10" fill="#64748b"')}`; }); return svg(440, 66, o); };
+const box10 = () => `<div style="border:2px solid ${INK};border-radius:8px;padding:8px;display:inline-flex;flex-wrap:wrap;gap:4px;max-width:330px;justify-content:center">${[...Array(7).fill("square"), ...Array(9).fill("triangle"), ...Array(4).fill("circle")].map((k) => shape(k as Shape, { fill: true, size: 26, colour: k === "square" ? "#16a34a" : k === "triangle" ? "#dc2626" : "#2563eb" })).join("")}</div>`;
+/** A two-level logic machine: two small machines feed a final machine. */
+const machine10 = () => { const bx = (x: number, y: number, t: string, c: string) => `<rect x="${x}" y="${y}" width="96" height="34" rx="6" fill="${c}" stroke="${INK}" stroke-width="2"/>${txt(x + 48, y + 22, t)}`;
+  const ar = (x1: number, y1: number, x2: number, y2: number) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="2" marker-end="url(#m10)"/>`;
+  return svg(330, 200, `<defs><marker id="m10" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="${INK}"/></marker></defs>` +
+    txt(30, 16, "−4") + txt(110, 16, "X") + txt(220, 16, "−9") + txt(300, 16, "3") + ar(30, 22, 55, 50) + ar(110, 22, 90, 50) + ar(220, 22, 245, 50) + ar(300, 22, 280, 50) +
+    bx(25, 52, "SMALLER", "#dbeafe") + bx(215, 52, "SMALLER", "#dbeafe") + ar(73, 86, 140, 122) + ar(263, 86, 190, 122) + bx(117, 124, "LARGER", "#fde68a") + ar(165, 158, 165, 178) + txt(165, 194, "−6")); };
 
 export const C6: Record<number, HQ[]> = {
   1: [
@@ -1130,6 +1141,105 @@ export const C6: Record<number, HQ[]> = {
       options: ["Box 1", "Box 2", "Box 3", "Box 4"], answer: 3,
       solution: "Try each box and count the true messages:\n- Gold in Box 1: messages 2 and 3 are true → 2 true ✗\n- Gold in Box 2: messages 1, 3 and 4 are true → 3 true ✗\n" +
         "- Gold in Box 3: messages 1 and 2 are true → 2 true ✗\n- Gold in Box 4: only message 1 is true → exactly 1 ✓\nSo, the gold is in Box 4.",
+    },
+  ],
+  10: [
+    {
+      for: 1, skill: "PATTERN",
+      stem: "Look at the series: A95, C83, E71, G59, …\n\nWhich letter will be the FIRST to appear with a NEGATIVE number?",
+      options: ["O", "P", "S", "Q"], answer: 3,
+      solution: "- The letters skip one each time: A, C, E, G, I, K, M, O, Q, …\n- The numbers go down by 12 each time: 95, 83, 71, 59, 47, 35, 23, 11, −1, …\n" +
+        "Pair them: A95, C83, E71, G59, I47, K35, M23, O11, Q−1.\nO still has a positive number (11). The first negative number, −1, comes with Q.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "Each row of the table has a pair of integers. A stack of four symbols is placed, in order from top to bottom, between the pairs.\n- Stack A: >, <, >, <\n- Stack B: <, <, >, >\n- Stack C: >, >, <, <\n\nWhich two stacks give the SAME number of correct statements?",
+      fig: cellTable([["−3", "?", "−8"], ["−12", "?", "5"], ["0", "?", "−4"], ["−9", "?", "−2"]], 44),
+      options: ["Stacks A and B", "Stacks B and C", "Stacks A and C", "All three stacks"], answer: 1,
+      solution: "On the number line, the number further right is larger. The correct symbols are:\n- −3 > −8\n- −12 < 5\n- 0 > −4\n- −9 < −2\nSo, the correct order is >, <, >, <.\n" +
+        "- Stack A (>, <, >, <): all 4 correct\n- Stack B (<, <, >, >): rows 2 and 3 correct → 2\n- Stack C (>, >, <, <): rows 1 and 4 correct → 2\nSo, stacks B and C give the same number (2).",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "Look at the series: −15, 3, −11, 0, −7, −3, −3, −6, …\n\nWhat is the sum of the 9th and 10th terms?",
+      options: ["−10", "8", "−8", "−6"], answer: 2,
+      solution: "The series is two series mixed together.\n- Odd places (1st, 3rd, 5th, …): −15, −11, −7, −3, … (add 4 each time)\n- Even places (2nd, 4th, 6th, …): 3, 0, −3, −6, … (subtract 3 each time)\n" +
+        "- 9th term (next odd place): −3 + 4 = 1\n- 10th term (next even place): −6 − 3 = −9\nSum = 1 + (−9) = −8.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "In a code, '+' means '−', '−' means '+', '×' means '÷' and '÷' means '×'.\n\nWhich expression has the LARGEST value? (Use the usual order: × and ÷ before + and −.)",
+      options: ["20 + 36 ÷ 2 − 5", "−8 − 24 × 6 + 3", "15 × 5 + 10 − 2", "−30 ÷ 2 − 50 + 7"], answer: 2,
+      solution: "Change the signs first, then work it out:\n- a: 20 − 36 × 2 + 5 = 20 − 72 + 5 = −47\n- b: −8 + 24 ÷ 6 − 3 = −8 + 4 − 3 = −7\n- c: 15 ÷ 5 − 10 + 2 = 3 − 10 + 2 = −5\n- d: −30 × 2 + 50 − 7 = −60 + 50 − 7 = −17\n" +
+        "All four are negative. The largest is the one closest to 0: −5.\nSo, option c has the largest value.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "In a bag, each red token stands for −1 and each green token stands for +1. The bag has 14 red tokens and 9 green tokens. Riya may only REMOVE tokens from the bag.\n\nWhat is the MINIMUM number of tokens she must remove so that the bag's total becomes +2?",
+      options: ["3", "5", "7", "11"], answer: 2,
+      solution: "Total now = 9 × (+1) + 14 × (−1) = 9 − 14 = −5.\nTo reach +2, the total must go UP by 7.\n- Removing a red token (−1) makes the total go up by 1.\n- Removing a green token (+1) makes the total go down by 1, which does not help.\n" +
+        "So, she must remove 7 red tokens: 9 − 7 = +2 ✓\nSo, the minimum is 7 tokens.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "A shop gives each customer a scorecard starting at 0 points. If an item costs MORE than ₹500, the amount above ₹500 is ADDED as points. If it costs LESS than ₹500, the amount below ₹500 is SUBTRACTED.\n\nUsing the table, find A + B + C + D.",
+      fig: dataTable([["Purchase", "Price (₹)", "Score after purchase"], ["1st", "650", "150"], ["2nd", "A", "30"], ["3rd", "420", "D"], ["4th", "C", "350"], ["5th", "B", "275"]]),
+      options: ["1755", "1555", "1655", "1705"], answer: 2,
+      solution: "- 2nd: the score goes from 150 to 30, down by 120. So, A is ₹120 below 500: A = 380.\n- 3rd: 420 is ₹80 below 500, so the score goes down by 80: D = 30 − 80 = −50.\n" +
+        "- 4th: the score goes from −50 to 350, up by 400. So, C = 500 + 400 = 900.\n- 5th: the score goes from 350 to 275, down by 75. So, B = 500 − 75 = 425.\n" +
+        "A + B + C + D = 380 + 425 + 900 + (−50) = 1655.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "A magic box changes a number using these rules:\n- If the input is greater than 300, subtract 150.\n- If the input is less than −100, add 200.\n- Otherwise, multiply it by −2.\nThen the sign of the result is reversed (positive becomes negative and negative becomes positive).\n\nA number is put through the box TWICE (the first output goes in again). Which input gives a final output of −250?",
+      options: ["400", "200", "−125", "550"], answer: 1,
+      solution: "Work backwards from −250.\nSecond pass: before the sign change the result was +250.\n- x − 150 = 250 → x = 400 (greater than 300 ✓)\n- x + 200 = 250 → x = 50, but the rule needs x < −100 ✗\n- −2x = 250 → x = −125, but the rule needs x between −100 and 300 ✗\nSo, the first output was 400.\n" +
+        "First pass: before the sign change the result was −400.\n- x − 150 = −400 → x = −250, but the rule needs x > 300 ✗\n- x + 200 = −400 → x = −600 (less than −100 ✓)\n- −2x = −400 → x = 200 (between −100 and 300 ✓)\nAmong the options, only 200 works.\nCheck: 200 → −400 → 400 → 250 → −250 ✓",
+    },
+    {
+      for: 8, skill: "PATTERN",
+      stem: "Points P1, P2, P3, … are equally spaced on a number line, and their values follow a pattern. Some values are hidden. A rabbit starts at P2, jumps 6 points to the right, and then jumps 5 points to the left.\n\nWhat is the sum of the values of the three points it stands on (including the start)?",
+      fig: numLine10(),
+      options: ["−6", "8", "−10", "−8"], answer: 3,
+      solution: "Find the pattern: −20, −17, −13, −8, −2. The gaps are +3, +4, +5, +6, so the next gaps are +7, +8, +9, …\nP6 = −2 + 7 = 5, P7 = 5 + 8 = 13, P8 = 13 + 9 = 22.\n" +
+        "- Start at P2 = −17.\n- 6 points right: P8 = 22.\n- 5 points left: P3 = −13.\nSum = −17 + 22 + (−13) = −8.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "In the box, each green square stands for +12, each red triangle for −8 and each blue circle for −5.\n\nWhat is the SMALLEST set of shapes that can be ADDED so that the total of the box becomes exactly +20?",
+      fig: box10(),
+      options: ["3 squares and 1 triangle", "2 squares and 1 circle", "4 squares and 4 circles", "3 squares"], answer: 0,
+      solution: "The box has 7 squares, 9 triangles and 4 circles.\nTotal now = 7 × 12 + 9 × (−8) + 4 × (−5) = 84 − 72 − 20 = −8.\nTo reach +20, the added shapes must total +28.\n" +
+        "- 2 shapes give at most 12 + 12 = 24 ✗\n- 3 shapes: 36, 16, 19, … none is 28 ✗\n- 4 shapes: 3 squares + 1 triangle = 36 − 8 = 28 ✓\n" +
+        "Option c also makes 28 (48 − 20), but it uses 8 shapes. Option b gives 19 and option d gives 36.\nSo, the smallest set is 3 squares and 1 triangle.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Each blue machine passes on the SMALLER of its two inputs. The yellow machine passes on the LARGER of its two inputs.\n\nWhat is the value of X?",
+      fig: machine10(),
+      options: ["−4", "−9", "−6", "2"], answer: 2,
+      solution: "- The right blue machine gets −9 and 3, and passes on the smaller: −9.\n- The yellow machine gets −9 and the left output, and passes on −6. Since −6 is larger than −9, the left output must be −6.\n" +
+        "- The left blue machine gets −4 and X and passes on −6. The smaller of −4 and X is −6, so X = −6.\nCheck the other options: X = −4 or 2 gives −4 out; X = −9 gives −9 out, and the yellow machine would pass on −9 ✗",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "At 6 a.m. the temperature in a hill town is −7°C. It rises by 3°C every 2 hours until noon. After noon, it falls by 4°C every hour.\n\nWhat is the temperature at 4 p.m.?",
+      options: ["−12°C", "−14°C", "−10°C", "2°C"], answer: 1,
+      solution: "- 6 a.m. to noon is 6 hours, so the temperature rises 3 times: −7 + 9 = 2°C at noon.\n- Noon to 4 p.m. is 4 hours: it falls 4 × 4 = 16°C.\nTemperature at 4 p.m. = 2 − 16 = −14°C.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "A building has a ground floor (0), floors 1 to 8 above it, and basements B1, B2 and B3 (floors −1, −2 and −3). A lift starts at floor 5. It goes down 7 floors, up 2 floors, and then down 3 floors.\n\nWhere does the lift stop?",
+      options: ["B2", "Ground floor", "B3", "B1"], answer: 2,
+      solution: "Use positive numbers for going up and negative numbers for going down:\n- Start: 5\n- Down 7: 5 − 7 = −2 (B2)\n- Up 2: −2 + 2 = 0 (ground floor)\n- Down 3: 0 − 3 = −3\nThe lift stops at floor −3, which is basement B3.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Fill the empty cells with integers so that the numbers in EVERY row and EVERY column add up to 0.\n\nWhat number comes in place of A?",
+      fig: cellTable([["4", "−7", ""], ["", "2", ""], ["A", "", "−1"]], 48),
+      options: ["4", "−3", "0", "−4"], answer: 3,
+      solution: "- Row 1: 4 + (−7) + ? = 0 → the empty cell is 3.\n- Column 3: 3 + ? + (−1) = 0 → the middle cell of column 3 is −2.\n- Row 2: ? + 2 + (−2) = 0 → the first cell of row 2 is 0.\n" +
+        "- Column 1: 4 + 0 + A = 0 → A = −4.\nCheck: column 2: −7 + 2 + ? = 0 → 5; row 3: −4 + 5 + (−1) = 0 ✓\nSo, A = −4.",
     },
   ],
 };
