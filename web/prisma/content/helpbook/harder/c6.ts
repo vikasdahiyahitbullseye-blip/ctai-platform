@@ -106,6 +106,19 @@ const ring5 = (n: number, step = 0) => {
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${INK}"/>${txt(tx, ty + 4, i + 1, 'font-size="10"')}`; }).join(""));
 };
 
+// ---------- Chapter 6 helpers ----------
+const sqDiv6 = () => svg(170, 186, `<g transform="translate(5 5) scale(20)" stroke="${INK}" stroke-width="0.08" stroke-linejoin="round">` +
+  `<rect x="0" y="0" width="4" height="4" fill="#ef4444"/><rect x="0" y="4" width="4" height="4" fill="#22c55e"/>` +
+  `<polygon points="8,0 4,4 8,8" fill="#3b82f6"/><polygon points="4,0 8,0 4,4" fill="#facc15"/><polygon points="4,4 8,8 4,8" fill="#a855f7"/></g>` +
+  txt(85, 183, "8 cm", 'font-size="11"'));
+const lay6 = (cells: string[], label: string) => lab(grid([[cells[0], cells[1]], [cells[2], cells[3]]].map((r) => r.map((k) => (k === "G" ? "#9ca3af" : "#fff"))), 30), label);
+const RECT7 = (body: string, cap: string) => lab(svg(130, 70, `<g transform="translate(5 5)">${body}<rect x="0" y="0" width="120" height="60" fill="none" stroke="${INK}" stroke-width="2"/></g>`), cap);
+const LAND: Record<string, string> = { G: "#86efac", B: "#93c5fd", P: "#d8b4fe" };
+const land9 = (rows: string[]) => grid(rows.map((r) => [...r].map((k) => LAND[k])), 26);
+const poly6 = (rows: string[], s = 16) => grid(rows.map((r) => [...r].map((k) => (k === "X" ? "#fbbf24" : null))), s);
+const PIECE: Record<string, string[]> = { L: ["X.", "X.", "XX"], T: ["XXX", ".X."], S: [".XX", "XX."], O: ["XX", "XX"], P5: ["XX", "XX", "X."], V: ["X.", "XX"] };
+const pieces10 = (ks: string[]) => row(ks.map((k) => poly6(PIECE[k], 14)), 8);
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -651,6 +664,109 @@ export const C6: Record<number, HQ[]> = {
       solution: "Three different odd digits (from 1, 3, 5, 7, 9) that add up to 13: 1 + 3 + 9 and 1 + 5 + 7 only.\nDigits 1, 3, 9:\n- 139 is prime, but 931 = 7 × 133 ✗\n- 193 is prime, but 391 = 17 × 23 ✗\n- 319 = 11 × 29, 913 = 11 × 83, 391 and 931 are not prime ✗\n" +
         "Digits 1, 5, 7:\n- Numbers ending in 5 (175, 715) are not prime ✗\n- 517 = 11 × 47 ✗\n- 571 is prime, but its reverse 175 is not ✗\n- 157 and 751 are both prime ✓\n" +
         "The reverse must be larger, so I am 157 (its reverse 751 is larger).",
+    },
+  ],
+  6: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "A square of side 8 cm is divided into coloured parts as shown. The red and green parts are squares, and the corners of the triangles are at corners or at the midpoints of sides.\n\nWhich relation between the areas is correct?",
+      fig: sqDiv6(),
+      options: ["Blue = Red + Yellow", "Red = Yellow + Purple", "Green = 2 × Blue", "Yellow + Blue = Red"], answer: 1,
+      solution: "The whole square has area 8 × 8 = 64 sq cm.\n- Red and green: squares of side 4 cm → 16 sq cm each.\n- The right half (4 cm × 8 cm = 32 sq cm) holds three triangles.\n" +
+        "- Blue: base 8 cm (the right side), height 4 cm → ½ × 8 × 4 = 16 sq cm.\n- Yellow: ½ × 4 × 4 = 8 sq cm; purple: ½ × 4 × 4 = 8 sq cm. (Check: 16 + 8 + 8 = 32 ✓)\n" +
+        "Check the options:\n- Blue = Red + Yellow → 16 = 24 ✗\n- Red = Yellow + Purple → 16 = 8 + 8 ✓\n- Green = 2 × Blue → 16 = 32 ✗\n- Yellow + Blue = Red → 24 = 16 ✗",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A rectangle measures 8 cm by 6 cm. It is cut along a diagonal, which is 10 cm long, to form two identical triangles.\n\nWhich of these statements is DEFINITELY FALSE?",
+      options: ["Each triangle has a perimeter of 24 cm", "Each triangle has an area of 24 sq cm", "Each triangle has a right angle", "The two triangles together have a perimeter of 28 cm"], answer: 3,
+      solution: "- Each triangle has sides 8 cm, 6 cm and 10 cm, so its perimeter is 8 + 6 + 10 = 24 cm ✓\n- The rectangle's area is 8 × 6 = 48 sq cm, so each triangle has 48 ÷ 2 = 24 sq cm ✓\n" +
+        "- Each triangle keeps one corner of the rectangle, which is a right angle ✓\n- Together, the perimeters are 24 + 24 = 48 cm, not 28 cm (28 cm is the rectangle's perimeter; the cut adds the 10 cm diagonal twice) ✗\nSo, the last statement is definitely false.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "A large cube is built from 8 small cubes, some grey and some white. Its two layers are shown, as seen from above (the front is at the bottom of each picture).\n\nHow many faces of the large cube have EQUAL grey and white areas?",
+      fig: row([lay6(["G", "G", "W", "G"], "Top layer (front ↓)"), lay6(["W", "G", "G", "W"], "Bottom layer (front ↓)")], 30),
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Each face of the large cube shows 4 small squares. A face has equal areas when it shows 2 grey and 2 white.\n" +
+        "- Front (front rows of both layers): top W, G; bottom G, W → 2 grey ✓\n- Back: top G, G; bottom W, G → 3 grey ✗\n- Left (left columns): top G, W; bottom W, G → 2 grey ✓\n" +
+        "- Right: top G, G; bottom G, W → 3 grey ✗\n- Top (the top layer): G, G, W, G → 3 grey ✗\n- Bottom (the bottom layer): W, G, G, W → 2 grey ✓\nSo, 3 faces (front, left and bottom).",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "A sheet of paper measures 16 cm by 8 cm. Each time, it is folded in half so that its LONGER side becomes half as long.\n\nAfter how many folds will the perimeter of the folded shape first be 16 cm?",
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Track the size after each fold:\n- Start: 16 × 8 → perimeter 2 × (16 + 8) = 48 cm\n- Fold 1: 8 × 8 → 32 cm\n- Fold 2: 8 × 4 → 24 cm\n- Fold 3: 4 × 4 → 16 cm ✓\nSo, after 3 folds the perimeter is 16 cm.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "The shape is made of squares of side 2 cm. One more square of the same size is to be added, sharing at least one full side with the shape.\n\nIn how many different places can it be added so that the PERIMETER of the shape stays the SAME?",
+      fig: poly6(["X..X", "XXXX", "X..X"], 30),
+      options: ["2", "3", "6", "4"], answer: 3,
+      solution: "A new square has 4 sides. Each side it shares with the shape removes one side from the perimeter, and each side it does not share adds one.\n- Sharing 1 side: −1 + 3 = +2 sides (perimeter grows) ✗\n- Sharing 2 sides: −2 + 2 = 0 (perimeter stays the same) ✓\n" +
+        "So, the new square must fit into a corner where it touches the shape on 2 sides.\nThere are 4 such places: the two gaps above the middle row and the two gaps below it (each touches a side column and the middle row).\nSo, there are 4 places.",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Five squares of side 2 cm are joined along full sides to make each shape below.\n\nWhich shape has the SMALLEST perimeter?",
+      options: [poly6(["XXXXX"]), poly6([".X.", "XXX", ".X."]), poly6(["XX", "XX", "X."]), poly6(["X...", "XXXX"])], optHtml: true, answer: 2,
+      solution: "Five separate squares have 5 × 4 = 20 sides. Every place where two squares touch hides 2 sides.\n- Option a (line): 4 joins → 20 − 8 = 12 sides → 24 cm\n- Option b (plus): 4 joins → 12 sides → 24 cm\n" +
+        "- Option c: 5 joins (the 2 × 2 block has 4, plus 1 more) → 20 − 10 = 10 sides → 20 cm\n- Option d: 4 joins → 12 sides → 24 cm\nSo, option c has the smallest perimeter, 20 cm. Packing the squares tightly makes more joins and a smaller perimeter.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Rectangles A, B and C are all 12 cm long and 6 cm wide.\n- In A, the rectangle is split into 4 equal strips.\n- In B, the yellow triangle has a base of 6 cm along the bottom and its top corner on the top side.\n- In C, the green triangle has the whole bottom side as its base and a height of 3 cm.\n\nWhich coloured part has the LARGEST area?",
+      fig: row([RECT7(`<rect x="0" y="0" width="30" height="60" fill="#ef4444"/>${[30, 60, 90].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="60" stroke="${INK}" stroke-width="1.5"/>`).join("")}`, "A"),
+        RECT7(`<polygon points="0,60 60,60 30,0" fill="#facc15" stroke="${INK}" stroke-width="1.5"/>`, "B"), RECT7(`<polygon points="0,60 120,60 120,30" fill="#22c55e" stroke="${INK}" stroke-width="1.5"/>`, "C")], 16),
+      options: ["Red", "Yellow", "Green", "All of them have an equal area"], answer: 3,
+      solution: "Each rectangle has area 12 × 6 = 72 sq cm.\n- Red: one of 4 equal strips → 72 ÷ 4 = 18 sq cm\n- Yellow: ½ × base × height = ½ × 6 × 6 = 18 sq cm\n- Green: ½ × 12 × 3 = 18 sq cm\nAll three parts have an area of 18 sq cm, even though they look different.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "A photograph measuring 12 cm by 8 cm is stuck on a card, leaving a border of the SAME width all around it. The area of the border is equal to the area of the photograph.\n\nHow wide is the border?",
+      options: ["1 cm", "3 cm", "2 cm", "4 cm"], answer: 2,
+      solution: "Area of the photograph = 12 × 8 = 96 sq cm.\nThe border has the same area, so the whole card = 96 + 96 = 192 sq cm.\nIf the border is w cm wide, the card is (12 + 2w) cm by (8 + 2w) cm. Try the options:\n" +
+        "- w = 1: 14 × 10 = 140 ✗\n- w = 2: 16 × 12 = 192 ✓\n- w = 3: 18 × 14 = 252 ✗\nSo, the border is 2 cm wide.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "The grid shows land shared among three houses: Green, Blue and Purple. Each small block is 20 m by 20 m. The land is then shared again so that all three houses get EQUAL areas.\n\nWhich of these is NOT the exact area gained or lost by any house?",
+      fig: land9(["GGGGBB", "GGGGBB", "GGGBBB", "GGGPBB", "PPPPPP", "PPPPPP"]),
+      options: ["800 sq m", "1200 sq m", "400 sq m", "1600 sq m"], answer: 3,
+      solution: "Each block = 20 × 20 = 400 sq m.\nCount the blocks: Green 14, Blue 9, Purple 13. Total = 36 blocks, so each house should get 36 ÷ 3 = 12 blocks.\n" +
+        "- Green: 14 → 12, loses 2 blocks = 800 sq m\n- Blue: 9 → 12, gains 3 blocks = 1200 sq m\n- Purple: 13 → 12, loses 1 block = 400 sq m\nNo house gains or loses 1600 sq m.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "A rectangle 4 squares long and 3 squares wide must be filled completely with three pieces, with no gaps and no overlaps. Pieces may be turned or flipped.\n\nWhich set of pieces can fill the rectangle?",
+      fig: poly6(["XXXX", "XXXX", "XXXX"], 24).replace(/#fbbf24/g, "#fff"),
+      options: [pieces10(["L", "L", "L"]), pieces10(["S", "S", "O"]), pieces10(["P5", "V", "L"]), pieces10(["T", "L", "O"])], optHtml: true, answer: 2,
+      solution: "Every set covers 12 squares, so the shapes decide.\n- Option c works: the 5-square piece fills a 2 × 2 corner plus one square below it; the L fills the opposite end column and one more square; the 3-square corner piece fills the gap left in the middle.\n[fig:1]\n" +
+        "- Option a: an L in a corner always leaves a single trapped square or a gap no L can fill.\n- Option b: the S pieces always leave a notch that the 2 × 2 square cannot fill.\n- Option d: after the T and the square are placed, the space left is never an L shape.\nSo, option c can fill the rectangle.",
+      sfigs: [grid([["#f97316", "#f97316", "#3b82f6", "#3b82f6"], ["#f97316", "#f97316", "#22c55e", "#3b82f6"], ["#f97316", "#22c55e", "#22c55e", "#3b82f6"]], 30)],
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "A square garden has a perimeter of 48 m. A path 2 m wide runs along the INSIDE of its boundary.\n\nWhat is the area of the path?",
+      options: ["96 sq m", "80 sq m", "64 sq m", "88 sq m"], answer: 1,
+      solution: "Side of the garden = 48 ÷ 4 = 12 m, so its area is 12 × 12 = 144 sq m.\nThe path is inside the boundary, so the part left in the middle has side 12 − 2 − 2 = 8 m: area 8 × 8 = 64 sq m.\n" +
+        "Area of the path = 144 − 64 = 80 sq m.\n(96 sq m would be the mistake of taking 4 strips of 12 × 2 and counting the corners twice.)",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "A rectangle has a perimeter of 30 cm. Its length and breadth are whole numbers of centimetres.\n\nWhat is the LARGEST possible area of the rectangle?",
+      options: ["56 sq cm", "54 sq cm", "50 sq cm", "60 sq cm"], answer: 0,
+      solution: "Length + breadth = 30 ÷ 2 = 15 cm. List the whole-number pairs and their areas:\n- 14 × 1 = 14, 13 × 2 = 26, 12 × 3 = 36, 11 × 4 = 44, 10 × 5 = 50, 9 × 6 = 54, 8 × 7 = 56\n" +
+        "The closer the length and breadth are, the larger the area. 7.5 × 7.5 is not allowed (not whole numbers).\nSo, the largest area is 8 × 7 = 56 sq cm.",
+    },
+    {
+      for: "P", skill: "PATTERN",
+      stem: "Place the numbers 1, 3, 7 and 9 in the empty cells, one in each, so that the sum of every two NEIGHBOURING cells is greater than 9 but less than 17.\n\nWhat number comes in place of A?",
+      fig: cellTable([["8", "A", "", "13", "", ""]], 44),
+      options: ["A = 3", "A = 7", "A = 1", "A = 9"], answer: 1,
+      solution: "- The cell after 13 must add to 13 and stay below 17, so it is 1 or 3 (13 + 7 = 20 ✗, 13 + 9 = 22 ✗).\n- The cell before 13 also must be 1 or 3. So 1 and 3 go on the two sides of 13.\n" +
+        "- The last cell then holds 7 or 9 next to 1 or 3. 3 + 7 = 10 ✓, 3 + 9 = 12 ✓, 1 + 9 = 10 ✓, 1 + 7 = 8 ✗.\n- A is next to 8 and holds 7 or 9: 8 + 9 = 17 is not less than 17 ✗, so A = 7 (8 + 7 = 15 ✓).\n" +
+        "- Then the last cell is 9, so the cell before it must be 1 (1 + 9 = 10 ✓), and the cell after A is 3 (7 + 3 = 10 ✓, 3 + 13 = 16 ✓).\nFinal: 8, 7, 3, 13, 1, 9. So, A = 7.",
     },
   ],
 };
