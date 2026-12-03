@@ -1891,4 +1891,98 @@ export const C4: Record<number, HQ[]> = {
         "Two boxes are enough: open box 3.\n- If it is a square, the arrangement is the 1st or the 4th: box 1 (circle or square) tells which.\n- If it is a circle, it is the 2nd or the 3rd: box 2 (circle or triangle) tells which.\nSo, you must open at least 2 boxes.",
     },
   ],
+  13: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "A train can carry 4 times as many passengers as a bus. A bus can carry 3 times as many passengers as a van.\n\nWhich statement gives information that follows from this?",
+      options: ["A train carries 7 times as many as a van", "A train carries 12 more passengers than a van", "A van carries 1/12 as many passengers as a train", "A bus carries 1/4 as many passengers as a van"], answer: 2,
+      solution: "Join the two facts by multiplying.\n- Train = 4 × bus, and bus = 3 × van.\n- So, train = 4 × 3 × van = 12 × van.\n- The same fact the other way round: a van carries 1/12 of what a train carries.\n" +
+        "Adding 4 + 3 = 7 is wrong because \"times\" means multiply. \"12 more\" is about adding, not times. And a bus carries MORE than a van, not 1/4 of it.\nSo, a van carries 1/12 as many passengers as a train.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Bholu, Shalu and Rinku share 130 bananas. Bholu gets twice as many as Shalu, and Rinku gets 10 more than Shalu.\n\nWhich statement is TRUE?",
+      options: ["Bholu gets half of all the bananas", "Shalu gets more than Rinku", "Everyone gets more than 35 bananas", "Rinku gets 40 bananas"], answer: 3,
+      solution: "Think of Shalu's share as 1 part.\n- Bholu = 2 parts, Rinku = 1 part + 10.\n- Together: 4 parts + 10 = 130, so 4 parts = 120 and 1 part = 30.\n- Shalu 30, Bholu 60, Rinku 40. Check: 30 + 60 + 40 = 130 ✓\n" +
+        "- Half of 130 is 65, and Bholu has 60 ✗\n- Shalu (30) has less than Rinku (40) ✗\n- Shalu has only 30 ✗\n- Rinku has 40 ✓\nSo, \"Rinku gets 40 bananas\" is true.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Three brothers are all younger than 20. Sumit and Suraj are twins, and Sagar is YOUNGER than the twins. The product of their three ages is 288.\n\nHow old is Sagar?",
+      options: ["8", "2", "18", "32"], answer: 1,
+      solution: "The twins have the same age, so 288 = twin age × twin age × Sagar's age.\nTry twin ages whose square divides 288:\n" +
+        "- 1 × 1 = 1 → Sagar 288 ✗ (too old)\n- 2 × 2 = 4 → Sagar 72 ✗\n- 3 × 3 = 9 → Sagar 32 ✗ (not under 20)\n- 4 × 4 = 16 → Sagar 18, but he must be younger than the twins ✗\n- 6 × 6 = 36 → Sagar 8, older than the twins ✗\n- 12 × 12 = 144 → Sagar 2 ✓\n" +
+        "So, Sagar is 2 years old (the twins are 12).",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Shreya has 14 toffees, Kriti 21, Aishwarya 24, Aditi 30 and Neha 35. Two of them put their toffees together.\n\nWhich two can share their toffees equally among 6 people, with none left over?",
+      options: ["Kriti and Neha", "Shreya and Kriti", "Aishwarya and Aditi", "Aditi and Neha"], answer: 2,
+      solution: "The total of the two must be a multiple of 6 (6, 12, 18, ..., 54, 60, ...).\n- Kriti + Neha = 56 (a multiple of 7, but 56 ÷ 6 leaves 2) ✗\n- Shreya + Kriti = 35 ✗\n- Aishwarya + Aditi = 54 = 6 × 9 ✓\n- Aditi + Neha = 65 ✗\n" +
+        "So, Aishwarya and Aditi can share their 54 toffees equally among 6 people (9 each).",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "A wooden cube with sides of 12 cm is painted red on the outside. It is then cut into small cubes with sides of 3 cm.\n\nHow many small cubes have NO red face at all?",
+      options: ["27", "64", "8", "24"], answer: 2,
+      solution: "- Along each edge: 12 ÷ 3 = 4 small cubes, so there are 4 × 4 × 4 = 64 small cubes.\n- A small cube has no red face only if it is not on the outside layer.\n" +
+        "- Taking away the outside layer leaves 4 − 2 = 2 cubes along each edge in the middle.\n- Hidden cubes: 2 × 2 × 2 = 8\nSo, 8 small cubes have no red face.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "An online sale lasts 3 hours. Buying one product takes 12 minutes, and only one product can be bought at a time by each person. Sameer buys throughout the sale. His friend Amit joins when 1 hour 30 minutes are left, and his friend Bela joins for the last 36 minutes.\n\nWhat is the most products they can buy together?",
+      options: ["26", "25", "22", "24"], answer: 1,
+      solution: "Each person can only count complete 12-minute purchases.\n- Sameer: 180 minutes ÷ 12 = 15 products\n- Amit: 90 minutes ÷ 12 = 7 with 6 minutes left over → 7 products (half a purchase does not count)\n" +
+        "- Bela: 36 ÷ 12 = 3 products\n- Total: 15 + 7 + 3 = 25\n(26 counts Amit's 7½ purchases as 8.)\nSo, they can buy at most 25 products.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Square = 3 × 12\nCircle = Square ÷ 4\nTriangle = Square × Circle − Circle\n\nWhat is the value of the triangle?",
+      options: ["324", "288", "297", "315"], answer: 3,
+      solution: "- Square = 3 × 12 = 36\n- Circle = 36 ÷ 4 = 9\n- Triangle = 36 × 9 − 9 = 324 − 9 = 315\n(324 forgets to take away the circle; 36 × 9 − 9 is the same as 35 × 9 = 315.)\nSo, the triangle is 315.",
+    },
+    {
+      for: 8, skill: "EVALUATION",
+      stem: "Question: X is a 3-digit number. Is X divisible by 6?\nStatement 1: X is an even number.\nStatement 2: The digits of X add up to 15.\n\nWhich statement(s) are enough to answer the question?",
+      options: ["Statement 1 alone is enough", "Statement 2 alone is enough", "Both statements together are needed", "Even both together are not enough"], answer: 2,
+      solution: "A number is divisible by 6 only if it is divisible by BOTH 2 and 3.\n- Statement 1 alone: X is divisible by 2, but we do not know about 3 (110 is even but not divisible by 6). Not enough.\n" +
+        "- Statement 2 alone: digit sum 15 means X is divisible by 3, but it may be odd (159). Not enough.\n- Together: divisible by 2 and by 3, so divisible by 6 ✓\nSo, both statements together are needed.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "In each of 5 rounds, P, Q, R, S and T each buy a different number of mangoes from 2, 4, 6, 8 and 10.\n- P buys the fewest and T buys the most.\n- R buys more than Q but fewer than S.\nAfter 5 rounds, all the mangoes are shared equally among the five of them.\n\nWho ends up with exactly 10 MORE mangoes than he bought?",
+      options: ["P", "Q", "R", "S"], answer: 1,
+      solution: "- P buys 2 and T buys 10. Then Q, R and S buy 4, 6 and 8 in that order: Q 4, R 6, S 8.\n- In 5 rounds: P 10, Q 20, R 30, S 40, T 50. Total 150.\n- Shared equally: 150 ÷ 5 = 30 each.\n" +
+        "- Change: P +20, Q +10, R 0, S −10, T −20.\nSo, Q ends up with exactly 10 more mangoes than he bought.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "A garden has 360 plants in 12 equal rows. The plants are moved into a new arrangement of equal rows, using all the plants.\n\nWhich of these can NEVER be the number of plants in a row?",
+      options: ["24", "48", "40", "45"], answer: 1,
+      solution: "The number in each row must divide 360 exactly.\n- 360 ÷ 24 = 15 rows ✓\n- 360 ÷ 48 = 7 rows with 24 plants left over ✗\n- 360 ÷ 40 = 9 rows ✓\n- 360 ÷ 45 = 8 rows ✓\nSo, a row can never have 48 plants.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "What is the SMALLEST number bigger than 1 that leaves a remainder of 1 when it is divided by 2, by 3, by 4, by 5 and by 6?",
+      options: ["31", "61", "121", "59"], answer: 1,
+      solution: "The number minus 1 must divide exactly by 2, 3, 4, 5 and 6.\n- The smallest such number is the smallest common multiple: it must be a multiple of 4, 3 and 5 → 60 (which is also a multiple of 2 and 6).\n" +
+        "- So, the number is 60 + 1 = 61.\nCheck: 61 = 2 × 30 + 1 = 3 × 20 + 1 = 4 × 15 + 1 = 5 × 12 + 1 = 6 × 10 + 1 ✓\n(31 − 1 = 30 is not a multiple of 4.)\nSo, the answer is 61.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many numbers from 1 to 100 can be divided exactly by BOTH 4 and 6?",
+      options: ["16", "4", "8", "12"], answer: 2,
+      solution: "A number divisible by both 4 and 6 must be a multiple of 12 (the smallest number that both divide).\n- Multiples of 12 up to 100: 12, 24, 36, 48, 60, 72, 84, 96 → 8 numbers\n" +
+        "(Multiplying 4 × 6 = 24 gives only the multiples of 24, which misses 12, 36, 60 and 84.)\nSo, 8 numbers.",
+    },
+    {
+      for: "P", skill: "ALGORITHMIC",
+      stem: "Four strips each have the same five symbols in different orders. Each strip may stay where it is, or slide ONE column to the left or ONE column to the right.\n\nWhich symbol can be lined up in the SAME column on all four strips?",
+      fig: cellTable([["★", "●", "▲", "■", "♥"], ["●", "▲", "★", "♥", "■"], ["■", "★", "♥", "●", "▲"], ["▲", "■", "♥", "★", "●"]], 36),
+      options: ["★", "●", "■", "♥"], answer: 3,
+      solution: "Write down the column of each symbol in the four strips (columns 1 to 5). Each strip can move by at most 1, so a symbol can be lined up only if its columns differ by 2 or less.\n" +
+        "- ★: 1, 3, 2, 4 → differ by 3 ✗\n- ●: 2, 1, 4, 5 → differ by 4 ✗\n- ▲: 3, 2, 5, 1 → differ by 4 ✗\n- ■: 4, 5, 1, 2 → differ by 4 ✗\n- ♥: 5, 4, 3, 3 → differ by 2 ✓\n" +
+        "To line up ♥ in column 4: move strip 1 one step left, keep strip 2, and move strips 3 and 4 one step right.\nSo, ♥ can be lined up.",
+    },
+  ],
 };
