@@ -335,6 +335,58 @@ const PYR10 = (() => {
     return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t === "?" ? "#eef0ff" : "#fde68a"}" stroke="${INK}" stroke-width="1.6"/>${txt(x + w / 2, y + h / 2 + 5, t, 'font-size="15"')}`; }).join("")).join(""));
 })();
 
+// ---------- Chapter 11 helpers ----------
+type Cells = Record<string, string>; // "r,c" → colour
+const key = (r: number, c: number) => `${r},${c}`;
+const cellsOf = (rows: string[], col: Record<string, string>): Cells => { const o: Cells = {}; rows.forEach((r, i) => [...r].forEach((k, j) => { if (col[k]) o[key(i, j)] = col[k]; })); return o; };
+const mapCells = (cs: Cells, f: (r: number, c: number) => [number, number]): Cells => { const o: Cells = {}; for (const [k, v] of Object.entries(cs)) { const [r, c] = k.split(",").map(Number); o[key(...f(r, c))] = v; } return o; };
+function pgrid(R: number, C: number, cs: Cells, s = 20, bg = "#fff", line = "#94a3b8") {
+  let out = "";
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) out += `<rect x="${2 + c * s}" y="${2 + r * s}" width="${s}" height="${s}" fill="${cs[key(r, c)] ?? bg}" stroke="${line}" stroke-width="1"/>`;
+  return svg(C * s + 4, R * s + 4, out + `<rect x="2" y="2" width="${C * s}" height="${R * s}" fill="none" stroke="${INK}" stroke-width="2"/>`);
+}
+/** A sheet with a dotted fold line and an arrow showing which half folds over. */
+function foldSheet(R: number, C: number, cs: Cells, dir: "lr" | "tb", s = 22, bg = "#fff") {
+  const g = pgrid(R, C, cs, s, bg).replace("</svg>", "");
+  const W = C * s + 4, H = R * s + 4;
+  const line = dir === "lr" ? `<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3"/>` : `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5 3"/>`;
+  return `${g}${line}</svg>`;
+}
+const BLUE = "#2563eb", REDC = "#ef4444", GREY = "#9ca3af";
+/** Holes punched in grey paper: a hole is seen through after folding only where BOTH layers have a hole. */
+const HOLES11 = [".oo.", "...o", "o..o", ".o.o"];
+const holeCells = (rows: string[]) => cellsOf(rows, { o: "#fff" });
+const strip11 = (holes: [number, number][]) => pgrid(4, 2, Object.fromEntries(holes.map(([r, c]) => [key(r, c), "#fff"])), 22, GREY);
+/** Q2 sheets (4 × 4, folded top onto bottom). */
+const SHEETS11: Record<string, Cells> = {
+  a: { "0,0": BLUE, "1,2": REDC, "2,1": BLUE, "3,3": REDC },
+  b: { "0,1": BLUE, "1,2": REDC, "2,1": BLUE, "3,3": REDC },
+  c: { "1,0": BLUE, "0,2": REDC, "2,1": BLUE, "3,3": REDC },
+  d: { "0,0": BLUE, "1,2": REDC, "3,1": BLUE, "2,3": REDC },
+};
+const foldTB = (cs: Cells, R: number) => mapCells(cs, (r, c) => [r < R / 2 ? R - 1 - r - R / 2 : r - R / 2, c]);
+const foldLR = (cs: Cells, C: number) => mapCells(cs, (r, c) => [r, c < C / 2 ? C - 1 - c - C / 2 : c - C / 2]);
+/** Q3 sheet: 3 × 6, folded left onto right. */
+const SHEET3: Cells = { "0,0": BLUE, "1,1": REDC, "2,2": "#16a34a", "0,4": "#f59e0b", "2,5": "#7c3aed" };
+const onlyRight = (cs: Cells, C: number) => Object.fromEntries(Object.entries(cs).filter(([k]) => Number(k.split(",")[1]) >= C / 2).map(([k, v]) => { const [r, c] = k.split(",").map(Number); return [key(r, c - C / 2), v]; }));
+/** A letter, optionally mirrored left-right or upside-down. */
+const glyph = (t: string, flipX = false, flipY = false, s = 30) => `<svg width="${s}" height="${s}" viewBox="0 0 30 30"><g transform="translate(15 15) scale(${flipX ? -1 : 1} ${flipY ? -1 : 1})"><text x="0" y="8" text-anchor="middle" font-family="Inter, sans-serif" font-weight="800" font-size="22" fill="${INK}">${t}</text></g></svg>`;
+const glyphGrid = (rows: string[], flipX = false, flipY = false) => cellTable(rows.map((r) => [...r].map((t) => glyph(t, flipX, flipY))), 34);
+const G5 = ["FRJ", "4LG"];
+/** Q6: a 3 × 3 frame; the black square moves 1 step clockwise, the grey one 2 steps anticlockwise. */
+const RING: [number, number][] = [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2], [2, 1], [2, 0], [1, 0]];
+const ringFig = (b: number, g: number) => pgrid(3, 3, { [key(...RING[((b % 8) + 8) % 8])]: INK, [key(...RING[((g % 8) + 8) % 8])]: GREY }, 18);
+/** Q7 patterns. */
+const PATS11 = [["X..X", ".XX.", ".XX.", "X..X"], ["XX..", "X...", "X...", "XX.."], ["X...", ".X..", "..X.", "...X"], [".X..", "XXX.", ".X..", ".X.."], ["XXXX", "X..X", "X..X", "XXXX"], ["X.X.", "XXXX", "X.X.", "...."]];
+/** Q9: an 8 × 8 picture that is symmetrical about both middle lines; the top-right quarter is missing. */
+const Q9: string[] = ["XX..", "X..X", ".XX.", "..X."];
+const q9cells = cellsOf(Q9, { X: "#4f46e5" });
+const flipQ = (cs: Cells, h: boolean, v: boolean) => mapCells(cs, (r, c) => [v ? 3 - r : r, h ? 3 - c : c]);
+const shift = (cs: Cells, dr: number, dc: number) => mapCells(cs, (r, c) => [r + dr, c + dc]);
+const BIG9 = { ...q9cells, ...shift(flipQ(q9cells, false, true), 4, 0), ...shift(flipQ(q9cells, true, true), 4, 4) };
+const big9Fig = (() => { const s9 = 20, g = pgrid(8, 8, BIG9, s9).replace("</svg>", "");
+  return `${g}<rect x="${2 + 4 * s9}" y="2" width="${4 * s9}" height="${4 * s9}" fill="#eef0ff" stroke="${INK}" stroke-width="2" stroke-dasharray="5 3"/>${txt(2 + 6 * s9, 2 + 2 * s9 + 8, "?", 'font-size="26" fill="#4f46e5"')}<line x1="${2 + 4 * s9}" y1="0" x2="${2 + 4 * s9}" y2="${4 + 8 * s9}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/><line x1="0" y1="${2 + 4 * s9}" x2="${4 + 8 * s9}" y2="${2 + 4 * s9}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4 3"/></svg>`; })();
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -1628,6 +1680,114 @@ export const C4: Record<number, HQ[]> = {
       options: ["10", "12", "15", "21"], answer: 2,
       solution: "Count by the hundreds digit (it cannot be 0).\n- Hundreds 1: tens + ones = 4 → 104, 113, 122, 131, 140 → 5 numbers\n- Hundreds 2: tens + ones = 3 → 203, 212, 221, 230 → 4\n" +
         "- Hundreds 3: tens + ones = 2 → 302, 311, 320 → 3\n- Hundreds 4: tens + ones = 1 → 401, 410 → 2\n- Hundreds 5: 500 → 1\nTotal: 5 + 4 + 3 + 2 + 1 = 15\nSo, 15 numbers.",
+    },
+  ],
+  11: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "A square of grey paper has 7 holes (white squares). It is folded along the dotted line so that the LEFT half lies on top of the right half.\n\nThrough which squares of the folded paper can you SEE THROUGH (a hole in both layers)?",
+      fig: foldSheet(4, 4, holeCells(HOLES11), "lr", 26, GREY),
+      options: [strip11([[0, 0], [2, 1]]), strip11([[0, 0], [1, 1], [2, 1], [3, 1]]), strip11([[3, 1]]), strip11([[0, 0], [1, 1], [2, 1], [3, 1], [3, 0]])], optHtml: true, answer: 0,
+      solution: "You can see through a square only if BOTH layers have a hole there. When the left half folds over, its columns swap: the 2nd column lands on the 3rd, and the 1st column lands on the 4th.\n" +
+        "- Left hole in row 1, column 2 → lands on row 1, column 3. The right half has a hole there ✓\n- Left hole in row 3, column 1 → lands on row 3, column 4. The right half has a hole there ✓\n" +
+        "- Left hole in row 4, column 2 → lands on row 4, column 3. The right half has no hole there, so it is covered ✗\n" +
+        "- The right-half holes in rows 2 and 4 (column 4) are covered by grey paper from the left half.\n" +
+        "So, only 2 squares can be seen through: row 1 (left square of the strip) and row 3 (right square of the strip), as in option a.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A transparent sheet with coloured squares is folded along the dotted line so that the TOP half lies on the bottom half. The result is Image X.\n\nWhich sheet gives Image X?",
+      fig: `<div style="text-align:center">${pgrid(2, 4, foldTB(SHEETS11.a, 4), 24)}<div style="font-weight:800;font-size:12px">Image X</div></div>`,
+      options: [foldSheet(4, 4, SHEETS11.c, "tb"), foldSheet(4, 4, SHEETS11.a, "tb"), foldSheet(4, 4, SHEETS11.d, "tb"), foldSheet(4, 4, SHEETS11.b, "tb")], optHtml: true, answer: 1,
+      solution: "When the top half folds down, row 1 lands on row 4 and row 2 lands on row 3. The bottom half stays where it is.\n" +
+        "Image X has: blue in column 2 and red in column 3 of its top row (row 3 of the sheet), and blue in column 1 and red in column 4 of its bottom row (row 4 of the sheet).\n" +
+        "- Option a: the top blue is in row 2, column 1 → lands on row 3, column 1. ✗\n- Option b: row 1, column 1 (blue) → row 4, column 1 ✓; row 2, column 3 (red) → row 3, column 3 ✓; the bottom half already has blue at row 3, column 2 and red at row 4, column 4 ✓\n" +
+        "- Option c: the bottom-half squares are in the wrong rows ✗\n- Option d: the top blue is in column 2 → lands on row 4, column 2 ✗\nSo, option b gives Image X.",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "A transparent sheet has five coloured squares. It is folded along the dotted line so that the LEFT half lies on the right half.\n\nWhich picture shows the folded sheet?",
+      fig: foldSheet(3, 6, SHEET3, "lr", 24),
+      options: [pgrid(3, 3, foldLR(SHEET3, 6), 24), pgrid(3, 3, { ...onlyRight(SHEET3, 6), "0,0": BLUE, "1,1": REDC, "2,2": "#16a34a" }, 24), pgrid(3, 3, onlyRight(SHEET3, 6), 24), pgrid(3, 3, mapCells(foldLR(SHEET3, 6), (r, c) => [2 - r, c]), 24)], optHtml: true, answer: 0,
+      solution: "When the left half folds over, the 1st column lands on the 6th, the 2nd on the 5th and the 3rd on the 4th. The rows do not change.\n" +
+        "- Blue (row 1, column 1) → row 1, column 6: top-right of the folded sheet.\n- Red (row 2, column 2) → row 2, column 5: middle.\n- Green (row 3, column 3) → row 3, column 4: bottom-left.\n" +
+        "- Orange and purple were already on the right half and stay: row 1, column 5 (top-middle) and row 3, column 6 (bottom-right).\n" +
+        "Option b slides the left half across without flipping it, option c forgets the left half, and option d turns the result upside down.\nSo, option a is correct.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "Look at the capital letters of the word HEXAGON.\n\nHow many of its letters have BOTH a vertical and a horizontal line of symmetry?",
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Check each letter (in plain capital letters).\n- H: vertical ✓ and horizontal ✓ → both\n- E: horizontal only\n- X: vertical ✓ and horizontal ✓ → both\n- A: vertical only\n- G: no line of symmetry\n- O: vertical ✓ and horizontal ✓ → both\n- N: no line of symmetry (it only looks the same when turned upside down)\n" +
+        "So, 3 letters (H, X and O) have both kinds of symmetry.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "A mirror is placed along the line XY, to the RIGHT of this picture.\n\nWhich option shows the mirror image?",
+      fig: `<div style="display:flex;align-items:center;gap:8px">${glyphGrid(G5)}<div style="display:flex;flex-direction:column;align-items:center;font-weight:800"><span>X</span><span style="width:3px;height:60px;background:#dc2626"></span><span>Y</span></div></div>`,
+      options: [glyphGrid(G5.map((r) => [...r].reverse().join("")), true), glyphGrid(G5.map((r) => [...r].reverse().join(""))), glyphGrid(G5, true), glyphGrid([...G5].reverse(), false, true)], optHtml: true, answer: 0,
+      solution: "In a mirror placed on the right, two things happen:\n- The order of the columns is reversed: the column nearest the mirror (J, G) comes first.\n- Every letter is flipped left-to-right: for example, F faces the other way.\n" +
+        "Top and bottom do NOT change.\n- Option b reverses the columns but does not flip the letters.\n- Option c flips the letters but keeps them in the same places.\n- Option d turns the picture upside down, which is what a mirror BELOW the picture would do.\nSo, option a is the mirror image.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "In each frame, the black square moves 1 step CLOCKWISE around the edge, and the grey square moves 2 steps ANTICLOCKWISE.\n\nWhat will come in place of \"?\"",
+      fig: row([ringFig(0, 5), ringFig(1, 3), ringFig(2, 1), ringFig(3, -1), `<span class="hsq" style="width:58px;height:58px;font-size:24px">?</span>`], 10),
+      options: [ringFig(5, 7), ringFig(4, 5), ringFig(4, 1), ringFig(3, 5)], optHtml: true, answer: 1,
+      solution: "Name the 8 edge squares going clockwise from the top-left corner: 1 to 8.\n- Black: 1 → 2 → 3 → 4 → next is 5 (the bottom-right corner).\n" +
+        "- Grey: 6 → 4 → 2 → 8 (two steps back from 2 wraps round to 8) → next is 6 (the bottom-middle square).\n" +
+        "So, black is in the bottom-right corner and grey is in the middle of the bottom row, which is option b.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Look at these six figures.\n\nHow many of them have a VERTICAL or a HORIZONTAL line of symmetry (or both)?",
+      fig: row(PATS11.map((p, i) => `<div style="text-align:center">${pgrid(4, 4, cellsOf(p, { X: "#4f46e5" }), 16)}<div style="font-weight:800;font-size:12px">${i + 1}</div></div>`), 12),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Fold each figure in your mind along its middle lines.\n- Figure 1: both lines ✓\n- Figure 2: a horizontal line (top half matches bottom half) ✓\n- Figure 3: only a slanting (diagonal) line, not vertical or horizontal ✗\n" +
+        "- Figure 4: no line (the cross is off-centre and the stem is longer at the bottom) ✗\n- Figure 5: both lines ✓\n- Figure 6: no line (the bottom row is empty, and the left and right halves differ) ✗\nSo, 3 figures (1, 2 and 5) have such a line.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "These capital letters are written on the board: A, B, C, D, E, H, K, M, O, W, X, Y.\n\nWhat fraction of them have ONLY a horizontal line of symmetry?",
+      options: ["5/12", "1/3", "1/2", "7/12"], answer: 0,
+      solution: "Sort the 12 letters.\n- Only horizontal: B, C, D, E, K → 5 letters\n- Only vertical: A, M, W, Y → 4 letters\n- Both: H, O, X → 3 letters\n" +
+        "Letters with ONLY a horizontal line: 5 out of 12.\nSo, the fraction is 5/12.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "The picture is symmetrical about BOTH red dotted lines, but its top-right quarter is missing.\n\nWhich option completes the picture?",
+      fig: big9Fig,
+      options: [pgrid(4, 4, flipQ(q9cells, true, false), 18), pgrid(4, 4, q9cells, 18), pgrid(4, 4, flipQ(q9cells, false, true), 18), pgrid(4, 4, flipQ(q9cells, true, true), 18)], optHtml: true, answer: 0,
+      solution: "The top-right quarter is the mirror image of the top-left quarter in the VERTICAL line.\n- Flip the top-left quarter left-to-right: each row is read backwards.\n- Check with the horizontal line: the top-right quarter must also be the bottom-right quarter flipped upside down, which gives the same answer.\n" +
+        "- Option b is a copy of the top-left quarter without flipping.\n- Option c is the top-left quarter turned upside down (it matches the bottom-left quarter).\n- Option d is the bottom-right quarter itself.\nSo, option a completes the picture.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Picture A is the mirror image of picture B in a VERTICAL mirror PQ. Picture D is the mirror image of picture A in a HORIZONTAL mirror ST.\n\nHow is picture D related to picture B?",
+      fig: `<div style="display:flex;align-items:center;gap:8px"><div style="text-align:center">${glyph("F", true, false, 46)}<div style="font-size:12px;font-weight:800">A</div></div><div style="display:flex;flex-direction:column;align-items:center;font-weight:800"><span>P</span><span style="width:3px;height:56px;background:#dc2626"></span><span>Q</span></div><div style="text-align:center">${glyph("F", false, false, 46)}<div style="font-size:12px;font-weight:800">B</div></div></div>`,
+      options: ["D is B turned half-way round (upside down)", "D is B turned a quarter turn", "D is exactly the same as B", "D is exactly the same as A"], answer: 0,
+      solution: "Follow the letter F.\n- B to A (vertical mirror): left and right swap, so the F faces left.\n- A to D (horizontal mirror): top and bottom swap, so the backward F is now also upside down.\n" +
+        "Swapping left-right AND top-bottom is the same as turning the picture half-way round (180°).\nSo, D is B turned half-way round.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A clock is seen in a mirror. The mirror shows the time as 3:40.\n\nWhat is the real time?",
+      options: ["8:20", "9:20", "3:20", "8:40"], answer: 0,
+      solution: "A mirror swaps left and right, so a hand pointing to the 4 (right side) really points to the 8 (left side), and so on.\n" +
+        "For a mirror clock, the real time = 12:00 − the time in the mirror.\n- 12:00 − 3:40 = 8:20\nCheck: in the mirror the minute hand points at 8 (40 minutes); really it points at 4 (20 minutes). ✓\nSo, the real time is 8:20.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A square sheet of paper is folded in half, then in half again, and then once more along a slanting line (corner to corner). A small hole is punched through ALL the layers, away from the folds.\n\nHow many holes will there be when the paper is opened?",
+      options: ["4", "6", "8", "3"], answer: 2,
+      solution: "Each fold doubles the number of layers.\n- After 1 fold: 2 layers\n- After 2 folds: 4 layers\n- After 3 folds: 8 layers\nOne punch through 8 layers makes 8 holes, because the hole is not on a fold line.\nSo, there will be 8 holes.",
+    },
+    {
+      for: "P", skill: "PATTERN",
+      stem: "A digital clock shows times from 1:00 to 12:59. Sometimes the digits read the SAME backwards and forwards, like 1:21 or 11:11.\n\nHow many such times are there?",
+      options: ["54", "57", "60", "63"], answer: 1,
+      solution: "Split the times by the number of hour digits.\n- Hours 1 to 9 (h:mm): the time reads h, m, h backwards and forwards, so the last digit must equal the hour. The middle digit (tens of minutes) can be 0 to 5: 6 times for each hour → 9 × 6 = 54. For example, 1:01, 1:11, ..., 1:51.\n" +
+        "- Hours 10 to 12 (hh:mm): the minutes must be the hour digits reversed: 10:01, 11:11, 12:21 → 3 times.\nTotal: 54 + 3 = 57\nSo, there are 57 such times.",
     },
   ],
 };
