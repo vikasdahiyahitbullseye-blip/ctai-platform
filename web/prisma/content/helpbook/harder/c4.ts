@@ -229,6 +229,84 @@ const edgeShape = (pts: [number, number][], cols: string[]) => svg(96, 70, pts.m
 const frac = (a: string | number, ca: string, b: string | number, cb: string) => `<span style="display:inline-flex;flex-direction:column;align-items:center;font-weight:800;font-size:20px;line-height:1.05"><span style="color:${ca}">${a}</span><span style="width:22px;border-top:2px solid ${INK}"></span><span style="color:${cb}">${b}</span></span>`;
 const PK = "#db2777", PU = "#7c3aed", GR = "#6b7280", TE = "#0d9488", OR = "#ea580c";
 
+// ---------- Chapter 6 helpers ----------
+const LC: Record<string, string> = { red: "#ef4444", blue: "#2563eb", green: "#16a34a", orange: "#f97316", purple: "#7c3aed" };
+/** Lines through the centres of grid squares; black squares are drawn on top and hide parts of the lines. */
+function hiddenLines(R: number, C: number, black: [number, number][], lines: [string, [number, number][]][], s = 32) {
+  const X = (c: number) => 4 + c * s + s / 2, Y = (r: number) => 4 + r * s + s / 2;
+  let out = "";
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) out += `<rect x="${4 + c * s}" y="${4 + r * s}" width="${s}" height="${s}" fill="#fff" stroke="#cbd5e1"/>`;
+  for (const [col, pts] of lines) {
+    out += `<polyline points="${pts.map(([r, c]) => `${X(c)},${Y(r)}`).join(" ")}" fill="none" stroke="${LC[col]}" stroke-width="4" stroke-linejoin="round"/>`;
+    for (const p of [pts[0], pts[pts.length - 1]]) out += `<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="4.5" fill="${LC[col]}"/>`;
+  }
+  for (const [r, c] of black) out += `<rect x="${4 + c * s}" y="${4 + r * s}" width="${s}" height="${s}" fill="${INK}"/>`;
+  return svg(C * s + 8, R * s + 8, out);
+}
+/** Lettered square blocks. */
+const letterBlocks = (cells: [string, number, number][], s = 34) => {
+  const R = Math.max(...cells.map((c) => c[1])) + 1, C = Math.max(...cells.map((c) => c[2])) + 1;
+  return svg(C * s + 6, R * s + 6, cells.map(([k, r, c]) => `<rect x="${3 + c * s}" y="${3 + r * s}" width="${s}" height="${s}" fill="#fde68a" stroke="${INK}" stroke-width="1.6"/>${txt(3 + c * s + s / 2, 3 + r * s + s / 2 + 5, k, 'font-size="15"')}`).join(""));
+};
+/** A map of places joined by roads; the number on a road is its length in km. */
+function roadMap(nodes: Record<string, [number, number]>, edges: [string, string, number][]) {
+  let out = "";
+  for (const [a, b] of edges) out += `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>`;
+  for (const [a, b, w] of edges) {
+    const x = (nodes[a][0] + nodes[b][0]) / 2, y = (nodes[a][1] + nodes[b][1]) / 2;
+    out += `<rect x="${x - 10}" y="${y - 10}" width="20" height="18" rx="4" fill="#fff" stroke="#94a3b8"/>${txt(x, y + 4, w, 'font-size="12" fill="#dc2626"')}`;
+  }
+  for (const [k, [x, y]] of Object.entries(nodes)) {
+    const big = k.length > 1;
+    out += `<rect x="${x - (big ? 30 : 13)}" y="${y - 13}" width="${big ? 60 : 26}" height="26" rx="13" fill="${big ? "#4f46e5" : "#fff"}" stroke="${INK}" stroke-width="1.8"/>${txt(x, y + 5, k, `font-size="12" fill="${big ? "#fff" : INK}"`)}`;
+  }
+  return svg(370, 230, out);
+}
+/** A box of dots with coloured straight lines on it: [x, y, length, "h" | "v", colour]. */
+const dotLines = (lines: [number, number, number, "h" | "v", string][], label: string, cols = 7, rows = 7, s = 13) => {
+  let out = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out += `<circle cx="${10 + c * s}" cy="${10 + r * s}" r="1.6" fill="#94a3b8"/>`;
+  for (const [x, y, l, d, col] of lines) out += `<line x1="${10 + x * s}" y1="${10 + y * s}" x2="${10 + (x + (d === "h" ? l : 0)) * s}" y2="${10 + (y + (d === "v" ? l : 0)) * s}" stroke="${LC[col]}" stroke-width="3.5" stroke-linecap="round"/>`;
+  const W = 20 + (cols - 1) * s, H = 20 + (rows - 1) * s;
+  return `<div style="text-align:center"><div style="border:1.5px solid ${INK};border-radius:6px;display:inline-block">${svg(W, H, out)}</div><div style="font-weight:800;font-size:12px">${label}</div></div>`;
+};
+/** Bars standing on steps of a staircase, drawn on squared paper: [label, step height, bar length]. */
+function stepBars(bars: [string, number, number][], s = 16, colour = "#60a5fa") {
+  const top = Math.max(...bars.map((b) => b[1] + b[2])) + 1, W = bars.length * 2 * s + s, H = top * s + 24;
+  let out = "";
+  for (let r = 0; r <= top; r++) out += `<line x1="0" y1="${r * s}" x2="${W}" y2="${r * s}" stroke="#e2e8f0"/>`;
+  for (let c = 0; c <= W / s; c++) out += `<line x1="${c * s}" y1="0" x2="${c * s}" y2="${top * s}" stroke="#e2e8f0"/>`;
+  bars.forEach(([k, b, l], i) => {
+    const x = s + i * 2 * s;
+    if (b) out += `<rect x="${x - s / 4}" y="${(top - b) * s}" width="${1.5 * s}" height="${b * s}" fill="#d6d3d1" stroke="${INK}" stroke-width="1"/>`;
+    for (let u = 0; u < l; u++) out += `<rect x="${x}" y="${(top - b - u - 1) * s}" width="${s}" height="${s}" fill="${colour}" stroke="${INK}" stroke-width="1"/>`;
+    out += txt(x + s / 2, top * s + 16, k);
+  });
+  return svg(W, H, out);
+}
+/** Horizontal bars on squared paper with a symbol at the left of each: [symbol, start, length]. */
+function symbolBars(bars: [string, number, number][], s = 18) {
+  const C = Math.max(...bars.map((b) => b[1] + b[2])) + 1, W = 30 + C * s, H = bars.length * s * 1.6 + 6;
+  let out = "";
+  for (let c = 0; c <= C; c++) out += `<line x1="${30 + c * s}" y1="0" x2="${30 + c * s}" y2="${H}" stroke="#e2e8f0"/>`;
+  bars.forEach(([k, st, l], i) => {
+    const y = 4 + i * s * 1.6;
+    out += `${txt(14, y + s - 1, k, 'font-size="22"')}` + Array.from({ length: l }, (_, u) => `<rect x="${30 + (st + u) * s}" y="${y}" width="${s}" height="${s}" fill="#fbbf24" stroke="${INK}" stroke-width="1"/>`).join("");
+  });
+  return svg(W, H, out);
+}
+/** An ant's walk on a square grid (each side of a small square is 1 block). */
+function antWalk(pts: [number, number][], label: string, n = 6, s = 18) {
+  let out = "";
+  for (let i = 0; i <= n; i++) out += `<line x1="${6 + i * s}" y1="6" x2="${6 + i * s}" y2="${6 + n * s}" stroke="#cbd5e1"/><line x1="6" y1="${6 + i * s}" x2="${6 + n * s}" y2="${6 + i * s}" stroke="#cbd5e1"/>`;
+  out += `<polyline points="${pts.map(([x, y]) => `${6 + x * s},${6 + y * s}`).join(" ")}" fill="none" stroke="#dc2626" stroke-width="3" stroke-linejoin="round"/>`;
+  out += `<circle cx="${6 + pts[0][0] * s}" cy="${6 + pts[0][1] * s}" r="5" fill="#16a34a"/><rect x="${2 + pts[pts.length - 1][0] * s}" y="${2 + pts[pts.length - 1][1] * s}" width="8" height="8" fill="${INK}"/>`;
+  return `<div style="text-align:center">${svg(12 + n * s, 12 + n * s, out)}<div style="font-weight:800;font-size:12px">${label}</div></div>`;
+}
+/** A maze of squares: # = rock, letters are labels. */
+const maze = (rows: string[], s = 34) => svg(rows[0].length * s + 6, rows.length * s + 6, rows.map((r, i) => [...r].map((k, j) =>
+  `<rect x="${3 + j * s}" y="${3 + i * s}" width="${s}" height="${s}" fill="${k === "#" ? "#57534e" : k === "S" ? "#bbf7d0" : k === "E" ? "#fde68a" : "#fff"}" stroke="${INK}" stroke-width="1.2"/>${k !== "#" && k !== "." ? txt(3 + j * s + s / 2, 3 + i * s + s / 2 + 5, k, 'font-size="15"') : ""}`).join("")).join(""));
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -962,6 +1040,147 @@ export const C4: Record<number, HQ[]> = {
         "- Option a: 6 × 5 = 30 (even). Everyone shakes hands with everyone else. ✓\n- Option b: 6 × 3 = 18 (even). Make two groups of 3; each child shakes hands with the 3 children in the other group. ✓\n" +
         "- Option c: 1 + 1 + 2 + 2 + 3 + 3 = 12 (even). For example, with children P, Q, R, S, T and U, the handshakes P–Q, P–R, P–S, Q–R, Q–T and S–U give P 3, Q 3, R 2, S 2, T 1 and U 1. ✓\n" +
         "- Option d: 3 + 3 + 3 + 3 + 3 + 2 = 17 (odd). This is impossible.\nSo, option d can never happen.",
+    },
+  ],
+  6: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "Four lines are drawn through the middles of the squares of this grid. Then some squares are painted black, which hides parts of the lines. The side of each small square is 1 cm. A line never goes back into a square it has already passed through.\n\nWhich line is the LONGEST, and how long is it?",
+      fig: hiddenLines(6, 7, [[0, 2], [0, 4], [2, 1], [2, 2], [2, 3], [3, 4], [5, 3], [4, 1]], [
+        ["red", [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [1, 6], [2, 6]]],
+        ["blue", [[1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [3, 4], [4, 4], [4, 5], [4, 6]]],
+        ["green", [[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5]]],
+        ["orange", [[3, 0], [4, 0], [4, 1], [4, 2], [4, 3], [3, 3]]],
+      ]),
+      options: ["Red, 8 cm", "Blue, 9 cm", "Red, 6 cm", "Blue, 5 cm"], answer: 1,
+      solution: "Going from the middle of one square to the middle of the next square is 1 cm, so count the steps of each line, including the steps hidden under black squares.\n" +
+        "Inside a black square a line goes from where it goes in to where it comes out: 1 cm for each black square it crosses (½ cm in, ½ cm out).\n" +
+        "- Red: 6 cm can be seen and it crosses 2 black squares → 6 + 2 = 8 cm\n- Blue: 5 cm can be seen and it crosses 4 black squares (3 in a row, then 1 more) → 5 + 4 = 9 cm\n" +
+        "- Green: 4 cm seen + 1 black square → 5 cm\n- Orange: 4 cm seen + 1 black square → 5 cm\n" +
+        "Red LOOKS longest, but blue has the most hidden length.\nSo, the blue line is the longest: 9 cm.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "The shape is made of square blocks. One block will be taken away, and the shape must stay in ONE piece.\n\nFor how many of the blocks would taking it away make the perimeter (the distance all around the outside) SMALLER?",
+      fig: letterBlocks([["P", 0, 0], ["T", 0, 1], ["S", 0, 2], ["V", 0, 3], ["W", 0, 4], ["U", 1, 1], ["Y", 1, 2], ["Q", 1, 3], ["X", 1, 4], ["L", 1, 5], ["R", 2, 1], ["Z", 2, 2], ["K", 2, 4], ["M", 3, 4]]),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "When a block is taken away, its outside sides are lost, but the sides it shared with its neighbours become new outside sides.\n" +
+        "- A block touching only 1 neighbour: 3 sides lost, 1 side gained → perimeter goes DOWN by 2.\n- A block touching 2 neighbours: 2 lost, 2 gained → no change.\n- A block touching 3 neighbours: 1 lost, 3 gained → perimeter goes UP by 2.\n" +
+        "Blocks touching only 1 neighbour: P (touches T), L (touches X) and M (touches K).\nTaking away any of these keeps the shape in one piece.\n" +
+        "W, R, Z and K touch 2 blocks (no change; taking away K also breaks the shape), and all the others touch 3 or 4 blocks (the perimeter grows).\nSo, 3 blocks make the perimeter smaller.",
+    },
+    {
+      for: 3, skill: "EVALUATION",
+      stem: "Riya wants to cycle from Home to School. The number on each road is its length in km.\n\nWhat is the length of the SHORTEST way from Home to School?",
+      fig: roadMap({ Home: [40, 115], A: [140, 30], B: [150, 115], C: [140, 200], D: [255, 40], E: [255, 170], School: [330, 105] },
+        [["Home", "A", 5], ["Home", "B", 7], ["Home", "C", 3], ["A", "D", 6], ["A", "B", 2], ["B", "E", 4], ["B", "D", 5], ["C", "E", 9], ["C", "B", 3], ["D", "School", 6], ["E", "School", 4], ["D", "E", 2]]),
+      options: ["14 km", "15 km", "16 km", "17 km"], answer: 0,
+      solution: "Work out the shortest distance from Home to each place, step by step.\n- C: 3 km (straight road).\n- B: straight road 7 km, but Home → C → B = 3 + 3 = 6 km. So, B is 6 km.\n- A: 5 km.\n" +
+        "- E: through B, 6 + 4 = 10 km; through C, 3 + 9 = 12 km. So, E is 10 km.\n- D: through B, 6 + 5 = 11 km; through A, 5 + 6 = 11 km; through E, 10 + 2 = 12 km. So, D is 11 km.\n" +
+        "- School: through E, 10 + 4 = 14 km; through D, 11 + 6 = 17 km.\n" +
+        "The shortest way is Home → C → B → E → School = 3 + 3 + 4 + 4 = 14 km. It uses 4 roads, but the 3-road way Home → B → E → School is longer (7 + 4 + 4 = 15 km).\nSo, the shortest way is 14 km.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "Each box has a red, a blue and a green line drawn on dots. The gap between two dots next to each other is 1 unit.\n\nIn how many boxes is the LONGEST line exactly as long as the other two lines put together?",
+      fig: row([
+        dotLines([[0, 1, 2, "h", "red"], [6, 1, 3, "v", "blue"], [0, 5, 5, "h", "green"]], "Box 1"),
+        dotLines([[0, 0, 4, "v", "red"], [1, 6, 5, "h", "blue"], [2, 1, 2, "h", "green"]], "Box 2"),
+        dotLines([[1, 1, 5, "h", "red"], [0, 2, 4, "v", "blue"], [6, 3, 1, "v", "green"]], "Box 3"),
+        dotLines([[0, 6, 6, "h", "red"], [1, 0, 3, "v", "blue"], [4, 1, 3, "v", "green"]], "Box 4"),
+        dotLines([[6, 0, 5, "v", "red"], [0, 1, 2, "h", "blue"], [2, 4, 2, "h", "green"]], "Box 5"),
+        dotLines([[0, 0, 6, "h", "red"], [1, 2, 4, "v", "blue"], [3, 4, 3, "h", "green"]], "Box 6"),
+      ], 8),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Count the gaps along each line (count gaps, not dots), then check if the longest = the sum of the other two.\n" +
+        "- Box 1: 2, 3, 5 → 2 + 3 = 5 ✓\n- Box 2: 4, 5, 2 → 4 + 2 = 6, not 5 ✗\n- Box 3: 5, 4, 1 → 4 + 1 = 5 ✓\n" +
+        "- Box 4: 6, 3, 3 → 3 + 3 = 6 ✓\n- Box 5: 5, 2, 2 → 2 + 2 = 4, not 5 ✗\n- Box 6: 6, 4, 3 → 4 + 3 = 7, not 6 ✗\nSo, 3 boxes (1, 3 and 4) follow the rule.",
+    },
+    {
+      for: 5, skill: "PATTERN",
+      stem: "Each group has four lines drawn on dots. The gap between two dots next to each other is 1 unit.\n\nIn which group can the lines be put in order so that each line is exactly 1 unit longer than the line before it?",
+      fig: row([
+        dotLines([[0, 3, 2, "v", "purple"], [2, 1, 5, "v", "purple"], [4, 4, 3, "v", "purple"], [6, 0, 4, "v", "purple"]], "Group A", 7, 8),
+        dotLines([[0, 2, 3, "v", "purple"], [2, 0, 5, "v", "purple"], [4, 1, 4, "v", "purple"], [6, 0, 7, "v", "purple"]], "Group B", 7, 8),
+        dotLines([[0, 1, 6, "v", "purple"], [2, 3, 4, "v", "purple"], [4, 0, 5, "v", "purple"], [6, 2, 4, "v", "purple"]], "Group C", 7, 8),
+        dotLines([[0, 4, 3, "v", "purple"], [2, 2, 1, "v", "purple"], [4, 2, 5, "v", "purple"], [6, 3, 2, "v", "purple"]], "Group D", 7, 8),
+      ], 10),
+      options: ["Group A", "Group B", "Group C", "Group D"], answer: 0,
+      solution: "The lines do not start at the same level, so count the gaps of each line instead of looking at where the tops are.\n" +
+        "- Group A: 2, 5, 3, 4 → in order 2, 3, 4, 5 ✓\n- Group B: 3, 5, 4, 7 → 3, 4, 5, 7 (6 is missing) ✗\n" +
+        "- Group C: 6, 4, 5, 4 → two lines are 4 units ✗\n- Group D: 3, 1, 5, 2 → 1, 2, 3, 5 (4 is missing) ✗\nSo, Group A is correct.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "Nine blue bars stand on grey steps of different heights.\n\nWhich bar has a LENGTH that no other bar has?",
+      fig: stepBars([["A", 0, 3], ["B", 2, 5], ["C", 1, 4], ["D", 3, 2], ["E", 0, 5], ["F", 2, 3], ["G", 1, 6], ["H", 0, 4], ["I", 4, 2]]),
+      options: ["A", "G", "H", "I"], answer: 1,
+      solution: "Measure only the blue part of each bar (count its squares); do not count the grey step under it.\n" +
+        "- A 3, B 5, C 4, D 2, E 5, F 3, G 6, H 4, I 2\n" +
+        "Pairs with the same length: A and F (3), B and E (5), C and H (4), D and I (2).\nOnly G (6) has no partner.\n" +
+        "(Looking at the tops instead gives a wrong answer: the tops of A, H and I are at heights no other bar reaches.)\nSo, bar G is correct.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "Each symbol has a bar. The bars do not start at the same place.\n\nWhich order puts the symbols from the SHORTEST bar to the LONGEST bar?",
+      fig: symbolBars([["★", 3, 5], ["●", 0, 3], ["▲", 1, 6], ["■", 6, 2], ["♥", 2, 4]]),
+      options: ["■ ● ♥ ★ ▲", "● ♥ ▲ ★ ■", "■ ♥ ● ★ ▲", "● ■ ♥ ▲ ★"], answer: 0,
+      solution: "Count the squares in each bar from where it starts to where it ends.\n- ★: 5\n- ●: 3\n- ▲: 6\n- ■: 2\n- ♥: 4\n" +
+        "Shortest to longest: ■ (2), ● (3), ♥ (4), ★ (5), ▲ (6).\nOption b orders the bars by where they END, which is not the same as their length.\nSo, option a is correct.",
+    },
+    {
+      for: 8, skill: "EVALUATION",
+      stem: "Three ants walk along the lines of these grids from the green dot to the black square. Each side of a small square is 1 block.\nAnt A takes 2 minutes, Ant B takes 3 minutes and Ant C takes 4 minutes. Each ant walks at the same speed all the way.\n\nWhich ant walks the most blocks in ONE minute?",
+      fig: row([
+        antWalk([[0, 6], [0, 2], [4, 2], [4, 0], [6, 0]], "Ant A: 2 minutes"),
+        antWalk([[0, 0], [6, 0], [6, 2], [0, 2], [0, 4], [5, 4]], "Ant B: 3 minutes"),
+        antWalk([[0, 0], [0, 6], [2, 6], [2, 0], [4, 0], [4, 6], [6, 6]], "Ant C: 4 minutes"),
+      ], 16),
+      options: ["Ant A", "Ant B", "Ant C", "Ant A and Ant C are equally the fastest"], answer: 1,
+      solution: "First find the length of each walk, then share it equally among the minutes.\n" +
+        "- Ant A: 4 + 4 + 2 + 2 = 12 blocks in 2 minutes → 12 ÷ 2 = 6 blocks each minute\n- Ant B: 6 + 2 + 6 + 2 + 5 = 21 blocks in 3 minutes → 21 ÷ 3 = 7 blocks each minute\n" +
+        "- Ant C: 6 + 2 + 6 + 2 + 6 + 2 = 24 blocks in 4 minutes → 24 ÷ 4 = 6 blocks each minute\n" +
+        "Ant C walks the longest path, but it also takes the longest time.\nSo, Ant B is the fastest.",
+    },
+    {
+      for: 9, skill: "ALGORITHMIC",
+      stem: "A mouse starts at S and wants to reach the cheese at E. It moves one square at a time, up, down, left or right, and cannot enter the dark rock squares.\n\nWhich lettered square is on EVERY shortest path from S to E?",
+      fig: maze(["S..#..", ".#.A.#", ".#B##.", "...C..", "#D#.#E"]),
+      options: ["A", "B", "C", "D"], answer: 2,
+      solution: "Find the shortest paths first.\n- From the top row, the right side is a dead end: below A and the squares next to it are rocks, so the mouse must come down to the fourth row.\n" +
+        "- Way 1: right 2, down 3 (through B), right 3, down 1 → 9 moves.\n- Way 2: down 3, right 5, down 1 → also 9 moves; it does not pass B.\n" +
+        "- Both ways go through C: the rock above C and the dead end below it make the fourth row the only way from the left side to E, and C is in that row.\n" +
+        "- A is in the dead end and D is below the fourth row, so neither is on a shortest path.\nB is on only ONE of the two shortest paths.\nSo, C is on every shortest path.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "A rectangle of paper is 12 cm long and 8 cm wide. It is cut along the two dotted lines into 3 equal strips.\n\nWhat is the TOTAL of the perimeters of the 3 strips?",
+      fig: svg(290, 190, `<rect x="20" y="20" width="216" height="144" fill="#fde68a" stroke="${INK}" stroke-width="2"/>${ln(92, 20, 92, 164, 'stroke-dasharray="6 4"')}${ln(164, 20, 164, 164, 'stroke-dasharray="6 4"')}${txt(128, 14, "12 cm")}${txt(262, 96, "8 cm")}${txt(128, 182, "✂ cut on the dotted lines", 'font-size="11"')}`),
+      options: ["40 cm", "56 cm", "72 cm", "80 cm"], answer: 2,
+      solution: "Each strip is 12 ÷ 3 = 4 cm wide and 8 cm long.\n- Perimeter of one strip: 4 + 8 + 4 + 8 = 24 cm\n- Total for 3 strips: 3 × 24 = 72 cm\n" +
+        "Check another way: the big rectangle's perimeter is 12 + 8 + 12 + 8 = 40 cm. Each cut makes two NEW edges of 8 cm, so 2 cuts add 4 × 8 = 32 cm. 40 + 32 = 72 cm.\nSo, the total is 72 cm.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "A ribbon is 2 m 40 cm long. Meera cuts it into pieces that are each 30 cm long.\n\nHow many cuts does she make?",
+      options: ["6", "7", "8", "9"], answer: 1,
+      solution: "- 2 m 40 cm = 200 cm + 40 cm = 240 cm\n- Number of pieces: 240 ÷ 30 = 8 pieces\n- The last piece needs no cut of its own: 8 pieces need 8 − 1 = 7 cuts.\nSo, Meera makes 7 cuts.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "A snail is at the bottom of a wall 10 m high. Every day it climbs up 3 m, and every night it slides down 2 m.\n\nOn which day does it first reach the top of the wall?",
+      options: ["Day 7", "Day 8", "Day 9", "Day 10"], answer: 1,
+      solution: "Each full day and night, the snail goes up 3 − 2 = 1 m.\n- After 7 days and 7 nights it is 7 m up.\n- On Day 8 it climbs 3 m: 7 + 3 = 10 m. It reaches the top before night comes, so it does not slide back.\n" +
+        "(Answering Day 10 forgets that the last climb has no slide after it.)\nSo, it reaches the top on Day 8.",
+    },
+    {
+      for: "P", skill: "EVALUATION",
+      stem: "Asha, Ravi, Meena and Kabir each ran one lap of a track, starting at different times.\n- Ravi started after Asha but before Meena.\n- Kabir started last.\n- Kabir finished first.\n- Asha finished after Meena but before Ravi.\n\nWho surely took MORE time than Meena?",
+      options: ["Only Ravi", "Only Asha", "Both Asha and Ravi", "Asha, Ravi and Kabir"], answer: 2,
+      solution: "Starting order: Asha, Ravi, Meena, Kabir.\nFinishing order: Kabir, Meena, Asha, Ravi.\n" +
+        "A runner surely took more time than Meena if they started BEFORE her and finished AFTER her.\n" +
+        "- Asha: started 1st (before Meena) and finished 3rd (after Meena) → more time ✓\n- Ravi: started 2nd (before Meena) and finished 4th (after Meena) → more time ✓\n" +
+        "- Kabir: started after Meena and finished before her → less time ✗\nSo, both Asha and Ravi surely took more time than Meena.",
     },
   ],
 };
