@@ -3,5 +3,6 @@ import type { HQ } from "./types";
 import { C3 } from "./c3";
 import { C4 } from "./c4";
 import { C5 } from "./c5";
+import { C6 } from "./c6";
 
-export const HARDER: Record<number, Record<number, HQ[]>> = { 3: C3, 4: C4, 5: C5 };
+export const HARDER: Record<number, Record<number, HQ[]>> = { 3: C3, 4: C4, 5: C5, 6: C6 };
