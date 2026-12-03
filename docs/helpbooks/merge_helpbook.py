@@ -97,7 +97,7 @@ def overlay(w, h, number, with_footer_text, badge=False, footer=None):
     if with_footer_text:
         c.drawString(STYLE["footer_x"], baseline, footer or FOOTER)
     if badge:
-        text = ("NEW in this edition: Challenge questions a step above the CBSE Handbook, plus all CBSE questions with solutions" if harder_dir else
+        text = ("NEW in this edition: Practice Questions a step above the CBSE Handbook, plus all CBSE questions with solutions" if harder_dir else
                 "NEW in this edition: CBSE handbook questions with Teacher Handbook solutions in every chapter" if cbse_dir else
                 ("NEW in this edition: 'Learn it' theory, all the CBSE Handbook questions with worked solutions, and an AI part" if cls >= 6
                  else "NEW in this edition: 'Learn it' theory and all the CBSE Handbook questions with worked solutions") if practice_dir
