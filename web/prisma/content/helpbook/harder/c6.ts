@@ -119,6 +119,11 @@ const poly6 = (rows: string[], s = 16) => grid(rows.map((r) => [...r].map((k) =>
 const PIECE: Record<string, string[]> = { L: ["X.", "X.", "XX"], T: ["XXX", ".X."], S: [".XX", "XX."], O: ["XX", "XX"], P5: ["XX", "XX", "X."], V: ["X.", "XX"] };
 const pieces10 = (ks: string[]) => row(ks.map((k) => poly6(PIECE[k], 14)), 8);
 
+// ---------- Chapter 7 helpers ----------
+const shGrid7 = (R: number, C: number, sh: number[]) => grid(Array.from({ length: R }, (_, r) => Array.from({ length: C }, (_, c) => (sh.includes(r * C + c) ? "#f97316" : "#fff"))), 18);
+/** A bar split into n equal pieces. */
+const bar7 = (n: number, col: string, label: string) => lab(svg(244, 30, Array.from({ length: n }, (_, i) => `<rect x="${2 + (i * 240) / n}" y="2" width="${240 / n}" height="26" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`).join("")), label);
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -767,6 +772,102 @@ export const C6: Record<number, HQ[]> = {
       solution: "- The cell after 13 must add to 13 and stay below 17, so it is 1 or 3 (13 + 7 = 20 ✗, 13 + 9 = 22 ✗).\n- The cell before 13 also must be 1 or 3. So 1 and 3 go on the two sides of 13.\n" +
         "- The last cell then holds 7 or 9 next to 1 or 3. 3 + 7 = 10 ✓, 3 + 9 = 12 ✓, 1 + 9 = 10 ✓, 1 + 7 = 8 ✗.\n- A is next to 8 and holds 7 or 9: 8 + 9 = 17 is not less than 17 ✗, so A = 7 (8 + 7 = 15 ✓).\n" +
         "- Then the last cell is 9, so the cell before it must be 1 (1 + 9 = 10 ✓), and the cell after A is 3 (7 + 3 = 10 ✓, 3 + 13 = 16 ✓).\nFinal: 8, 7, 3, 13, 1, 9. So, A = 7.",
+    },
+  ],
+  7: [
+    {
+      for: 1, skill: "ALGORITHMIC",
+      stem: "Aashay's marks in four subjects are:\nDance: 17/20, Maths: 33/40, Science: 42/50, Art: 21/24\n\nArrange the subjects from his BEST to his WORST performance.",
+      options: ["Dance – Art – Science – Maths", "Art – Dance – Science – Maths", "Art – Science – Dance – Maths", "Science – Art – Dance – Maths"], answer: 1,
+      solution: "Change every mark to marks out of 100 (a percentage):\n- Dance: 17/20 = 85/100\n- Maths: 33/40 = 82.5/100\n- Science: 42/50 = 84/100\n- Art: 21/24 = 7/8 = 87.5/100\n" +
+        "From best to worst: Art (87.5), Dance (85), Science (84), Maths (82.5).",
+    },
+    {
+      for: 2, skill: "PATTERN",
+      stem: "Each grid is matched with a fraction using the same rule.\n\nWhat will come in place of \"?\"",
+      fig: row([lab(shGrid7(3, 3, [0, 2, 4, 8]), "4/5"), lab(shGrid7(3, 4, [0, 5, 6, 11]), "1/2"), lab(shGrid7(4, 4, [0, 3, 5, 10, 12, 15]), "3/5"), lab(shGrid7(4, 5, [0, 2, 4, 6, 8, 12, 15, 19]), "?")], 18),
+      options: ["2/5", "8/20", "2/3", "3/5"], answer: 2,
+      solution: "Count the shaded and unshaded cells in each grid:\n- Grid 1: 4 shaded, 5 unshaded → 4/5 ✓\n- Grid 2: 4 shaded, 8 unshaded → 4/8 = 1/2 ✓\n- Grid 3: 6 shaded, 10 unshaded → 6/10 = 3/5 ✓\n" +
+        "Rule: shaded ÷ unshaded, in its simplest form. (It is NOT shaded ÷ total: grid 1 would be 4/9.)\n- Grid 4: 8 shaded, 12 unshaded → 8/12 = 2/3.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Arrange these fractions in ascending order: 7/12, 5/8, 2/3, 11/18, 3/4\n\nWhich option lies BETWEEN the 2nd and the 3rd fractions of the arrangement?",
+      options: ["3/5", "13/21", "7/11", "9/14"], answer: 1,
+      solution: "Use the common denominator 72: 7/12 = 42/72, 5/8 = 45/72, 2/3 = 48/72, 11/18 = 44/72, 3/4 = 54/72.\nAscending: 7/12, 11/18, 5/8, 2/3, 3/4. The 2nd is 11/18 and the 3rd is 5/8.\n" +
+        "Compare each option with 11/18 and 5/8 (cross-multiply):\n- 3/5: 3 × 18 = 54 < 5 × 11 = 55, so 3/5 < 11/18 ✗\n- 13/21: 13 × 18 = 234 > 21 × 11 = 231, so 13/21 > 11/18; and 13 × 8 = 104 < 21 × 5 = 105, so 13/21 < 5/8 ✓\n" +
+        "- 7/11: 7 × 8 = 56 > 11 × 5 = 55, so 7/11 > 5/8 ✗\n- 9/14: 9 × 8 = 72 > 14 × 5 = 70, so 9/14 > 5/8 ✗\nSo, 13/21 lies between them.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Two operations (from +, −, × and ÷) are placed at P and Q:\n(3/4  P  2/3)  Q  1/3 = 3/2\n\nWhich operations make the statement true?",
+      options: ["P = ÷, Q = ×", "P = ×, Q = ÷", "P = +, Q = −", "P = ×, Q = +"], answer: 1,
+      solution: "Test each option, working out the bracket first:\n- ÷ then ×: 3/4 ÷ 2/3 = 3/4 × 3/2 = 9/8; 9/8 × 1/3 = 3/8 ✗\n- × then ÷: 3/4 × 2/3 = 6/12 = 1/2; 1/2 ÷ 1/3 = 1/2 × 3 = 3/2 ✓\n" +
+        "- + then −: 3/4 + 2/3 = 17/12; 17/12 − 1/3 = 13/12 ✗\n- × then +: 1/2 + 1/3 = 5/6 ✗\nSo, P is × and Q is ÷.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "A class has 48 students, and 3/8 of them are boys. Of the girls, 2/5 like singing and 3/5 like dancing. 6 girls like neither singing nor dancing.\n\nWhat fraction of the WHOLE CLASS are girls who like BOTH singing and dancing?",
+      options: ["1/5", "1/8", "1/6", "1/10"], answer: 1,
+      solution: "- Boys = 3/8 × 48 = 18, so girls = 48 − 18 = 30.\n- Singing: 2/5 × 30 = 12 girls. Dancing: 3/5 × 30 = 18 girls.\n- Girls who like at least one activity = 30 − 6 = 24.\n" +
+        "- 12 + 18 = 30 counts the girls who like both twice, so both = 30 − 24 = 6 girls.\nFraction of the whole class = 6/48 = 1/8.\n(6/30 = 1/5 is the fraction of the GIRLS, not of the class.)",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "Tim has some sons, some daughters and 34 grandchildren.\n- 3/5 of his children are sons.\n- Each of his sons has 2 sons and 1 daughter.\n- Each of his daughters has 1 son and 3 daughters.\n\nHow many GRANDDAUGHTERS does Tim have?",
+      options: ["12", "16", "18", "20"], answer: 2,
+      solution: "3/5 of the children are sons, so for every 3 sons there are 2 daughters.\nOne group of 3 sons and 2 daughters gives 3 × 3 + 2 × 4 = 9 + 8 = 17 grandchildren.\n34 ÷ 17 = 2 groups, so Tim has 6 sons and 4 daughters.\n" +
+        "Granddaughters:\n- From sons: 6 × 1 = 6\n- From daughters: 4 × 3 = 12\nTotal = 6 + 12 = 18 granddaughters.",
+    },
+    {
+      for: 7, skill: "PATTERN",
+      stem: "Look at the series: 2/3, 5/6, 1, 7/6, 4/3, …\n\nWhich of the following statements is DEFINITELY true?",
+      options: ["The 10th term is 2", "The sum of the 4th and 6th terms is 5/2", "The 15th term is 3", "The difference between the 12th and 4th terms is 3/2"], answer: 2,
+      solution: "Write every term with denominator 6: 4/6, 5/6, 6/6, 7/6, 8/6, … Each term goes up by 1/6, and term n = (n + 3)/6.\n- 10th term = 13/6, not 2 ✗\n" +
+        "- 4th + 6th = 7/6 + 9/6 = 16/6 = 8/3, not 5/2 ✗\n- 15th term = 18/6 = 3 ✓\n- 12th − 4th = 15/6 − 7/6 = 8/6 = 4/3, not 3/2 ✗\nSo, the 15th term is 3.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Aman and Samarth take the same exam and both attempt every question.\n- Aman: \"1/4 of my answers were wrong.\"\n- Samarth: \"9 of my answers were wrong.\"\n- Together, they got 4/5 of all their answers right.\n\nHow many questions did Aman get right?",
+      options: ["15", "45", "51", "40"], answer: 1,
+      solution: "Let the exam have N questions. Together they answered 2N questions, and 1/5 of them were wrong: 2N ÷ 5.\nWrong answers: Aman N/4 + Samarth 9 = 2N/5.\n" +
+        "Try values of N that are multiples of 4 and 5 (so both fractions are whole): N = 20 → 5 + 9 = 14 but 2N/5 = 8 ✗; N = 40 → 10 + 9 = 19 vs 16 ✗; N = 60 → 15 + 9 = 24 vs 24 ✓\n" +
+        "So, N = 60. Aman got 1/4 × 60 = 15 wrong and 60 − 15 = 45 right.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Raju's age is 3/4 of his brother's age, and his sister's age is 2/3 of Raju's age. One of the three is 24 years old.\n\nWhich of these CANNOT be the brother's age?",
+      options: ["32 years", "48 years", "24 years", "36 years"], answer: 3,
+      solution: "Try each person as the 24-year-old:\n- Brother 24: Raju = 3/4 × 24 = 18, sister = 2/3 × 18 = 12 ✓\n- Raju 24: brother = 24 × 4/3 = 32, sister = 16 ✓\n- Sister 24: Raju = 24 × 3/2 = 36, brother = 36 × 4/3 = 48 ✓\n" +
+        "The brother can be 24, 32 or 48 years old, but not 36.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Three bars of chocolate of the same size are cut into equal pieces: Blue into 6, Yellow into 8, and Green into 12.\n\nWhich statement is correct?",
+      fig: `<div style="display:flex;flex-direction:column;gap:6px;align-items:center">${bar7(6, "#93c5fd", "Blue")}${bar7(8, "#fde68a", "Yellow")}${bar7(12, "#86efac", "Green")}</div>`,
+      options: ["3 Yellow pieces = 4 Green pieces", "1 Blue + 1 Yellow = 3 Green pieces", "2 Blue + 2 Green = 4 Yellow pieces", "5 Green pieces = 3 Yellow pieces"], answer: 2,
+      solution: "Use 24ths of a bar: a Blue piece = 1/6 = 4/24, a Yellow piece = 1/8 = 3/24, a Green piece = 1/12 = 2/24.\n" +
+        "- 3 Yellow = 9/24, 4 Green = 8/24 ✗\n- 1 Blue + 1 Yellow = 7/24, 3 Green = 6/24 ✗\n- 2 Blue + 2 Green = 8/24 + 4/24 = 12/24; 4 Yellow = 12/24 ✓\n- 5 Green = 10/24, 3 Yellow = 9/24 ✗",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Riya spends 1/3 of her money on books and then 1/4 of the REMAINING money on food. She has Rs. 300 left.\n\nHow much money did she have at first?",
+      options: ["Rs. 900", "Rs. 600", "Rs. 1200", "Rs. 720"], answer: 1,
+      solution: "After books, 2/3 of the money is left. She spends 1/4 of that, so 3/4 of it is left.\nMoney left = 3/4 × 2/3 = 1/2 of the money at first.\n1/2 of the money = Rs. 300, so she had Rs. 600.\nCheck: books 200, left 400; food 100, left 300 ✓",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "Which of these fractions is CLOSEST to 1/2?",
+      options: ["5/11", "7/13", "9/17", "4/9"], answer: 2,
+      solution: "Find how far each fraction is from 1/2:\n- 5/11: 1/2 − 5/11 = 11/22 − 10/22 = 1/22\n- 7/13: 7/13 − 1/2 = 14/26 − 13/26 = 1/26\n- 9/17: 9/17 − 1/2 = 18/34 − 17/34 = 1/34\n- 4/9: 1/2 − 4/9 = 9/18 − 8/18 = 1/18\n" +
+        "The smallest gap is 1/34, so 9/17 is closest to 1/2.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "A lies on Mondays, Thursdays and Saturdays, and tells the truth on other days. B lies on Tuesdays, Thursdays and Sundays, and tells the truth on other days.\nToday, A says to C: \"Yesterday, I was lying.\" B also says to C: \"Yesterday, I was lying.\"\nA LIED to C and B told the TRUTH.\n\nWhich day is today?",
+      options: ["Wednesday", "Monday", "Friday", "Saturday"], answer: 1,
+      solution: "B told the truth, so today is a truth day for B, and B really lied yesterday.\nB's lying days are Tuesday, Thursday and Sunday, so today is the day after one of them: Wednesday, Friday or Monday. All three are truth days for B ✓\n" +
+        "A lied, so today is one of A's lying days (Monday, Thursday, Saturday), and the statement is false: A told the truth yesterday.\n- Wednesday and Friday are truth days for A ✗\n- Monday: a lying day for A ✓, and yesterday (Sunday) A told the truth ✓\nSo, today is Monday.",
     },
   ],
 };
