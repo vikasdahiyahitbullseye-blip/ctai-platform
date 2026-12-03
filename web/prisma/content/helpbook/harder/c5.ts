@@ -54,6 +54,25 @@ const trees5 = () => unitBars(TREES5.map((h, i) => [String(i + 1), h, "#4ade80"]
 const KEY5: Record<string, [Shape, string]> = { 1: ["circle", "#ef4444"], 2: ["square", "#ef4444"], 3: ["triangle", "#ef4444"], 4: ["circle", "#3b82f6"], 5: ["square", "#3b82f6"], 6: ["triangle", "#3b82f6"], 7: ["circle", "#22c55e"], 8: ["square", "#22c55e"], 9: ["triangle", "#22c55e"] };
 const keyShape = (d: string, size = 26) => shape(KEY5[d][0], { fill: true, colour: KEY5[d][1], size });
 
+// ---------- Chapter 6 helpers ----------
+function prodWeb() {
+  const P: Record<string, [number, number]> = { A: [120, 30], B: [40, 160], C: [200, 160], D: [330, 160] };
+  const sq = (x: number, y: number, v: number) => `<rect x="${x - 18}" y="${y - 15}" width="36" height="30" fill="#fef3c7" stroke="${INK}" stroke-width="1.8"/>` + txt(x, y + 5, v, 'font-size="14"');
+  let out = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]].map(([a, b]) => `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${INK}" stroke-width="1.8"/>`).join("");
+  out += sq(80, 95, 18) + sq(160, 95, 12) + sq(120, 160, 24) + sq(265, 160, 20);
+  for (const [k, [x, y]] of Object.entries(P)) out += `<circle cx="${x}" cy="${y}" r="17" fill="#dbeafe" stroke="${INK}" stroke-width="1.8"/>` + txt(x, y + 5, k, 'font-size="14"');
+  return svg(360, 190, out);
+}
+const multBoxes = () => `<div style="display:inline-block;text-align:right;font-size:22px;font-weight:800;line-height:1.5">${["", "×"].map((op, r) => `<div>${op} ${[0, 1].map((c) => `<span class="hsq" style="width:34px;height:34px;${r === 0 && c === 1 ? "background:#fecaca;border-color:#dc2626" : ""}"></span>`).join(" ")}</div>`).join("")}<div style="border-top:3px solid ${INK}">2241</div></div>`;
+type Pc = [Shape, string, number];
+const BOX6: Record<string, [Pc, Pc]> = {
+  A: [["circle", "#ef4444", 34], ["circle", "#ef4444", 20]], B: [["square", "#3b82f6", 34], ["square", "#ef4444", 34]],
+  C: [["triangle", "#22c55e", 20], ["circle", "#22c55e", 34]], D: [["triangle", "#3b82f6", 20], ["triangle", "#ef4444", 20]],
+  E: [["square", "#22c55e", 34], ["square", "#ef4444", 20]], F: [["circle", "#3b82f6", 34], ["circle", "#eab308", 20]],
+  G: [["diamond", "#ef4444", 20], ["triangle", "#3b82f6", 20]], H: [["triangle", "#eab308", 34], ["triangle", "#22c55e", 20]],
+};
+const boxes6 = () => `<div style="display:grid;grid-template-columns:repeat(4,auto);gap:10px;justify-content:center">${Object.entries(BOX6).map(([k, ps]) => `<div style="border:2px solid ${INK};border-radius:8px;padding:6px 10px;text-align:center"><div style="font-weight:800;font-size:13px">${k}</div><div style="display:flex;gap:8px;align-items:flex-end;justify-content:center;height:40px">${ps.map(([sh, c, z]) => shape(sh, { fill: true, colour: c, size: z })).join("")}</div></div>`).join("")}</div>`;
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -551,6 +570,102 @@ export const C5: Record<number, HQ[]> = {
       options: ["627", "736", "726", "637"], answer: 1,
       solution: "Step 1: read each symbol from the chart (left to right).\n- Blue triangle → 6\n- Red square → 2\n- Green circle → 7\nSymbols read 6, 2, 7.\n" +
         "Step 2: read from RIGHT to LEFT → 7, 2, 6.\nStep 3: add 1 to the middle digit → 7, 3, 6.\nSo, the real code is 736.",
+    },
+  ],
+  6: [
+    {
+      for: 1, skill: "ALGORITHMIC",
+      stem: "A mason has 120 bricks in a row. He puts them in groups of 15 and removes 4 bricks from EVERY group. He then puts all the bricks that are left into new groups of 11.\n\nHow many new groups does he make?",
+      options: ["6", "7", "9", "8"], answer: 3,
+      solution: "- Groups of 15: 120 ÷ 15 = 8 groups.\n- Bricks removed: 8 × 4 = 32 → bricks left: 120 − 32 = 88.\n- New groups of 11: 88 ÷ 11 = 8.\nSo, he makes 8 new groups.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "A carton can hold EITHER 6 boxes of type A, OR 10 boxes of type B, OR 15 boxes of type C (only one type in a carton). 71 boxes were sent, and every carton was full.\n\nWhat is the MINIMUM number of cartons used?",
+      options: ["5", "6", "7", "8"], answer: 1,
+      solution: "- 6 and 10 are even, so A and B cartons always hold an even number of boxes. 71 is odd, so there must be an ODD number of C cartons (1, 3 or 5).\n" +
+        "- 5 C cartons = 75 boxes, more than 71 ✗\n- 3 C cartons = 45 → 26 left = 6 + 10 + 10 → 1 A + 2 B → total 3 + 3 = 6 cartons\n" +
+        "- 1 C carton = 15 → 56 left = 6 + 10 × 5 (6 cartons) or 6 × 6 + 10 × 2 (8 cartons) → total 7 or 9\nThe smallest total is 6.\nSo, the minimum is 6 cartons.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "10 teams are split into 2 pools of 5. In each pool, every team plays every other team ONCE. The top 2 teams of each pool play in 2 semi-finals. The semi-final winners play the final, and the semi-final losers play a match for 3rd place.\n\nHow many matches are played in all?",
+      options: ["22", "23", "24", "25"], answer: 2,
+      solution: "- One pool of 5 teams (A, B, C, D, E): A plays 4, B plays 3 new teams, C 2, D 1 → 4 + 3 + 2 + 1 = 10 matches.\n- Two pools: 10 + 10 = 20 matches.\n" +
+        "- Semi-finals: 2, final: 1, 3rd-place match: 1 → 4 matches.\n- Total: 20 + 4 = 24.\nSo, 24 matches are played.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "A test has two sections, marked as shown. Raj attempted 31 of the 35 questions and got 5 of them wrong.\n\nWhat is the MAXIMUM score Raj could get?",
+      fig: dataTable([["Section", "Questions", "Correct", "Wrong", "Not attempted"], ["A", "20", "+3", "−1", "0"], ["B", "15", "+4", "−2", "−1"]]),
+      options: ["88", "84", "80", "92"], answer: 0,
+      solution: "Raj left 35 − 31 = 4 questions. To score the most:\n- Leaving a question: 0 in A, −1 in B → leave all 4 in Section A.\n" +
+        "- A wrong answer instead of a right one loses 3 + 1 = 4 marks in A, but 4 + 2 = 6 marks in B → put all 5 wrong answers in Section A.\n" +
+        "Section A: 20 − 4 − 5 = 11 correct → 11 × 3 − 5 × 1 = 33 − 5 = 28\nSection B: all 15 correct → 15 × 4 = 60\nTotal: 28 + 60 = 88\nSo, the maximum is 88.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "60 kg of goods must go to a place 12 km away. All loads must be the SAME size: 10 kg, 20 kg or 30 kg. Each courier charges Rs 20 per hour, including the empty trip back after EVERY delivery.\nSpeeds: empty 12 km/h; with 10 kg 6 km/h; with 20 kg 4 km/h; with 30 kg 2 km/h.\n\nWhat is the LEAST total cost?",
+      options: ["Rs 220", "Rs 280", "Rs 240", "Rs 360"], answer: 2,
+      solution: "Every trip: loaded there + empty back (12 km ÷ 12 km/h = 1 hour).\n- 10 kg loads: 6 trips × (12 ÷ 6 = 2 h + 1 h) = 6 × 3 = 18 h → 18 × 20 = Rs 360\n" +
+        "- 20 kg loads: 3 trips × (12 ÷ 4 = 3 h + 1 h) = 3 × 4 = 12 h → Rs 240\n- 30 kg loads: 2 trips × (12 ÷ 2 = 6 h + 1 h) = 2 × 7 = 14 h → Rs 280\nThe least is Rs 240 (20 kg loads).",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "A theatre has rows A to G and seats numbered 1 to 8 in every row. Rows C and F are empty, and seats 2, 5 and 8 are empty in every row. All other seats are sold. Tickets in rows A and B cost Rs 200; all other tickets cost Rs 150.\n\nHow much money was collected?",
+      options: ["Rs 4250", "Rs 4500", "Rs 4000", "Rs 4750"], answer: 0,
+      solution: "- Rows with sold seats: A, B, D, E, G (C and F are empty).\n- Seats sold in each such row: 8 − 3 = 5 (seats 1, 3, 4, 6, 7).\n" +
+        "- Rows A, B: 2 × 5 = 10 seats × Rs 200 = Rs 2000\n- Rows D, E, G: 3 × 5 = 15 seats × Rs 150 = Rs 2250\n- Total: 2000 + 2250 = Rs 4250",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "The number in each square is the PRODUCT of the two numbers in the circles it joins.\n\nWhat is B + D?",
+      fig: prodWeb(),
+      options: ["9", "10", "13", "11"], answer: 3,
+      solution: "A × B = 18, A × C = 12, B × C = 24, C × D = 20.\n- A divides both 18 and 12, so A is 1, 2, 3 or 6. Check B × C each time:\n" +
+        "- A = 1: B = 18, C = 12 → 216 ✗\n- A = 2: B = 9, C = 6 → 54 ✗\n- A = 3: B = 6, C = 4 → 24 ✓\n- A = 6: B = 3, C = 2 → 6 ✗\n- So, A = 3, B = 6, C = 4, and D = 20 ÷ 4 = 5.\nB + D = 6 + 5 = 11.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Place 2, 3, 7 and 8 in the four boxes (each once) so that the multiplication is correct. The top number is LARGER than the bottom number.\n\nWhich digit goes in the RED box?",
+      fig: multBoxes(),
+      options: ["2", "7", "3", "8"], answer: 2,
+      solution: "Step 1: Look at the ones digit of 2241, which is 1.\n- Products of two of the digits: 2 × 3 = 6, 2 × 7 = 14, 2 × 8 = 16, 3 × 7 = 21, 3 × 8 = 24, 7 × 8 = 56.\n- Only 3 × 7 = 21 ends in 1, so the ONES boxes hold 3 and 7, and the TENS boxes hold 2 and 8.\n" +
+        "Step 2: Try the options: 23 × 87 = 2001 ✗, 27 × 83 = 2241 ✓\nStep 3: The larger number goes on top: 83 × 27. The red box (ones digit of the top number) is 3.",
+    },
+    {
+      for: 9, skill: "ALGORITHMIC",
+      stem: "A hall has 6 desks in every row. First, the last TWO rows are removed. Then 2 desks are added to every remaining row. Now the total number of desks is one of these: 36, 42, 48 or 54.\n\nHow many rows were there at the START?",
+      options: ["6", "7", "8", "9"], answer: 2,
+      solution: "- After the changes, every row has 6 + 2 = 8 desks, so the total must be a multiple of 8.\n- 36 ✗, 42 ✗, 48 = 8 × 6 ✓, 54 ✗\n- So, 6 rows remain now. 2 rows were removed, so at the start there were 6 + 2 = 8 rows.",
+    },
+    {
+      for: 10, skill: "ALGORITHMIC",
+      stem: "Each number in Row C is changed into the number below it in Row D using ONE rule.\n\nWhich rule is it?",
+      fig: dataTable([["Row C", "5", "12", "8", "20", "15"], ["Row D", "19", "40", "28", "64", "49"]]),
+      options: ["3 × C + 4 = D", "4 × C − 1 = D", "C + 14 = D", "Both b and c"], answer: 0,
+      solution: "A rule must work for EVERY pair, not just the first one.\n- a: 3 × 5 + 4 = 19 ✓, 3 × 12 + 4 = 40 ✓, 3 × 8 + 4 = 28 ✓, 3 × 20 + 4 = 64 ✓, 3 × 15 + 4 = 49 ✓\n" +
+        "- b: 4 × 5 − 1 = 19 ✓, but 4 × 12 − 1 = 47 ✗\n- c: 5 + 14 = 19 ✓, but 12 + 14 = 26 ✗\n- d is wrong because b and c fail.\nSo, the rule is 3 × C + 4 = D.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "A box has 6 rows of 8 chocolates. Riya gives away 2 full rows, and then eats 3 chocolates from every row that is left.\n\nHow many chocolates are left in the box?",
+      options: ["24", "18", "22", "20"], answer: 3,
+      solution: "- Start: 6 × 8 = 48.\n- 2 rows given away: 2 × 8 = 16 → 48 − 16 = 32 in 4 rows.\n- 3 eaten from each of the 4 rows: 4 × 3 = 12 → 32 − 12 = 20.\nSo, 20 chocolates are left.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "At a party, each of 6 friends shakes hands ONCE with every other friend.\n\nHow many handshakes are there?",
+      options: ["12", "15", "30", "36"], answer: 1,
+      solution: "- The 1st friend shakes 5 hands, the 2nd shakes 4 new hands, then 3, 2, 1.\n- 5 + 4 + 3 + 2 + 1 = 15.\n(6 × 5 = 30 counts every handshake twice, so 30 ÷ 2 = 15.)\nSo, there are 15 handshakes.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Each box has two shapes. Sort the boxes into groups:\n- Group 1: both shapes the same colour. Group 2: different colours.\n- Group 3: both shapes the same kind (any colour or size). Group 4: different kinds.\n- Group 5: both shapes the same size. Group 6: different sizes.\nA box can belong to more than one group.\n\nHow many boxes belong to Groups 2, 3 AND 6?",
+      fig: boxes6(),
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Check each box (colour, kind, size):\n- A: same colour → Group 1 ✗\n- B: different colours, same kind, but same size ✗\n- C: same colour ✗\n- D: different colours, same kind, same size ✗\n" +
+        "- E: different colours, both squares, big and small ✓\n- F: different colours, both circles, big and small ✓\n- G: different kinds ✗\n- H: different colours, both triangles, big and small ✓\nSo, 3 boxes (E, F and H).",
     },
   ],
 };
