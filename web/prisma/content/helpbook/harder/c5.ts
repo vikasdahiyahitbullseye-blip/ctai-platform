@@ -1,7 +1,7 @@
 // Class 5: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
-import { row, shape, type Shape } from "./draw";
-import { INK, svg, txt, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
+import { row, shape, iso, type Shape, type Vox } from "./draw";
+import { INK, svg, txt, netFig, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
 /** Digits written inside pentagons (P) and circles (C). */
@@ -72,6 +72,43 @@ const BOX6: Record<string, [Pc, Pc]> = {
   G: [["diamond", "#ef4444", 20], ["triangle", "#3b82f6", 20]], H: [["triangle", "#eab308", 34], ["triangle", "#22c55e", 20]],
 };
 const boxes6 = () => `<div style="display:grid;grid-template-columns:repeat(4,auto);gap:10px;justify-content:center">${Object.entries(BOX6).map(([k, ps]) => `<div style="border:2px solid ${INK};border-radius:8px;padding:6px 10px;text-align:center"><div style="font-weight:800;font-size:13px">${k}</div><div style="display:flex;gap:8px;align-items:flex-end;justify-content:center;height:40px">${ps.map(([sh, c, z]) => shape(sh, { fill: true, colour: c, size: z })).join("")}</div></div>`).join("")}</div>`;
+
+// ---------- Chapter 7 helpers ----------
+/** Wall of equilateral triangle tiles; black(band, k, verts) marks removed tiles (drawn black, no inner lines). */
+function triWall(N: number, bands: number, black: (j: number, k: number, v: [number, number][]) => boolean, s = 34) {
+  const h = s * 0.866, tris: { v: [number, number][]; b: boolean }[] = [];
+  for (let j = 0; j < bands; j++) {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= N; i++) { pts.push([i * s + (j % 2) * s / 2, j * h]); pts.push([i * s + ((j + 1) % 2) * s / 2, (j + 1) * h]); }
+    pts.sort((a, b) => a[0] - b[0]);
+    for (let k = 0; k + 2 < pts.length; k++) { const v = pts.slice(k, k + 3) as [number, number][]; tris.push({ v, b: black(j, k, v) }); }
+  }
+  const poly = (t: { v: [number, number][]; b: boolean }) => `<polygon points="${t.v.map(([x, y]) => `${(x + 4).toFixed(1)},${(y + 4).toFixed(1)}`).join(" ")}" fill="${t.b ? "#111827" : "#fde68a"}" stroke="${t.b ? "#111827" : INK}" stroke-width="${t.b ? 0.6 : 1.4}"/>`;
+  return svg(N * s + s / 2 + 8, bands * h + 8, tris.filter((t) => !t.b).map(poly).join("") + tris.filter((t) => t.b).map(poly).join(""));
+}
+const near = (v: [number, number][], x: number, y: number) => v.some(([a, b]) => Math.abs(a - x) < 0.5 && Math.abs(b - y) < 0.5);
+const wall7 = () => triWall(7, 4, (j, k, v) => near(v, 2.5 * 34, 34 * 0.866) || (j === 3 && (k === 9 || k === 10)) || (j === 0 && k === 11));
+/** Square with its two mid-lines plus extra lines (in 0..1 coordinates). */
+const sqLines = (extra: [number, number, number, number][]) => svg(76, 76, `<rect x="3" y="3" width="70" height="70" fill="#fff" stroke="${INK}" stroke-width="2"/>` + [[0.5, 0, 0.5, 1], [0, 0.5, 1, 0.5], ...extra].map(([a, b, c, d]) => `<line x1="${3 + a * 70}" y1="${3 + b * 70}" x2="${3 + c * 70}" y2="${3 + d * 70}" stroke="${INK}" stroke-width="2"/>`).join(""));
+const CUBE7_GONE = ["0,0,2", "1,0,2", "2,0,2", "2,1,2", "2,2,2", "2,0,1", "1,0,1"];
+const cube7 = () => { const v: Vox[] = []; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 3; z++) if (!CUBE7_GONE.includes(`${x},${y},${z}`)) v.push([x, y, z]); return iso(v, { s: 30 }); };
+const G7 = ["..#..", ".....", "#..*.", "....."];
+const grid7 = (mark: [number, number][] = []) => cellTable(G7.map((r) => [...r].map((k) => (k === "*" ? "★" : ""))), 34, (r, c) => (G7[r][c] === "#" ? "#64748b" : mark.some(([a, b]) => a === r && b === c) ? "#a5b4fc" : "#fff"));
+const piece = (cells: [number, number][], col: string, u = 16) => { const R = Math.max(...cells.map((c) => c[0])) + 1, C = Math.max(...cells.map((c) => c[1])) + 1; return svg(C * u + 4, R * u + 4, cells.map(([r, c]) => `<rect x="${2 + c * u}" y="${2 + r * u}" width="${u}" height="${u}" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`).join("")); };
+/** 3 x 3 matchstick grid; removed sticks drawn red and dashed. Sticks: h r c (r 0..3, c 0..2) and v r c (r 0..2, c 0..3). */
+function sticks(removed: string[] = []) {
+  const u = 44, o = 8; let out = "";
+  const st = (x1: number, y1: number, x2: number, y2: number, id: string) => { const gone = removed.includes(id); return `<line x1="${x1 + 4 * Math.sign(x2 - x1)}" y1="${y1 + 4 * Math.sign(y2 - y1)}" x2="${x2 - 4 * Math.sign(x2 - x1)}" y2="${y2 - 4 * Math.sign(y2 - y1)}" stroke="${gone ? "#dc2626" : "#b45309"}" stroke-width="5" stroke-linecap="round" ${gone ? 'stroke-dasharray="4 4" opacity="0.8"' : ""}/>` + (gone ? "" : `<circle cx="${x2 - 4 * Math.sign(x2 - x1)}" cy="${y2 - 4 * Math.sign(y2 - y1)}" r="3.4" fill="#dc2626"/>`); };
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) out += st(o + c * u, o + r * u, o + (c + 1) * u, o + r * u, `h${r}${c}`);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) out += st(o + c * u, o + r * u, o + c * u, o + (r + 1) * u, `v${r}${c}`);
+  return svg(3 * u + 2 * o, 3 * u + 2 * o, out);
+}
+const NET7: [number, number][] = [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2], [2, 3]];
+const net7 = () => netFig(NET7, ["3", "1", "5", "2", "6", "4"].map((n) => `<b style="font-size:20px">${n}</b>`));
+const REG9: [number, number][] = [[0, 0], [0, 1], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [3, 0]];
+const region9 = (fill: Record<string, string> = {}) => cellTable(Array.from({ length: 4 }, () => ["", "", "", ""]), 30, (r, c) => fill[`${r},${c}`] ?? (REG9.some(([a, b]) => a === r && b === c) ? "#9ca3af" : "#e0f2fe"));
+const PC9: Record<string, [number, number][]> = { Tl: [[0, 0], [1, 0], [1, 1], [2, 0]], I4: [[0, 0], [1, 0], [2, 0], [3, 0]], Sq: [[0, 0], [0, 1], [1, 0], [1, 1]], Zv: [[0, 1], [1, 0], [1, 1], [2, 0]], L7: [[0, 0], [0, 1], [1, 0], [2, 0]], Tu: [[0, 1], [1, 0], [1, 1], [1, 2]] };
+const pair9 = (a: string, b: string) => row([piece(PC9[a], "#f97316"), piece(PC9[b], "#8b5cf6")], 10);
 
 export const C5: Record<number, HQ[]> = {
   1: [
@@ -666,6 +703,112 @@ export const C5: Record<number, HQ[]> = {
       options: ["2", "4", "3", "5"], answer: 2,
       solution: "Check each box (colour, kind, size):\n- A: same colour → Group 1 ✗\n- B: different colours, same kind, but same size ✗\n- C: same colour ✗\n- D: different colours, same kind, same size ✗\n" +
         "- E: different colours, both squares, big and small ✓\n- F: different colours, both circles, big and small ✓\n- G: different kinds ✗\n- H: different colours, both triangles, big and small ✓\nSo, 3 boxes (E, F and H).",
+    },
+  ],
+  7: [
+    {
+      for: 1, skill: "ALGORITHMIC",
+      stem: "A wall is covered with equal triangular tiles. Some tiles have fallen off, showing the black wall behind.\n\nHow many tiles have fallen off?",
+      fig: wall7(),
+      options: ["8", "9", "10", "11"], answer: 1,
+      solution: "Count each black patch separately, using the tile lines around it.\n- The black hexagon: a hexagon is made of 6 triangles meeting at its centre → 6 tiles.\n" +
+        "- The black diamond (bottom row): a diamond is 2 triangles → 2 tiles.\n- The single black triangle (top right) → 1 tile.\n- Total: 6 + 2 + 1 = 9.\nSo, 9 tiles have fallen off.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "The square is already divided by its two mid-lines into 4 equal squares. Each option shows MORE lines added to it.\n\nWhich option does NOT divide the square into 8 EQUAL parts?",
+      fig: sqLines([]),
+      options: [sqLines([[0, 0, 1, 1], [1, 0, 0, 1]]), sqLines([[0, 0, 0.5, 0.5], [0.5, 0, 1, 0.5], [0, 0.5, 0.5, 1], [0.5, 0.5, 1, 1]]), sqLines([[0, 0.25, 1, 0.25], [0, 0.75, 1, 0.75]]), sqLines([[0, 0, 1, 1], [0, 0.5, 0.5, 0]])], optHtml: true, answer: 3,
+      solution: "Check each option.\n- a: the two big diagonals cut each small square into 2 equal triangles → 8 equal triangles ✓\n- b: one diagonal in each small square → 8 equal triangles ✓\n" +
+        "- c: two more horizontal lines at one quarter and three quarters → 8 equal rectangles ✓\n- d: the long diagonal and the short line together cut the top-left square into 4 small triangles, and the long diagonal cuts the bottom-right square into 2 triangles. The top-right and bottom-left squares are not cut. That makes 4 + 2 + 1 + 1 = 8 parts, but they are NOT equal ✗\nSo, option d does not give 8 equal parts.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "Sam divides a rectangle into 12 EQUAL parts using only straight lines that go all the way across the rectangle, either horizontally or vertically.\n\nWhich of these could NOT be the lines he used?",
+      options: ["3 horizontal and 2 vertical lines", "11 horizontal lines and no vertical line", "4 horizontal and 2 vertical lines", "5 horizontal and 1 vertical line"], answer: 2,
+      solution: "h horizontal lines make (h + 1) rows, and v vertical lines make (v + 1) columns. Parts = rows × columns.\n- a: 4 rows × 3 columns = 12 ✓\n- b: 12 rows × 1 column = 12 ✓\n" +
+        "- c: 5 rows × 3 columns = 15 ✗\n- d: 6 rows × 2 columns = 12 ✓\nSo, option c is not possible.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "A paper is a regular hexagon (6 equal sides and 6 equal angles). Each time, it must be folded IN HALF so that the two halves match exactly. It cannot be unfolded.\n\nAt most how many times can it be folded?",
+      options: ["1", "2", "3", "6"], answer: 1,
+      solution: "A shape can be folded in half only along a line of symmetry.\n- Fold 1: the hexagon has lines of symmetry (corner to corner, or middle of a side to middle of the opposite side) → folding gives half a hexagon.\n" +
+        "- Fold 2: corner to corner gives a trapezium with two equal slanting sides; it has 1 line of symmetry, so it can be folded once more. (The other way gives a 5-sided shape that also has 1 line of symmetry.)\n" +
+        "- Fold 3: after the second fold, the shape has angles like 90°, 120°, 60° and 90° that do not match in pairs, so it has no line of symmetry.\nSo, it can be folded at most 2 times.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "This was a 3 × 3 × 3 cube made of equal small cubes, but some small cubes have been taken out. (No hidden cube is missing.)\n\nHow many small cubes are needed to complete the big cube?",
+      fig: cube7(),
+      options: ["5", "6", "8", "7"], answer: 3,
+      solution: "Count layer by layer. A full layer has 3 × 3 = 9 cubes.\n- Top layer: only a 2 × 2 block of 4 cubes is left at the back → 9 − 4 = 5 missing\n" +
+        "- Middle layer: the corner cube nearest to you and the cube next to it on the left face are missing → 2\n- Bottom layer: complete → 0\n- Total: 5 + 2 = 7.\nCheck: 27 − 7 = 20 cubes are in the picture.\nSo, 7 cubes are needed.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "The L-shaped piece must be placed on the grid exactly over 3 squares, WITHOUT turning it. It cannot cover a grey square or the star, and it cannot touch the star along a side.\n\nIn how many different places can it be put?",
+      fig: row([grid7(), `<div style="text-align:center">${piece([[0, 0], [1, 0], [1, 1]], "#a5b4fc", 26)}<div style="font-size:12px;font-weight:800">Piece</div></div>`], 30),
+      options: ["3", "4", "5", "6"], answer: 0,
+      solution: "Name squares by (row, column), from the top-left. Slide the piece to every spot where it fits on the grid and does not cover a grey square or the star: there are 6 such spots.\n" +
+        "- Now remove those that touch the star at (3, 4) along a side, that is, the ones that use (2, 4), (3, 3), (3, 5) or (4, 4):\n- Top at (1, 4) uses (2, 4) ✗; top at (2, 2) uses (3, 3) ✗; top at (3, 3) uses (3, 3) ✗\n" +
+        "- Left: top at (1, 1), top at (1, 2) and top at (3, 2) ✓\n[fig:1]\nSo, there are 3 places.",
+      sfigs: [row([grid7([[0, 0], [1, 0], [1, 1]]), grid7([[0, 1], [1, 1], [1, 2]]), grid7([[2, 1], [3, 1], [3, 2]])], 14)],
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "24 matchsticks make a 3 × 3 grid of 9 small squares. You may NOT remove any stick of the outside frame.\n\nWhat is the LEAST number of sticks to remove so that NONE of the 9 small squares is complete?",
+      fig: sticks(),
+      options: ["4", "6", "5", "9"], answer: 2,
+      solution: "- Every inside stick is a side of exactly 2 small squares. Removing it breaks at most 2 squares.\n- 9 squares, 2 per stick: 4 sticks can break at most 8 squares, so at least 5 sticks are needed.\n" +
+        "- 5 sticks are enough: remove the sticks shown in red. Each small square loses at least one side.\n[fig:1]\nSo, the least number is 5.",
+      sfigs: [sticks(["v01", "h12", "h20", "v22", "v11"])],
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "The net is folded to make a cube.\n\nWhat is the sum of the number opposite 1 and the number opposite 5?",
+      fig: net7(),
+      options: ["10", "7", "9", "11"], answer: 0,
+      solution: "Use the Z rule: in a Z-shaped (zig-zag) row of 4 squares, the two END squares are opposite each other when folded.\n" +
+        "- Squares 3, 1, 5, 2 form a Z → 3 and 2 are opposite.\n- Squares 1, 5, 2, 6 form a Z → 1 and 6 are opposite.\n- Squares 5, 2, 6, 4 form a Z → 5 and 4 are opposite.\n" +
+        "Opposite 1 is 6; opposite 5 is 4 → 6 + 4 = 10.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "Which set of two pieces CAN fill the grey space exactly? The pieces cannot be turned or overlapped.",
+      fig: region9(),
+      options: [pair9("Sq", "Tl"), pair9("Tl", "I4"), pair9("Zv", "Tl"), pair9("L7", "Tu")], optHtml: true, answer: 1,
+      solution: "The grey space has 8 squares: 2 in the top row, 3 in the second row, 2 in the third row and 1 at the bottom, all starting from the left edge.\n" +
+        "- The bottom grey square is in the first column, and only a tall piece can reach it without turning. The straight piece of 4 fills the whole first column ✓\n" +
+        "- The 4 squares left (column 2, rows 1–3, and column 3, row 2) form exactly the T-piece pointing right ✓\n[fig:1]\n" +
+        "- a: the square piece leaves the bottom square alone. c and d: the leftover squares never match the other piece.\nSo, option b fills the space.",
+      sfigs: [region9({ "0,0": "#8b5cf6", "1,0": "#8b5cf6", "2,0": "#8b5cf6", "3,0": "#8b5cf6", "0,1": "#f97316", "1,1": "#f97316", "1,2": "#f97316", "2,1": "#f97316" })],
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Three faces of a white cube are painted red so that NO two painted faces are opposite each other. The cube is then cut into 64 equal small cubes.\n\nHow many small cubes have NO red paint at all?",
+      options: ["24", "36", "27", "Cannot be determined"], answer: 2,
+      solution: "- 64 small cubes means 4 cubes along each edge (4 × 4 × 4).\n- No two painted faces are opposite, so the three painted faces all meet at one corner (like the floor, the front wall and the left wall of a room).\n" +
+        "- Remove one layer next to each painted face: along each edge 4 − 1 = 3 cubes are left unpainted.\n- Unpainted cubes: 3 × 3 × 3 = 27.\nSo, 27 small cubes have no paint.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A cube painted on ALL faces is cut into 27 equal small cubes.\n\nHow many small cubes have EXACTLY 2 painted faces?",
+      options: ["8", "12", "6", "4"], answer: 1,
+      solution: "- Cubes with exactly 2 painted faces lie on the edges of the big cube, but not at the corners.\n- A cube has 12 edges; each edge has 3 small cubes, of which 2 are corners → 1 middle cube per edge.\n- 12 × 1 = 12.\nSo, 12 small cubes.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A square paper is folded in half, and then in half again (making a smaller square). One hole is punched through the centre of the folded paper.\n\nHow many holes are there when the paper is opened?",
+      options: ["1", "2", "8", "4"], answer: 3,
+      solution: "- After two folds, there are 4 layers of paper.\n- One punch goes through all 4 layers → 4 holes.\n- Opening the paper shows one hole in the centre of each of the 4 quarter squares.\nSo, there are 4 holes.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "A, B, C, D, E, F, G and H are 8 friends. A, C, F and H are girls; the others are boys.\n- C, E and G play chess.\n- H and exactly ONE boy play carrom.\n- Everyone else plays Ludo, and D plays Ludo.\n\nHow many boys play Ludo?",
+      options: ["2", "1", "3", "0"], answer: 1,
+      solution: "Make a table of boys and games.\n- Boys: B, D, E, G.\n- Chess: C, E, G → boys E and G play chess.\n- Carrom: H and one boy. The boy must be B or D. D plays Ludo, so B plays carrom.\n" +
+        "- Ludo: everyone else → A, D, F.\n- Boys in Ludo: only D.\nSo, 1 boy plays Ludo.",
     },
   ],
 };

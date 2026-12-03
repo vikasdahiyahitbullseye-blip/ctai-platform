@@ -2089,5 +2089,5 @@ export const C4: Record<number, HQ[]> = {
 };
 
 // Drawing helpers shared with later classes.
-export { INK, svg, ln, txt, dot, cellsFig, cellTable, dataTable, pgrid, cellsOf, mapCells, key, foldSheet, glyph, stepBars, symbolBars, roadMap, maze, dotLines, antWalk, hiddenLines, letterBlocks, wshape, balance, shapeEq, arrowCell, digitCircles, numCards, wall, pie, frac, edgeShape, LC };
+export { INK, svg, ln, txt, dot, netFig, cellsFig, cellTable, dataTable, pgrid, cellsOf, mapCells, key, foldSheet, glyph, stepBars, symbolBars, roadMap, maze, dotLines, antWalk, hiddenLines, letterBlocks, wshape, balance, shapeEq, arrowCell, digitCircles, numCards, wall, pie, frac, edgeShape, LC };
 export type { Cells };
