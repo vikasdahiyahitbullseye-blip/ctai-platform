@@ -323,6 +323,10 @@ const dataTable = (rows: string[][]) => `<table class="htab" style="font-size:13
 /** A shape equation such as triangle = circle + square. */
 const shapeEq = (left: Sh[], right: Sh[]) => `<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px">${left.map((k) => wshape(k)).join("<span>+</span>")}<span>=</span>${right.map((k) => wshape(k)).join("<span>+</span>")}</div>`;
 
+// ---------- Chapter 9 helpers ----------
+const BAL9 = ["→..#.↓", "..↘...", "#...↑.", ".↑..#←", "...↗.."];
+const SAFE9 = ["10", "13", "22", "30", "32", "33", "40", "41", "42", "44", "45"];
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -1412,6 +1416,109 @@ export const C4: Record<number, HQ[]> = {
       solution: "Each face has 1 opposite face and 4 faces next to it.\n- Clue 1: the number opposite 2 is bigger than all four numbers next to 2, so it is the biggest of the other five numbers: 6 is opposite 2.\n" +
         "- Left: 1, 3, 4 and 5 make two opposite pairs.\n- Clue 2: the number opposite 1 is 3, 4 or 5, and less than 4, so it is 3. So, 3 is opposite 1.\n- The last pair: 4 is opposite 5.\n" +
         "- b is false (3 is opposite 1), c is false (6 is opposite 2) and d is false (4 is opposite 5).\nSo, \"4 is opposite 5\" is definitely true.",
+    },
+  ],
+  9: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "When 36 is added to a number, the answer is 5 times the number.\n\nWhat is 7 times the number?",
+      options: ["63", "45", "54", "72"], answer: 0,
+      solution: "Going from 1 time the number to 5 times the number adds 4 times the number.\n- So, 4 times the number = 36.\n- The number = 36 ÷ 4 = 9.\n- Check: 9 + 36 = 45 = 5 × 9 ✓\n" +
+        "- 7 times the number = 7 × 9 = 63.\n(45 is 5 times the number, not 7 times.)\nSo, the answer is 63.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "On a dice, the numbers 1 to 6 are written, one on each face, so that:\n- 6 is next to ALL the odd numbers\n- 4 is next to both 1 and 5\n\nHow many DIFFERENT numbers could be opposite 2?",
+      options: ["1", "2", "3", "4"], answer: 3,
+      solution: "Each face has one opposite face; the other four faces are next to it.\n- 6 is next to 1, 3 and 5, so 6 is opposite 2 or 4.\n" +
+        "Case 1: 6 is opposite 4. Then 1, 2, 3 and 5 make the other two pairs, in any way:\n- 2 opposite 1 (and 3 opposite 5) ✓\n- 2 opposite 3 (and 1 opposite 5) ✓\n- 2 opposite 5 (and 1 opposite 3) ✓\n" +
+        "Case 2: 6 is opposite 2. Then 4 must not be opposite 1 or 5, so 4 is opposite 3, and 1 is opposite 5 ✓\n" +
+        "Numbers that can be opposite 2: 1, 3, 5 and 6.\nSo, 4 different numbers can be opposite 2.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "60 children stand in a row. Deepak and Mayank both stand at places that are multiples of 12 from the left. Mayank's place is 3 times Deepak's place. Riya stands exactly halfway between them.\n\nWhat is Riya's place from the RIGHT end?",
+      options: ["37th", "36th", "24th", "25th"], answer: 0,
+      solution: "- Deepak can be at 12, 24, 36 or 48 from the left.\n- Mayank = 3 × Deepak must be 60 or less: 3 × 12 = 36 ✓, but 3 × 24 = 72 ✗. So, Deepak is 12th and Mayank is 36th.\n" +
+        "- Halfway between 12 and 36: (12 + 36) ÷ 2 = 24th from the left.\n- From the right: 60 − 24 + 1 = 37th.\n(24th is her place from the LEFT; 25th forgets to count Riya herself.)\nSo, Riya is 37th from the right.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "Look at this sequence: 3, 6, 18, 72, 360, ...\n\nWhat comes next?",
+      options: ["2160", "1800", "720", "2520"], answer: 0,
+      solution: "Find how each term is made from the one before it.\n- 3 × 2 = 6\n- 6 × 3 = 18\n- 18 × 4 = 72\n- 72 × 5 = 360\nThe number we multiply by goes up by 1 each time, so next is × 6.\n" +
+        "- 360 × 6 = 2160\n(720 doubles 360, and 1800 multiplies by 5 again.)\nSo, the next term is 2160.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "Radha has 18 coins. Some are 5-rupee coins and the rest are 2-rupee coins. Together they make Rs 60.\n\nHow many 5-rupee coins does she have?",
+      options: ["8", "10", "6", "12"], answer: 0,
+      solution: "Suppose all 18 coins were 2-rupee coins: 18 × 2 = Rs 36.\n- Missing money: 60 − 36 = Rs 24.\n- Changing one 2-rupee coin into a 5-rupee coin adds Rs 3.\n- Coins to change: 24 ÷ 3 = 8.\n" +
+        "Check: 8 × 5 + 10 × 2 = 40 + 20 = Rs 60 ✓, and 8 + 10 = 18 coins ✓\nSo, Radha has 8 five-rupee coins.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "A water lily in a pond becomes 3 times as big every day. After exactly 12 days it covers the whole pond.\n\nOn which day did it cover ONE-NINTH of the pond?",
+      options: ["Day 10", "Day 4", "Day 9", "Day 11"], answer: 0,
+      solution: "Work backwards from day 12, dividing by 3 for each day.\n- Day 12: the whole pond\n- Day 11: 1/3 of the pond\n- Day 10: 1/9 of the pond\n" +
+        "(Day 4 comes from 12 ÷ 3, which is not how growing works.)\nSo, it covered one-ninth of the pond on Day 10.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "I am a van. To carry 70 students, 9 vans like me are needed. To carry 41 students, 6 vans like me are needed.\n\nHow many students can I carry at most?",
+      options: ["7", "8", "9", "10"], answer: 1,
+      solution: "Check each answer against BOTH facts. The number of vans needed is the smallest number that can carry everybody.\n" +
+        "- 7 students per van: 70 needs 10 vans (9 vans carry only 63) ✗\n- 8 per van: 70 needs 9 vans (8 vans = 64, 9 vans = 72) ✓; 41 needs 6 vans (5 vans = 40, 6 vans = 48) ✓\n" +
+        "- 9 per van: 70 needs only 8 vans (8 × 9 = 72) ✗\n- 10 per van: 70 needs only 7 vans ✗\nSo, the van carries at most 8 students.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Raj has twice as many sisters as brothers. His sister Priya has as many brothers as sisters.\n\nHow many children are there in the family?",
+      options: ["7", "6", "8", "5"], answer: 0,
+      solution: "Try the number of girls in the family. Priya does not count herself, and Raj does not count himself.\n- Priya: brothers = sisters = girls − 1. So, boys = girls − 1.\n- Raj: sisters = girls, brothers = boys − 1, and girls = 2 × (boys − 1).\n" +
+        "- Try 4 girls: boys = 3. Raj has 4 sisters and 2 brothers → 4 = 2 × 2 ✓\n- Try 3 girls: boys = 2. Raj has 3 sisters and 1 brother → 3 ≠ 2 ✗\n- Try 5 girls: boys = 4. Raj has 5 sisters and 3 brothers → 5 ≠ 6 ✗\n" +
+        "Children: 4 girls + 3 boys = 7.\nSo, there are 7 children in the family.",
+    },
+    {
+      for: 9, skill: "ALGORITHMIC",
+      stem: "A = 5. Z is 3 times A. B is 2 times Z, minus A. Y is B + Z.\n\nWhich expression has the HIGHEST value?",
+      options: ["2 × Y − B", "3 × Z + A", "B + Z + A", "4 × B − Y"], answer: 3,
+      solution: "Find the values in order.\n- A = 5\n- Z = 3 × 5 = 15\n- B = 2 × 15 − 5 = 25\n- Y = 25 + 15 = 40\n" +
+        "Now each expression:\n- a: 2 × 40 − 25 = 55\n- b: 3 × 15 + 5 = 50\n- c: 25 + 15 + 5 = 45\n- d: 4 × 25 − 40 = 60\nSo, option d (60) has the highest value.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "A rectangular sheet is 12 cm long and 8 cm wide. It is cut into equal squares whose sides are a whole number of cm, with no paper left over.\n\nWhich number of squares is NOT possible?",
+      options: ["6", "24", "96", "48"], answer: 3,
+      solution: "The side of the square must fit exactly into both 12 cm and 8 cm, so it can be 1 cm, 2 cm or 4 cm.\n" +
+        "- 1 cm squares: 12 × 8 = 96 squares\n- 2 cm squares: 6 × 4 = 24 squares\n- 4 cm squares: 3 × 2 = 6 squares\n" +
+        "- 3 cm does not fit into 8 cm, and 8 cm does not fit into 12 cm.\n48 squares would need squares of area 96 ÷ 48 = 2 square cm, whose side is not a whole number.\nSo, 48 squares is not possible.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "I think of a number. I multiply it by 4, add 12, and then divide by 4. The answer is 15.\n\nWhat was my number?",
+      options: ["12", "15", "3", "48"], answer: 0,
+      solution: "Undo the steps in the reverse order.\n- Last step was \"divide by 4\": 15 × 4 = 60\n- Before that, \"add 12\": 60 − 12 = 48\n- First step was \"multiply by 4\": 48 ÷ 4 = 12\n" +
+        "Check: 12 × 4 = 48, 48 + 12 = 60, 60 ÷ 4 = 15 ✓\nSo, the number was 12.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Three DIFFERENT whole numbers multiply to give 36 and add up to 11.\n\nWhat is the largest of the three numbers?",
+      options: ["6", "9", "4", "12"], answer: 0,
+      solution: "List groups of three different numbers that multiply to 36, and add them.\n- 1, 2, 18 → 21\n- 1, 3, 12 → 16\n- 1, 4, 9 → 14\n- 2, 3, 6 → 11 ✓\n" +
+        "(Groups like 3, 3, 4 or 1, 6, 6 repeat a number.)\nOnly 2, 3 and 6 add up to 11.\nSo, the largest number is 6.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Each arrow shoots in a straight line in the direction it points, and keeps going until it reaches the edge of the grid, a rock (grey square) or another arrow, which stop it.\n\nIn how many empty squares can a balloon be placed so that NO arrow hits it?",
+      fig: cellTable(BAL9.map((r) => [...r].map((k) => (k === "#" || k === "." ? "" : arrowCell(k)))), 38, (r, c) => (BAL9[r][c] === "#" ? "#78716c" : "#fff")),
+      options: ["7", "9", "11", "13"], answer: 2,
+      solution: "Mark every square each arrow can reach, stopping at rocks and other arrows. The squares left unmarked are safe.\n[fig:1]\n" +
+        "- → (top left) hits 2 squares, then the rock stops it.\n- ↓ (top right) hits 2 squares, then the ← arrow stops it.\n- ↘ hits 1 square, then the rock stops it.\n" +
+        "- ↑ in row 3 hits the 2 squares above it.\n- ↑ in row 4 hits the 3 squares above it.\n- ← and ↗ are stopped at once by the rock next to them, so they hit nothing.\n" +
+        "Hit squares: 2 + 2 + 1 + 2 + 3 = 10, but one square in the top row is hit twice, so 9 different squares are hit.\nThere are 30 − 7 arrows − 3 rocks = 20 empty squares, and 20 − 9 = 11 are safe (green).\n(If rocks and arrows did not stop the shots, only 7 squares would be safe.)\n" +
+        "So, the balloon can be placed in 11 squares.",
+      sfigs: [cellTable(BAL9.map((r) => [...r].map((k) => (k === "#" || k === "." ? "" : arrowCell(k)))), 38, (r, c) => (BAL9[r][c] === "#" ? "#78716c" : BAL9[r][c] !== "." ? "#fff" : SAFE9.includes(`${r}${c}`) ? "#bbf7d0" : "#fecaca"))],
     },
   ],
 };
