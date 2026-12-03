@@ -96,6 +96,16 @@ const picto4 = (rows: [string, number][], key: string) => `<div style="display:i
 const circGrid4 = (vals: string[][], edges: [number, number, number, number][]) => svg(190, 190, edges.map(([a, b, c, d]) => `<line x1="${35 + b * 60}" y1="${35 + a * 60}" x2="${35 + d * 60}" y2="${35 + c * 60}" stroke="${INK}" stroke-width="3"/>`).join("") +
   vals.flatMap((r, i) => r.map((v, j) => `<circle cx="${35 + j * 60}" cy="${35 + i * 60}" r="19" fill="${/[AB]/.test(v) ? "#fde68a" : "#fff"}" stroke="${INK}" stroke-width="2"/>${txt(35 + j * 60, 41 + i * 60, v, 'font-size="16"')}`)).join(""));
 
+// ---------- Chapter 5 helpers ----------
+/** n numbered points on a circle; optional jump path from point 1 with the given step. */
+const ring5 = (n: number, step = 0) => {
+  const c = 100, r = 78, P = (k: number) => [c + r * Math.sin((2 * Math.PI * (k - 1)) / n), c - r * Math.cos((2 * Math.PI * (k - 1)) / n)];
+  let path = "";
+  if (step) { let k = 1; do { const nx = ((k - 1 + step) % n) + 1; const [x1, y1] = P(k), [x2, y2] = P(nx); path += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#ef4444" stroke-width="2"/>`; k = nx; } while (k !== 1); }
+  return svg(200, 200, `<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>` + path + Array.from({ length: n }, (_, i) => { const [x, y] = P(i + 1), tx = c + (r + 13) * Math.sin((2 * Math.PI * i) / n), ty = c - (r + 13) * Math.cos((2 * Math.PI * i) / n);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${INK}"/>${txt(tx, ty + 4, i + 1, 'font-size="10"')}`; }).join(""));
+};
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -542,6 +552,105 @@ export const C6: Record<number, HQ[]> = {
       solution: "- The middle circle of the top row is connected to 5, so it is 4 or 6.\n  If it were 6, A (connected to it) would be 5 or 7. 7 is not allowed, and 5 is already in the top row ✗. So, it is 4.\n" +
         "- A is connected to 4, so A is 3 or 5. 5 is already in the top row, so A = 3.\n- The circles above and to the right of the 6 (in the bottom-left corner) are connected to 6, so they are both 5.\n" +
         "- B is connected to the 5 below it, so B is 4 or 6. The middle column already has 4 at the top, so B = 6.\nDifference = 6 − 3 = 3.",
+    },
+  ],
+  5: [
+    {
+      for: 1, skill: "PATTERN",
+      stem: "Three of these numbers share a property that the fourth does not.\n\nFind the ODD one out.",
+      options: ["91", "87", "79", "51"], answer: 2,
+      solution: "All four numbers are odd and look like they might be prime, so test each for factors.\n- 91 = 7 × 13 → composite\n- 87 = 3 × 29 (8 + 7 = 15, a multiple of 3) → composite\n- 51 = 3 × 17 (5 + 1 = 6) → composite\n" +
+        "- 79: not divisible by 2, 3, 5 or 7 (and 9 × 9 = 81 is already bigger than 79), so 79 is prime.\nSo, 79 is the odd one out: it is the only prime number.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "X is a number made by adding two or more DIFFERENT prime numbers, all less than 15.\n\nWhich of the following CANNOT be a value of X?",
+      options: ["12", "30", "37", "39"], answer: 2,
+      solution: "The primes less than 15 are 2, 3, 5, 7, 11 and 13. Their total is 41.\n- 12 = 5 + 7 ✓\n- 39 = 41 − 2, so use all except 2: 3 + 5 + 7 + 11 + 13 ✓\n- 30 = 41 − 11, so use all except 11: 2 + 3 + 5 + 7 + 13 ✓\n" +
+        "- 37 = 41 − 4. We would have to leave out primes that add up to 4, but no prime or group of different primes adds up to 4 (2 + 2 repeats). Building 37 directly also fails.\nSo, 37 cannot be a value of X.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "The sum of FOUR consecutive natural numbers is Y.\n\nWhich statement about Y is ALWAYS true?",
+      options: ["Y is divisible by 4", "Y is divisible by 3", "Y is even but NOT divisible by 4", "Y is odd"], answer: 2,
+      solution: "Write the numbers as n, n + 1, n + 2, n + 3. Their sum is 4n + 6.\n- 4n is a multiple of 4, and 6 leaves 2 when divided by 4. So, Y always leaves remainder 2 when divided by 4: it is even but never a multiple of 4.\n" +
+        "Check examples:\n- 1 + 2 + 3 + 4 = 10 (even, not divisible by 4, not divisible by 3)\n- 2 + 3 + 4 + 5 = 14 ✓\n- 3 + 4 + 5 + 6 = 18 (divisible by 3 here, but not in the first example)\nSo, Y is always even but not divisible by 4.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "A 3-digit number is ODD, and it is 1 more than a multiple of 3.\n\nHow many different values can it have?",
+      options: ["149", "300", "151", "150"], answer: 3,
+      solution: "The number is 1 more than a multiple of 3, and it is odd. Such numbers are 1 more than a multiple of 6: 1, 7, 13, 19, …\n(Check: 7 = 6 + 1, odd ✓ and 7 = 6 + 1 = 3 × 2 + 1 ✓)\n" +
+        "- The smallest 3-digit one: 102 is a multiple of 6, so 103.\n- The largest 3-digit one: 996 is a multiple of 6, so 997.\nCount: from 103 to 997 in steps of 6 → (997 − 103) ÷ 6 + 1 = 894 ÷ 6 + 1 = 149 + 1 = 150.\nSo, there are 150 such numbers.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "The product of a 2-digit number 'PQ' and 6 is a 3-digit number 'RSQ', where P, Q, R and S are four DIFFERENT digits.\n\nWhich of the following CANNOT be 'RSQ'?",
+      options: ["156", "252", "348", "192"], answer: 1,
+      solution: "Divide each option by 6 to get PQ, then check that the last digits match and all four digits are different.\n- 156 ÷ 6 = 26 → P = 2, Q = 6, R = 1, S = 5: all different ✓\n" +
+        "- 252 ÷ 6 = 42 → P = 4, Q = 2, R = 2, S = 5: Q and R are both 2 ✗\n- 348 ÷ 6 = 58 → P = 5, Q = 8, R = 3, S = 4 ✓\n- 192 ÷ 6 = 32 → P = 3, Q = 2, R = 1, S = 9 ✓\nSo, 252 cannot be 'RSQ'.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "Nausheen thinks of SIX consecutive natural numbers. None of them is 1, and exactly THREE of them are prime.\n\nWhat is the sum of the six numbers?",
+      options: ["21", "27", "Cannot be determined", "33"], answer: 3,
+      solution: "Primes bigger than 3 are odd and are not multiples of 3.\nSix consecutive numbers contain 3 odd numbers, and one of these odd numbers is a multiple of 3. So, if all the numbers are bigger than 3, at most 2 can be prime.\n" +
+        "To have 3 primes, the six numbers must include 2 or 3. Without 1, the start can be 2 or 3:\n- 2 to 7: primes 2, 3, 5, 7 → four primes ✗\n- 3 to 8: primes 3, 5, 7 → exactly three ✓\nSum = 3 + 4 + 5 + 6 + 7 + 8 = 33.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "In a code, each number is written using its prime factors, and each prime is replaced by the letter at that position in the alphabet (A = 1, B = 2, C = 3, …).\n6 → BC, 10 → BE, 21 → CG, 12 → BBC\n\nWhat is the code for 286?",
+      options: ["BLM", "KM", "BKM", "BKN"], answer: 2,
+      solution: "Check the rule: 6 = 2 × 3 → B, C ✓; 10 = 2 × 5 → B, E ✓; 21 = 3 × 7 → C, G ✓; 12 = 2 × 2 × 3 → B, B, C ✓\n" +
+        "Break 286 into prime factors:\n- 286 ÷ 2 = 143\n- 143 ÷ 11 = 13\nSo, 286 = 2 × 11 × 13.\nLetters: 2 → B, 11 → K, 13 → M.\nSo, the code is BKM. (KM leaves out the factor 2.)",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "X is made by multiplying THREE DIFFERENT single-digit prime numbers.\n\nWhich statement about X is ALWAYS true?",
+      options: ["X is even", "X is a multiple of 5", "X has exactly 8 factors", "X is less than 100"], answer: 2,
+      solution: "The single-digit primes are 2, 3, 5 and 7. Choosing three of them gives:\n- 2 × 3 × 5 = 30, 2 × 3 × 7 = 42, 2 × 5 × 7 = 70, 3 × 5 × 7 = 105\nCheck each statement:\n- Even: 105 is odd ✗\n- Multiple of 5: 42 is not ✗\n- Less than 100: 105 is not ✗\n" +
+        "- Exactly 8 factors: for 30 they are 1, 2, 3, 5, 6, 10, 15, 30 (8 factors). The same happens for every product of three different primes p, q, r: 1, p, q, r, pq, pr, qr, pqr ✓\nSo, X always has exactly 8 factors.",
+    },
+    {
+      for: 9, skill: "PATTERN",
+      stem: "Number names are written one after another in the letter strip below.\nTWOFOURFIVESIXSEVENNINEELEVENTWELVETHIRTEENSEVENTEENTWENTY\n\nThe name of which PRIME number is immediately followed by the name of the NEXT prime number?",
+      options: ["7", "11", "13", "17"], answer: 2,
+      solution: "Step 1: Split the strip into names: TWO, FOUR, FIVE, SIX, SEVEN, NINE, ELEVEN, TWELVE, THIRTEEN, SEVENTEEN, TWENTY.\n" +
+        "Step 2: For each prime, check the name just after it:\n- TWO → FOUR (next prime is 3) ✗\n- FIVE → SIX (next prime is 7) ✗\n- SEVEN → NINE (next prime is 11) ✗\n- ELEVEN → TWELVE (next prime is 13) ✗\n" +
+        "- THIRTEEN → SEVENTEEN (next prime after 13 is 17) ✓\n- SEVENTEEN → TWENTY (next prime is 19) ✗\nSo, the answer is 13.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "Riya, Tara and Uma were born on prime-numbered dates of the same 30-day month. The month started on a Wednesday.\n- Riya was born on a Monday.\n- Tara was born 10 days after Riya.\n- The difference between the dates of Tara's and Uma's birthdays is 16.\n\nOn which day of the week was Uma born?",
+      options: ["Monday", "Tuesday", "Wednesday", "Sunday"], answer: 1,
+      solution: "The 1st is a Wednesday, so the Mondays are the 6th, 13th, 20th and 27th. The only prime among them is 13, so Riya was born on the 13th.\n" +
+        "Tara: 13 + 10 = 23, which is prime ✓\nUma: 23 − 16 = 7 or 23 + 16 = 39. The month has only 30 days, so Uma was born on the 7th (prime ✓).\n" +
+        "The 1st is Wednesday, so the 7th (6 days later) is a Tuesday.\nSo, Uma was born on a Tuesday.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "15 points are numbered 1 to 15 around a circle. Start at point 1 and keep jumping 6 points forward (clockwise), joining each point to the next, until you come back to point 1.\n\nHow many jumps are made, and how many points are NEVER visited?",
+      fig: ring5(15),
+      options: ["15 jumps, 0 points", "3 jumps, 12 points", "5 jumps, 10 points", "5 jumps, 9 points"], answer: 2,
+      solution: "Follow the jumps (after 15 comes 1 again): 1 → 7 → 13 → 4 → 10 → 1.\nThat is 5 jumps, visiting the 5 points 1, 7, 13, 4 and 10, and the lines make a 5-pointed star.\n" +
+        "Points never visited: 15 − 5 = 10.\nShortcut: the jumps cover 6, 12, 18, 24, 30 points. 30 is the first multiple of 6 that is also a multiple of 15, so it takes 30 ÷ 6 = 5 jumps.\n[fig:1]\n",
+      sfigs: [ring5(15, 6)],
+    },
+    {
+      for: "extra", skill: "GENERALISATION",
+      stem: "24 points are numbered around a circle. You start at point 1 and keep jumping the same number of points forward until you return to point 1.\n\nWith which jump size will you visit ALL 24 points?",
+      options: ["9", "10", "7", "14"], answer: 2,
+      solution: "You visit every point only if the jump size and 24 have NO common factor other than 1. Otherwise you come back to point 1 early.\n" +
+        "- 9 and 24 share the factor 3 → you return after 24 ÷ 3 = 8 jumps, visiting only 8 points ✗\n- 10 and 24 share 2 → only 12 points ✗\n- 14 and 24 share 2 → only 12 points ✗\n" +
+        "- 7 and 24 share no factor except 1 → the first multiple of 7 that is also a multiple of 24 is 7 × 24 = 168, so all 24 points are visited ✓\nSo, the jump size is 7.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "I am a 3-digit prime number.\n- All my digits are ODD and DIFFERENT.\n- My digits add up to 13.\n- When my digits are reversed, the new number is also prime, and it is LARGER than me.\n\nWho am I?",
+      options: ["751", "157", "571", "193"], answer: 1,
+      solution: "Three different odd digits (from 1, 3, 5, 7, 9) that add up to 13: 1 + 3 + 9 and 1 + 5 + 7 only.\nDigits 1, 3, 9:\n- 139 is prime, but 931 = 7 × 133 ✗\n- 193 is prime, but 391 = 17 × 23 ✗\n- 319 = 11 × 29, 913 = 11 × 83, 391 and 931 are not prime ✗\n" +
+        "Digits 1, 5, 7:\n- Numbers ending in 5 (175, 715) are not prime ✗\n- 517 = 11 × 47 ✗\n- 571 is prime, but its reverse 175 is not ✗\n- 157 and 751 are both prime ✓\n" +
+        "The reverse must be larger, so I am 157 (its reverse 751 is larger).",
     },
   ],
 };
