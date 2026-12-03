@@ -192,6 +192,43 @@ const meetGrid = (R: number, C: number, who: Record<string, [number, number]>) =
 const digitCircles = (d: [number, boolean][]) => row(d.map(([n, b]) => `<span class="hcirc${b ? " dark" : ""}" style="width:34px;height:34px;font-size:18px">${n}</span>`), 4);
 const numCards = (ns: string[], label = "Number") => row(ns.map((n, i) => `<div style="text-align:center"><div style="border:2px solid ${INK};border-radius:6px;padding:6px 12px;font-weight:800">${n}</div><div style="font-size:11px">${label} ${i + 1}</div></div>`), 12);
 
+// ---------- Chapter 5 helpers ----------
+/** A bottle split into equal parts by tick marks, filled up to k parts. */
+const bottle = (parts: number, k: number) => {
+  const top = 22, bot = 92, h = bot - top, y = bot - (h * k) / parts;
+  const ticks = Array.from({ length: parts - 1 }, (_, i) => { const t = bot - (h * (i + 1)) / parts; return `<line x1="40" y1="${t}" x2="48" y2="${t}" stroke="${INK}" stroke-width="1.4"/>`; }).join("");
+  return svg(52, 96, `<rect x="16" y="4" width="20" height="10" rx="2" fill="#94a3b8" stroke="${INK}"/><path d="M14 14 H38 L46 ${top} V${bot} H6 V${top} Z" fill="#fff" stroke="${INK}" stroke-width="1.6"/>` +
+    `<rect x="7" y="${y}" width="38.5" height="${bot - y - 0.8}" fill="#facc15"/><path d="M14 14 H38 L46 ${top} V${bot} H6 V${top} Z" fill="none" stroke="${INK}" stroke-width="1.6"/>${ticks}`);
+};
+/** A pie with n equal parts; colours[i] fills part i (starting at 12 o'clock, going clockwise). */
+const pie = (n: number, colours: (string | null)[], r = 34) => {
+  const c = r + 3, P = (i: number) => [c + r * Math.sin((2 * Math.PI * i) / n), c - r * Math.cos((2 * Math.PI * i) / n)];
+  return svg(2 * c, 2 * c, Array.from({ length: n }, (_, i) => {
+    const [x1, y1] = P(i), [x2, y2] = P(i + 1);
+    return `<path d="M${c} ${c} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${n === 1 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${colours[i] ?? "#fff"}" stroke="${INK}" stroke-width="1.5"/>`;
+  }).join(""));
+};
+/** A rectangle grid with the first k cells (row by row) shaded. */
+const rectFrac = (R: number, C: number, shaded: number[]) => grid(Array.from({ length: R }, (_, r) => Array.from({ length: C }, (_, c) => (shaded.includes(r * C + c) ? "#f97316" : "#fff"))), 22);
+/** Squares cut into triangles: F = full, h/H = half (two diagonals), t/r/b/l = one quarter triangle, . = empty. */
+const triGrid = (rows: string[], s = 46) => svg(rows[0].length * s + 4, rows.length * s + 4, rows.map((r, i) => [...r].map((k, j) => {
+  const x = 2 + j * s, y = 2 + i * s, m = [x + s / 2, y + s / 2];
+  const tri: Record<string, number[][]> = { h: [[x, y], [x + s, y + s], [x, y + s]], H: [[x + s, y], [x + s, y + s], [x, y + s]], t: [[x, y], [x + s, y], m], r: [[x + s, y], [x + s, y + s], m], b: [[x, y + s], [x + s, y + s], m], l: [[x, y], [x, y + s], m] };
+  const fill = k === "F" ? `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#9ca3af"/>` : tri[k] ? `<polygon points="${tri[k].map((q) => q.join(",")).join(" ")}" fill="#9ca3af"/>` : "";
+  const lines = k === "h" ? ln(x, y, x + s, y + s, 'stroke-width="1.4"') : k === "H" ? ln(x + s, y, x, y + s, 'stroke-width="1.4"') : "tbrl".includes(k) && k !== "." ? ln(x, y, x + s, y + s, 'stroke-width="1.4"') + ln(x + s, y, x, y + s, 'stroke-width="1.4"') : "";
+  return fill + `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="${INK}" stroke-width="1.6"/>` + lines;
+}).join("")).join(""));
+/** Two bars: top bar with n1 parts (k1 shaded), bottom bar with n2 parts (k2 shaded). */
+const bars2 = (n1: number, k1: number, n2: number, k2: number) => {
+  const W = 132, bar = (n: number, k: number, y: number) => Array.from({ length: n }, (_, i) => `<rect x="${4 + (i * W) / n}" y="${y}" width="${W / n}" height="18" fill="${i < k ? "#9ca3af" : "#fff"}" stroke="${INK}" stroke-width="1.5"/>`).join("");
+  return svg(W + 8, 50, bar(n1, k1, 4) + bar(n2, k2, 27));
+};
+const cmpSym = (sym: string) => `<span style="display:inline-flex;align-items:center;gap:4px"><span style="display:inline-block;width:20px;height:20px;border:1.5px solid ${INK}"></span><span style="display:inline-flex;width:22px;height:20px;border:1.5px solid ${INK};align-items:center;justify-content:center;font-weight:800">${sym}</span><span style="display:inline-block;width:20px;height:20px;border:1.5px solid ${INK};background:#9ca3af"></span></span>`;
+/** A polygon whose edges have their own colours. */
+const edgeShape = (pts: [number, number][], cols: string[]) => svg(96, 70, pts.map((p, i) => { const q = pts[(i + 1) % pts.length]; return `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${cols[i]}" stroke-width="3.2" stroke-linecap="round"/>`; }).join(""));
+const frac = (a: string | number, ca: string, b: string | number, cb: string) => `<span style="display:inline-flex;flex-direction:column;align-items:center;font-weight:800;font-size:20px;line-height:1.05"><span style="color:${ca}">${a}</span><span style="width:22px;border-top:2px solid ${INK}"></span><span style="color:${cb}">${b}</span></span>`;
+const PK = "#db2777", PU = "#7c3aed", GR = "#6b7280", TE = "#0d9488", OR = "#ea580c";
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -800,6 +837,131 @@ export const C4: Record<number, HQ[]> = {
       options: ["4,749", "4,762", "4,851", "4,495"], answer: 1,
       solution: "Rounded to the nearest hundred is 4,800: the number is from 4,750 to 4,849.\nRounded to the nearest thousand is 5,000: the number is from 4,500 to 5,499.\nBoth together: from 4,750 to 4,849.\n" +
         "- 4,749 rounds to 4,700 ✗\n- 4,762 rounds to 4,800 and to 5,000 ✓\n- 4,851 rounds to 4,900 ✗\n- 4,495 rounds to 4,500 and to 4,000 ✗",
+    },
+  ],
+  5: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "Each bottle is marked into equal parts by the small lines on its side.\n\nHow many bottles are filled to MORE than half but LESS than three-quarters of their capacity?",
+      fig: `<div style="display:grid;grid-template-columns:repeat(6,auto);gap:4px 10px;justify-content:center">${([[4, 1], [4, 3], [3, 2], [4, 2], [6, 5], [3, 1], [5, 3], [6, 4], [5, 2], [5, 4], [6, 3], [6, 1]] as [number, number][]).map(([n, k]) => bottle(n, k)).join("")}</div>`,
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Write each bottle as a fraction (filled parts out of all parts). Row 1: 1/4, 3/4, 2/3, 2/4, 5/6, 1/3. Row 2: 3/5, 4/6, 2/5, 4/5, 3/6, 1/6.\n" +
+        "Half is the same as 2/4 or 3/6. Three-quarters is 3/4.\n- 2/3: more than half, and 2/3 < 3/4 ✓\n- 3/5: more than half (half of 5 parts is 2½), and 3/5 < 3/4 ✓\n- 4/6 (= 2/3) ✓\n" +
+        "- 3/4 is equal to three-quarters, not less ✗\n- 5/6 and 4/5 are more than three-quarters ✗\n- 2/4 and 3/6 are exactly half ✗; the others are less than half.\nSo, 3 bottles.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "What fraction of the figure below is shaded grey?",
+      fig: triGrid(["h.t", "FH.", ".rh"]),
+      options: ["1/4", "1/3", "5/12", "3/8"], answer: 1,
+      solution: "Cut every square into 4 equal triangles (along both diagonals). There are 9 squares, so 9 × 4 = 36 small triangles in all.\n" +
+        "- A full grey square = 4 small triangles; there is 1 → 4\n- A half square (cut along one diagonal) = 2 small triangles; there are 3 → 6\n- A quarter triangle = 1 small triangle; there are 2 → 2\n" +
+        "Grey = 4 + 6 + 2 = 12 out of 36.\n12/36 = 1/3.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Diksha spent exactly Rs. 84 on pens and exactly Rs. 84 on pencils. All pens cost the same, all pencils cost the same, and a pen costs Rs. 3 more than a pencil. Prices are whole rupees.\n\nWhich of these CANNOT be the price of a pencil?",
+      options: ["Rs. 1", "Rs. 3", "Rs. 4", "Rs. 6"], answer: 3,
+      solution: "Both the pencil price and the pen price (pencil + 3) must divide 84 exactly.\n" +
+        "- Rs. 1: pen Rs. 4. 84 ÷ 1 = 84 pencils, 84 ÷ 4 = 21 pens ✓\n- Rs. 3: pen Rs. 6. 84 ÷ 3 = 28, 84 ÷ 6 = 14 ✓\n- Rs. 4: pen Rs. 7. 84 ÷ 4 = 21, 84 ÷ 7 = 12 ✓\n" +
+        "- Rs. 6: pen Rs. 9. 84 ÷ 6 = 14, but 84 ÷ 9 = 9 remainder 3, so she cannot spend exactly Rs. 84 on pens ✗\nSo, the pencil cannot cost Rs. 6.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "What will come in place of \"?\" in the series below?",
+      fig: row([[0], [1, 2, 3], [2, 3, 4, 5, 6]].map((sh) => pie(8, Array.from({ length: 8 }, (_, i) => (sh.includes(i) ? "#60a5fa" : null)), 30)).concat([`<b style="font-size:28px">?</b>`]), 12),
+      options: [[3, 4, 5, 6, 7, 0, 1], [4, 5, 6, 7, 0, 1, 2], [3, 4, 5, 6, 7, 0], [2, 3, 4, 5, 6, 7, 0]].map((sh) => pie(8, Array.from({ length: 8 }, (_, i) => (sh.includes(i) ? "#60a5fa" : null)), 30)), optHtml: true, answer: 0,
+      solution: "Each circle has 8 equal parts. Two things change.\n- The number of blue parts: 1, 3, 5 → it goes up by 2, so the next circle has 7 blue parts.\n" +
+        "- Where the blue starts: the 1st part (at the top), then the 2nd part, then the 3rd part → it moves one part clockwise each time, so the next one starts at the 4th part.\n" +
+        "7 blue parts starting from the 4th part cover parts 4, 5, 6, 7, 8, 1 and 2. Only part 3 (just right of the bottom of the top-right quarter) stays white.\n" +
+        "- Option b starts at the 5th part.\n- Option c has only 6 blue parts.\n- Option d starts at the 3rd part.\nSo, option a is correct.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "Which of the following shows the correct number of minutes in (3/4 of an hour + 2/3 of an hour)?",
+      options: ["8 × 10 + 3 minutes", "90 − 10 minutes", "17 × 5 minutes", "7 × 12 minutes"], answer: 2,
+      solution: "1 hour = 60 minutes.\n- 3/4 of an hour: 60 ÷ 4 = 15, and 15 × 3 = 45 minutes\n- 2/3 of an hour: 60 ÷ 3 = 20, and 20 × 2 = 40 minutes\nTotal = 45 + 40 = 85 minutes.\n" +
+        "Check the options:\n- 8 × 10 + 3 = 83\n- 90 − 10 = 80\n- 17 × 5 = 85 ✓\n- 7 × 12 = 84\nSo, option c is correct.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "Find the ODD one out.",
+      options: [pie(8, [OR, OR, OR, null, null, null, null, null], 32), pie(16, Array.from({ length: 16 }, (_, i) => ([2, 3, 7, 8, 12, 13].includes(i) ? OR : null)), 32), rectFrac(2, 4, [0, 5, 6]), rectFrac(3, 4, [0, 2, 5, 9, 11])],
+      optHtml: true, answer: 3,
+      solution: "Find the fraction that is shaded in each figure.\n- Option a: 3 of 8 equal parts → 3/8\n- Option b: 6 of 16 equal parts → 6/16 = 3/8\n- Option c: 3 of 8 squares → 3/8\n- Option d: 5 of 12 squares → 5/12\n" +
+        "5/12 is not equal to 3/8 (3/8 = 9/24, 5/12 = 10/24).\nSo, option d is the odd one out.",
+    },
+    {
+      for: 7, skill: "PATTERN",
+      stem: "In each row, the sign on the right compares the TOTAL white part with the TOTAL grey part of the two bars together.\n\nWhat will come in place of \"?\"",
+      fig: cellTable([[bars2(2, 1, 4, 2), cmpSym("=")], [bars2(3, 2, 6, 3), cmpSym("&lt;")], [bars2(4, 1, 3, 1), cmpSym("&gt;")], [bars2(6, 5, 4, 1), "?"]], 60),
+      options: [cmpSym("="), cmpSym("&gt;"), cmpSym("&lt;"), "<span>None of these</span>"], optHtml: true, answer: 2,
+      solution: "The two bars are the same length, so the shaded parts can be added as fractions of one bar. Two whole bars = 2, so white and grey are equal when the grey adds up to exactly 1.\n" +
+        "- Row 1: 1/2 + 2/4 = 1 → white = grey → \"=\"\n- Row 2: 2/3 + 3/6 = 2/3 + 1/2 = 7/6, more than 1 → white < grey → \"<\"\n- Row 3: 1/4 + 1/3 = 7/12, less than 1 → white > grey → \">\"\n" +
+        "- Last row: 5/6 + 1/4 = 10/12 + 3/12 = 13/12, more than 1 → white < grey.\nSo, the answer is \"<\" (option c).",
+    },
+    {
+      for: 8, skill: "PATTERN",
+      stem: "Each shape gives a fraction by the same rule.\n\nWhat will come in place of \"?\"",
+      fig: cellTable([
+        [edgeShape([[22, 14], [72, 14], [88, 60], [8, 60]], [CB, OR, CB, CB]), "→", frac(1, OR, 4, INK)],
+        [edgeShape([[48, 6], [86, 32], [72, 64], [24, 64], [10, 32]], [PU, "#16a34a", "#16a34a", "#16a34a", PU]), "→", frac(2, PU, 5, INK)],
+        [edgeShape([[48, 6], [88, 64], [8, 64]], [CB, "#ca8a04", "#ca8a04"]), "→", frac(1, CB, 3, INK)],
+        [edgeShape([[24, 8], [72, 8], [90, 36], [72, 64], [24, 64], [6, 36]], [PK, PU, PK, PK, PU, PK]), "→", "?"],
+      ], 50),
+      options: [frac(2, PU, 6, INK), frac(2, PU, 4, PK), frac(4, PK, 6, INK), frac(2, PK, 6, INK)], optHtml: true, answer: 0,
+      solution: "Look at the first three shapes.\n- Trapezium: 1 orange edge out of 4 edges → 1/4, with the 1 in orange\n- Pentagon: 2 purple edges out of 5 → 2/5, with the 2 in purple\n- Triangle: 1 blue edge out of 3 → 1/3, with the 1 in blue\n" +
+        "Rule: the top number is the number of edges of the colour used LESS often (written in that colour); the bottom number is the TOTAL number of edges (in black).\n" +
+        "The hexagon has 2 purple edges and 4 pink edges, 6 edges in all → 2/6, with 2 in purple.\n" +
+        "Option b uses 4 at the bottom (the pink edges, not the total), option c counts the pink edges, and option d has the 2 in the wrong colour.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "A piece of paper is a regular HEXAGON (6 equal sides and 6 equal angles). It is folded again and again. Each fold must divide the folded paper into two halves that match exactly.\n\nAt most, how many such folds can be made?",
+      options: ["1", "2", "3", "4"], answer: 1,
+      solution: "A fold can only be made along a line of symmetry of the shape at that moment.\n" +
+        "First fold: the hexagon has lines of symmetry. Two kinds of fold are possible:\n- Corner to opposite corner: the folded paper is a trapezium with three equal short sides and one long side.\n- Middle of a side to the middle of the opposite side: the folded paper is a five-sided \"house\" shape.\n" +
+        "Second fold: each of these shapes has exactly ONE line of symmetry (down its middle), so it can be folded once more.\n" +
+        "- The trapezium becomes a four-sided shape with two right angles, one angle of 60° and one of 120°.\n- The house shape becomes a four-sided shape with two right angles, one of 120° and one of 60°.\n" +
+        "Neither of these shapes has any line of symmetry, so no third fold is possible.\nSo, at most 2 folds can be made.",
+    },
+    {
+      for: 10, skill: "PATTERN",
+      stem: "In each row, the circle in the middle follows the same rule using the two shapes beside it.\n\nWhat will come in place of \"?\"",
+      fig: cellTable([
+        [edgeShape([[48, 8], [86, 64], [10, 64]], [CB, CB, CB]), pie(7, [CR, CR, CR, CB, CB, CB, CB], 26), edgeShape([[10, 16], [86, 16], [86, 56], [10, 56]], [CR, CR, CR, CR])],
+        [edgeShape([[48, 6], [86, 34], [48, 64], [10, 34]], ["#16a34a", "#16a34a", "#16a34a", "#16a34a"]), pie(9, [CY, CY, CY, CY, "#16a34a", "#16a34a", "#16a34a", "#16a34a", "#16a34a"], 26), edgeShape([[48, 6], [86, 32], [72, 64], [24, 64], [10, 32]], ["#ca8a04", "#ca8a04", "#ca8a04", "#ca8a04", "#ca8a04"])],
+        [edgeShape([[6, 26], [52, 26], [52, 8], [90, 36], [52, 64], [52, 46], [6, 46]], [PK, PK, PK, PK, PK, PK, PK]), "?", edgeShape([[10, 8], [10, 64], [86, 64]], [GR, GR, GR])],
+      ], 74),
+      options: [pie(10, [PK, PK, PK, PK, PK, PK, PK, GR, GR, GR], 30), pie(10, [PK, PK, PK, GR, GR, GR, GR, GR, GR, GR], 30), pie(8, [PK, PK, PK, GR, GR, GR, GR, GR], 30), pie(10, [PK, PK, PK, PK, GR, GR, GR, GR, GR, GR], 30)],
+      optHtml: true, answer: 1,
+      solution: "Find the rule from the first two rows.\n- Row 1: triangle (3 blue sides) and rectangle (4 red sides). The circle has 3 + 4 = 7 parts: 3 RED and 4 BLUE.\n" +
+        "- Row 2: rhombus (4 green sides) and pentagon (5 yellow sides). The circle has 4 + 5 = 9 parts: 4 YELLOW and 5 GREEN.\n" +
+        "Rule: the number of parts = the total number of sides, and the colours are swapped: the number of sides of each shape is shown in the OTHER shape's colour.\n" +
+        "Row 3: the arrow has 7 pink sides and the triangle has 3 grey sides. The circle has 7 + 3 = 10 parts: 7 GREY and 3 PINK.\n" +
+        "Option a does not swap the colours, option c has only 8 parts, and option d has 4 pink parts.\nSo, option b is correct.",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "3 pizzas are shared equally among 4 children in Group A. 2 pizzas of the same size are shared equally among 3 children in Group B.\n\nWhich statement is correct?",
+      options: ["Each child in Group B gets more", "Each child in Group A gets more, by 1/12 of a pizza", "Both groups get the same share", "Each child in Group A gets more, by 1/7 of a pizza"], answer: 1,
+      solution: "- Group A: each child gets 3/4 of a pizza.\n- Group B: each child gets 2/3 of a pizza.\nCompare using twelfths: 3/4 = 9/12 and 2/3 = 8/12.\n" +
+        "9/12 is more than 8/12 by 1/12.\nSo, each child in Group A gets more, by 1/12 of a pizza.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "What is 3/5 of 2/3 of 45?",
+      options: ["15", "18", "20", "27"], answer: 1,
+      solution: "Work from the inside out.\n- 2/3 of 45: 45 ÷ 3 = 15, and 15 × 2 = 30\n- 3/5 of 30: 30 ÷ 5 = 6, and 6 × 3 = 18\nSo, the answer is 18.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Six children are in a room. Some pairs of children shake hands (each pair at most once). Each child counts how many hands they shook.\n\nWhich of these lists of counts can NEVER happen?",
+      options: ["5, 5, 5, 5, 5, 5", "3, 3, 3, 3, 3, 3", "1, 1, 2, 2, 3, 3", "3, 3, 3, 3, 3, 2"], answer: 3,
+      solution: "Every handshake is counted twice: once by each of the two children. So, the counts must add up to an EVEN number.\n" +
+        "- Option a: 6 × 5 = 30 (even). Everyone shakes hands with everyone else. ✓\n- Option b: 6 × 3 = 18 (even). Make two groups of 3; each child shakes hands with the 3 children in the other group. ✓\n" +
+        "- Option c: 1 + 1 + 2 + 2 + 3 + 3 = 12 (even). For example, with children P, Q, R, S, T and U, the handshakes P–Q, P–R, P–S, Q–R, Q–T and S–U give P 3, Q 3, R 2, S 2, T 1 and U 1. ✓\n" +
+        "- Option d: 3 + 3 + 3 + 3 + 3 + 2 = 17 (odd). This is impossible.\nSo, option d can never happen.",
     },
   ],
 };
