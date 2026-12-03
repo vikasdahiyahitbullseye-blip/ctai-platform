@@ -110,6 +110,18 @@ const region9 = (fill: Record<string, string> = {}) => cellTable(Array.from({ le
 const PC9: Record<string, [number, number][]> = { Tl: [[0, 0], [1, 0], [1, 1], [2, 0]], I4: [[0, 0], [1, 0], [2, 0], [3, 0]], Sq: [[0, 0], [0, 1], [1, 0], [1, 1]], Zv: [[0, 1], [1, 0], [1, 1], [2, 0]], L7: [[0, 0], [0, 1], [1, 0], [2, 0]], Tu: [[0, 1], [1, 0], [1, 1], [1, 2]] };
 const pair9 = (a: string, b: string) => row([piece(PC9[a], "#f97316"), piece(PC9[b], "#8b5cf6")], 10);
 
+// ---------- Chapter 8 helpers ----------
+/** A pan balance; t = 1 left side down, -1 right side down, 0 level. Items are HTML. */
+function tiltScale(left: string[], right: string[], t: number, label = "") {
+  const d = 14 * t, yl = 46 + d, yr = 46 - d;
+  const pan = (items: string[], x: number, y: number) => `<div style="position:absolute;left:${x}px;top:${y - 46}px;width:96px;height:40px;display:flex;gap:2px;align-items:flex-end;justify-content:center;border-bottom:3px solid ${INK}">${items.join("")}</div>`;
+  return `<div style="text-align:center;display:inline-block"><div style="position:relative;width:230px;height:96px">${svg(230, 96, `<line x1="18" y1="${yl}" x2="212" y2="${yr}" stroke="${INK}" stroke-width="4"/><polygon points="115,46 100,94 130,94" fill="#94a3b8" stroke="${INK}" stroke-width="2"/>`)}${pan(left, 6, yl)}${pan(right, 128, yr)}</div>${label ? `<div style="font-weight:800;font-size:12px">${label}</div>` : ""}</div>`;
+}
+const SHC8: Partial<Record<Shape, string>> = { star: "#eab308", hexagon: "#8b5cf6", square: "#3b82f6", circle: "#ef4444", triangle: "#22c55e", diamond: "#f97316" };
+const w8 = (k: Shape) => shape(k, { fill: true, colour: SHC8[k], size: 28 });
+const kg = (n: number) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;background:#e2e8f0;border:2px solid ${INK};font-weight:800;font-size:11px">${n}kg</span>`;
+const bogie = (col: string, n: number) => `<div style="text-align:center"><div style="width:46px;height:30px;background:${col};border:2px solid ${INK};border-radius:5px"></div><div style="font-weight:800;font-size:13px">${n}</div></div>`;
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -809,6 +821,114 @@ export const C5: Record<number, HQ[]> = {
       options: ["2", "1", "3", "0"], answer: 1,
       solution: "Make a table of boys and games.\n- Boys: B, D, E, G.\n- Chess: C, E, G → boys E and G play chess.\n- Carrom: H and one boy. The boy must be B or D. D plays Ludo, so B plays carrom.\n" +
         "- Ludo: everyone else → A, D, F.\n- Boys in Ludo: only D.\nSo, 1 boy plays Ludo.",
+    },
+  ],
+  8: [
+    {
+      for: 2, skill: "ALGORITHMIC",
+      stem: "There are 27 coins that look the same, but ONE is a lighter fake. You have a pan balance with no weights.\n\nWhat is the LEAST number of weighings that will ALWAYS find the fake, even with bad luck?",
+      options: ["4", "3", "5", "9"], answer: 1,
+      solution: "Use the \"three groups\" idea: each weighing can split the coins into 3 equal groups.\n- Weighing 1: 9 coins vs 9 coins. If one side is lighter, the fake is there; if balanced, it is in the 9 coins not weighed → 9 coins left.\n" +
+        "- Weighing 2: 3 vs 3 from those 9 → 3 coins left.\n- Weighing 3: 1 vs 1 → the lighter one is fake; if balanced, the third coin is fake.\n- 2 weighings can handle at most 3 × 3 = 9 coins, so 27 coins need 3.\nSo, 3 weighings.",
+    },
+    {
+      for: 6, skill: "ALGORITHMIC",
+      stem: "There are 10 weights that look the same; ONE is a lighter fake. Raju splits them into groups of 3, 3 and 4 and weighs the two groups of 3 against each other. He goes on the same way.\n\nWhat is the LEAST number of weighings that ALWAYS finds the fake?",
+      options: ["2", "4", "3", "5"], answer: 2,
+      solution: "Plan for the worst case at each step.\n- Weighing 1: 3 vs 3. Worst case: balanced → the fake is in the group of 4.\n- Weighing 2: from the 4, weigh 1 vs 1 (keep 2 aside). Worst case: balanced → the fake is in the 2 kept aside.\n" +
+        "- Weighing 3: 1 vs 1 → the lighter one is fake.\n- 2 weighings can only handle up to 9 weights (3 × 3), and 10 is more than 9.\nSo, 3 weighings.",
+    },
+    {
+      for: 5, skill: "ALGORITHMIC",
+      stem: "In ONE weighing on a pan balance, you must ALWAYS be able to find a lighter fake weight.\n\nWhat is the LARGEST number of weights you can start with?",
+      options: ["2", "4", "3", "9"], answer: 2,
+      solution: "- With 3 weights: put 1 on each pan. If one side rises, it is the fake. If they balance, the fake is the weight left out ✓\n" +
+        "- With 4 weights: 1 vs 1 can leave 2 unknown weights if balanced; 2 vs 2 leaves 2 weights on the lighter side. Either way, 1 weighing is not enough ✗\nSo, the largest number is 3.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "Look at the five balances. On a balance, the HEAVIER side goes down.\n\nWhich statement is DEFINITELY true?",
+      fig: `<div style="display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center">${[tiltScale([w8("square")], [w8("circle")], 1, "1"), tiltScale([w8("hexagon")], [w8("star")], -1, "2"), tiltScale([w8("triangle")], [w8("circle")], -1, "3"), tiltScale([w8("square")], [w8("hexagon")], -1, "4"), tiltScale([w8("diamond"), w8("triangle")], [w8("circle")], 0, "5")].join("")}</div>`,
+      options: ["The diamond is the lightest", "The circle is the 3rd heaviest", "The square is the 3rd heaviest", "The triangle is the lightest"], answer: 2,
+      solution: "Write what each balance shows (> means heavier than).\n- 1: square > circle; 2: star > hexagon; 3: circle > triangle; 4: hexagon > square\n- Together: star > hexagon > square > circle > triangle\n" +
+        "- 5: diamond + triangle = circle, so the diamond is lighter than the circle. But we do not know if the diamond is lighter or heavier than the triangle.\n" +
+        "- So the top three are always star, hexagon, square → the square is 3rd heaviest ✓\n- The lightest could be the diamond or the triangle, so a and d are not definite; b is false.\nSo, option c.",
+    },
+    {
+      for: 8, skill: "ALGORITHMIC",
+      stem: "A faulty machine always shows every weight 3 kg LESS than the real weight. It shows Priya as 41 kg and Meena as 37 kg. Riya is really 5 kg heavier than Priya.\n\nWhat is the REAL total weight of Riya and Meena?",
+      options: ["83 kg", "86 kg", "92 kg", "89 kg"], answer: 3,
+      solution: "- Real weight = shown weight + 3 kg.\n- Priya: 41 + 3 = 44 kg → Riya: 44 + 5 = 49 kg\n- Meena: 37 + 3 = 40 kg\n- Total: 49 + 40 = 89 kg\nSo, the real total is 89 kg.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "A weighs 3 kg more than B. C weighs 5 kg less than A. D weighs 2 kg more than C.\n\nWhich two weigh the SAME?",
+      options: ["A and D", "B and D", "B and C", "C and D"], answer: 1,
+      solution: "Compare everyone with B.\n- A = B + 3\n- C = A − 5 = B + 3 − 5 = B − 2\n- D = C + 2 = B − 2 + 2 = B\nSo, B and D weigh the same.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "All the boxes weigh the same. QUESTION: How much does one box weigh?\nStatement 1: 4 boxes weigh 6 kg more than 2 boxes.\nStatement 2: 5 boxes and a 2 kg bag weigh the same as 3 boxes and an 8 kg bag.\n\nWhich is correct?",
+      options: ["Statement 1 alone is enough, but not Statement 2", "Statement 2 alone is enough, but not Statement 1", "EACH statement alone is enough", "Both statements are needed together"], answer: 2,
+      solution: "- Statement 1: 4 boxes − 2 boxes = 2 boxes = 6 kg → 1 box = 3 kg. Enough ✓\n" +
+        "- Statement 2: take 3 boxes off both sides → 2 boxes + 2 kg = 8 kg → 2 boxes = 6 kg → 1 box = 3 kg. Enough ✓\nSo, each statement alone is enough.",
+    },
+    {
+      for: 11, skill: "DECOMPOSITION",
+      stem: "A + B = 60 kg, B + C = 85 kg and C + D = 70 kg. A weighs at least 15 kg and D weighs at least 20 kg.\n\nWhich of these CANNOT be the weight of B?",
+      options: ["36 kg", "40 kg", "48 kg", "45 kg"], answer: 2,
+      solution: "- A is at least 15 → B = 60 − A is at most 60 − 15 = 45 kg.\n- D is at least 20 → C = 70 − D is at most 50 → B = 85 − C is at least 85 − 50 = 35 kg.\n" +
+        "- So, B is between 35 kg and 45 kg.\n- 36, 40 and 45 are possible; 48 is more than 45 ✗\nSo, B cannot be 48 kg.",
+    },
+    {
+      for: 12, skill: "DECOMPOSITION",
+      stem: "20 litres of water is poured into 5 buckets, and every bucket is left with exactly 2 litres of empty space. Three buckets hold 4, 7 and 5 litres when full. The other two buckets differ in size by 2 litres.\n\nWhat are the sizes of the other two buckets?",
+      options: ["5 and 9 litres", "6 and 8 litres", "4 and 6 litres", "7 and 7 litres"], answer: 1,
+      solution: "- Water in the known buckets: (4 − 2) + (7 − 2) + (5 − 2) = 2 + 5 + 3 = 10 litres.\n- Water in the other two: 20 − 10 = 10 litres.\n" +
+        "- Each of them also has 2 litres empty → their sizes add up to 10 + 2 + 2 = 14 litres.\n- Two sizes that add to 14 and differ by 2: 6 and 8.\nCheck: 4 + 6 = 10 ✓\nSo, 6 and 8 litres.",
+    },
+    {
+      for: 13, skill: "DECOMPOSITION",
+      stem: "Four bags P, Q, R and S each weigh a whole number of kg (at least 1 kg). EXACTLY two of the bags weigh the same.\n- P + Q = 7 kg\n- Q + R = 9 kg\n- R + S = 8 kg\n\nWhich bag is DEFINITELY NOT one of the two equal bags?",
+      options: ["P", "Q", "R", "S"], answer: 1,
+      solution: "- R is 2 kg more than P (Q + R is 2 more than P + Q). S is 1 kg less than Q (R + S is 1 less than Q + R).\n- So P ≠ R and Q ≠ S. P = Q or Q = R would need half kilograms (7 and 9 are odd). So, the equal pair is P = S or R = S.\n" +
+        "- P = S: Q = 4 → P 3, Q 4, R 5, S 3 ✓\n- R = S: Q = 5 → P 2, Q 5, R 4, S 4 ✓\n- Q is never in the equal pair.\nSo, bag Q.",
+    },
+    {
+      for: 14, skill: "PATTERN",
+      stem: "On a balance, the heavier side goes down.\n\nWhich balance is drawn WRONGLY (the odd one out)?",
+      options: [tiltScale([kg(3), kg(4)], [kg(6)], 1), tiltScale([kg(5), kg(2)], [kg(4), kg(4)], -1), tiltScale([kg(6), kg(1)], [kg(3), kg(3)], -1), tiltScale([kg(9)], [kg(2), kg(3), kg(3)], 1)], optHtml: true, answer: 2,
+      solution: "Add each side and check which side should go down.\n- a: 3 + 4 = 7 vs 6 → left is heavier and goes down ✓\n- b: 5 + 2 = 7 vs 4 + 4 = 8 → right goes down ✓\n" +
+        "- c: 6 + 1 = 7 vs 3 + 3 = 6 → left is heavier, but the RIGHT side is drawn down ✗\n- d: 9 vs 2 + 3 + 3 = 8 → left goes down ✓\nSo, option c is the odd one out.",
+    },
+    {
+      for: 16, skill: "DECOMPOSITION",
+      stem: "The number under each bogie is how many passengers it can carry. A train uses THREE bogies, each of a DIFFERENT colour, one of them must be green, and the total number of passengers must be EVEN.\n\nWhat is the MAXIMUM number of passengers?",
+      fig: row([bogie("#ef4444", 7), bogie("#ef4444", 4), bogie("#facc15", 9), bogie("#facc15", 5), bogie("#22c55e", 3), bogie("#22c55e", 6), bogie("#3b82f6", 8), bogie("#3b82f6", 2)], 8),
+      options: ["23", "21", "22", "20"], answer: 2,
+      solution: "- Best of each colour: green 6, yellow 9, blue 8, red 7.\n- Green 6 + yellow 9 + blue 8 = 23, but 23 is ODD ✗\n- Next try: 6 + 9 + 7 (red) = 22 → even ✓\n" +
+        "- Can we beat 22? The only bigger total is 23, which is odd. Any other choice gives 22 or less.\nSo, the maximum is 22.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "8 identical-looking balls include ONE heavier ball. Meera puts 3 balls on each pan.\n\nWhich statement is true?",
+      options: ["If the pans balance, she needs 2 more weighings", "Whatever happens, she needs only 1 more weighing", "If the pans do not balance, she needs 2 more weighings", "She cannot find the heavy ball in 2 weighings in all"], answer: 1,
+      solution: "- If the pans balance: the heavy ball is one of the 2 left out → weigh them 1 vs 1 → 1 more weighing.\n" +
+        "- If one pan goes down: the heavy ball is one of those 3 → weigh 1 vs 1; if they balance, it is the third → 1 more weighing.\nSo, whatever happens, 1 more weighing is enough.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "3 apples weigh the same as 2 oranges. One orange weighs 150 g.\n\nHow much do 4 apples weigh?",
+      options: ["300 g", "450 g", "600 g", "400 g"], answer: 3,
+      solution: "- 2 oranges = 2 × 150 = 300 g = 3 apples → 1 apple = 100 g.\n- 4 apples = 4 × 100 = 400 g.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "8 shops stand on the two sides of a road, 4 on each side, each shop exactly opposite one shop on the other side.\n- The Sweet shop is opposite the Electronics shop.\n- The Toy shop is next to the Electronics shop.\n- The Furniture shop is opposite the Toy shop.\n- The Clothes shop is next to the Toy shop.\n- The Dairy is next to the Furniture shop.\n- The Book shop is at one end, on the same side as the Toy shop.\n- The eighth shop is a Medical shop.\n\nWhich shop is opposite the Clothes shop?",
+      options: ["Medical", "Dairy", "Furniture", "Sweet"], answer: 1,
+      solution: "- The Toy shop has two neighbours, Electronics and Clothes, so these three are side by side with Toy in the middle: Electronics – Toy – Clothes.\n" +
+        "- The Book shop is at an end of the same side, so that side is full: Book, Electronics, Toy, Clothes (or the same in reverse).\n" +
+        "- Opposite side: Sweet is opposite Electronics and Furniture is opposite Toy.\n- Dairy is next to Furniture, but the spot opposite Electronics is taken by Sweet, so Dairy is opposite Clothes.\n- The Medical shop takes the last spot, opposite Book.\nSo, the Dairy is opposite the Clothes shop.",
     },
   ],
 };
