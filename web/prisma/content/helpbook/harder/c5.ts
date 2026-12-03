@@ -160,6 +160,18 @@ const grid14p = () => cellTable(STAR14.map((r, i) => [...r].map((k, j) => { cons
 const ROT14: Record<string, number> = { "→": 0, "↓": 90, "←": 180, "↑": 270 };
 const arrow14 = (ch: string, white: boolean) => `<svg width="40" height="40" viewBox="-20 -20 40 40"><rect x="-19" y="-19" width="38" height="38" fill="#fff" stroke="#94a3b8"/><g transform="rotate(${ROT14[ch]})"><path d="M-13,-5 L3,-5 L3,-11 L14,0 L3,11 L3,5 L-13,5 Z" fill="${white ? "#fff" : INK}" stroke="${INK}" stroke-width="2"/></g></svg>`;
 
+// ---------- Chapter 15 helpers ----------
+const SYM15: Record<string, string> = { s: `<span style="color:#eab308;font-size:22px">★</span>`, c: `<span style="color:#ef4444;font-size:28px;line-height:1">●</span>`, t: `<span style="color:#22c55e;font-size:20px">▲</span>` };
+const symRows = (rows: [string, string][]) => cellTable(rows.map(([k, v]) => [...[...k].map((x) => SYM15[x]), ...Array(4 - k.length).fill(""), `<b>${v}</b>`]), 38, (_r, c) => (c === 4 ? "#fef3c7" : "#fff"));
+const treeIcon = (half = false) => svg(22, 22, half ? `<path d="M11,2 A9,9 0 0 0 11,20 Z" fill="#16a34a" stroke="${INK}" stroke-width="1.2"/>` : `<circle cx="11" cy="11" r="9" fill="#16a34a" stroke="${INK}" stroke-width="1.2"/>`);
+const picto = (full: number, half: number) => Array(full).fill(treeIcon()).join("") + Array(half).fill(treeIcon(true)).join("");
+const G15 = ["IP.IA", ".IP.I", "PBI.P", "I.PCI", "DPI.I"];
+const grid15 = () => cellTable(G15.map((r) => [...r].map((k) => (k === "I" ? `<span style="color:#ec4899;font-size:18px">◆</span>` : k === "P" ? `<span style="color:#f59e0b;font-size:20px">●</span>` : k === "." ? "" : `<b>${k}</b>`))), 34, (r, c) => ("ABCD".includes(G15[r][c]) ? "#dbeafe" : "#fff"));
+const PATH15 = ["00", "01", "02", "03", "13", "23", "22", "21", "31", "32", "33", "34"];
+const RING15 = ["01", "03", "10", "22", "33", "14", "20"];
+const path15 = (rings: boolean) => cellTable(Array.from({ length: 4 }, (_, r) => Array.from({ length: 5 }, (_, c) => (rings && RING15.includes(`${r}${c}`) ? `<span style="font-size:20px;color:#7c3aed">◯</span>` : !rings && `${r}${c}` === "00" ? "<b>S</b>" : !rings && `${r}${c}` === "34" ? "<b>E</b>" : ""))), 32, (r, c) => (!rings && PATH15.includes(`${r}${c}`) ? "#bbf7d0" : "#fff"));
+const venn = (cs: [number, number, number, string, number?][]) => svg(160, 116, cs.map(([x, y, r, t, dy]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${INK}" stroke-width="2"/>` + txt(x, y + (dy ?? 4), t, 'font-size="9.5"')).join(""));
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -1507,6 +1519,95 @@ export const C5: Record<number, HQ[]> = {
         "- A (row 5, col 2): row 4 col 2, row 4 col 1 ★, row 4 col 2, row 3 col 2, row 3 col 3 ★ → 2 points\n" +
         "- B (row 5, col 4): row 4 col 4, row 4 col 3, row 4 col 4, row 3 col 4, row 3 col 5 ★ → 1 point\n" +
         "- C (row 4, col 3): row 3 col 3 ★, row 3 col 2, row 3 col 3 ★, row 2 col 3 ★, row 2 col 4 → 3 points\nSo, C scores the most.",
+    },
+  ],
+  15: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "Each shape has a value. The number at the end of each row is the total of the shapes in that row.\n\nWhat is the total of the LAST row?",
+      fig: symRows([["sss", "12"], ["scc", "14"], ["ctt", "11"], ["tsct", "?"]]),
+      options: ["14", "16", "15", "13"], answer: 2,
+      solution: "Solve one row at a time, starting with the row that has only one kind of shape.\n- Row 1: 3 stars = 12 → star = 4\n- Row 2: 4 + 2 circles = 14 → 2 circles = 10 → circle = 5\n" +
+        "- Row 3: 5 + 2 triangles = 11 → 2 triangles = 6 → triangle = 3\n- Row 4: triangle + star + circle + triangle = 3 + 4 + 5 + 3 = 15",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "In this pictograph, a full circle stands for 8 trees and a half circle for 4 trees.\n\nHow many MORE trees do Teams A and C have together than Team B?",
+      fig: dataTable([["Team", "Trees planted"], ["A", picto(5, 1)], ["B", picto(6, 2)], ["C", picto(3, 3)]]),
+      options: ["16", "20", "28", "24"], answer: 3,
+      solution: "- A: 5 full + 1 half = 40 + 4 = 44\n- B: 6 full + 2 halves = 48 + 8 = 56\n- C: 3 full + 3 halves = 24 + 12 = 36\n- A + C = 44 + 36 = 80 → 80 − 56 = 24 more.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "A factory works Monday to Saturday and packs:\n- Chargers on Monday, Tuesday and Thursday\n- Batteries on all days except Friday\n- Earphones on Monday, Wednesday and Saturday\n- Screens on all days except Thursday\n- Headphones on all days except Wednesday\n\nOn which days are AT LEAST FOUR kinds of items packed?",
+      options: ["Monday and Tuesday only", "Monday, Tuesday and Saturday", "All days except Friday", "Monday, Tuesday, Wednesday and Saturday"], answer: 1,
+      solution: "Make a table and count each day:\n- Monday: charger, battery, earphone, screen, headphone → 5 ✓\n- Tuesday: charger, battery, screen, headphone → 4 ✓\n" +
+        "- Wednesday: battery, earphone, screen → 3\n- Thursday: charger, battery, headphone → 3\n- Friday: screen, headphone → 2\n- Saturday: battery, earphone, screen, headphone → 4 ✓\nSo, Monday, Tuesday and Saturday.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "The graph shows the candies on five tables. A table can hold at most 9 candies.\n\nHow many more candies can be put, in total, on the tables that now have FEWER than 6 candies?",
+      fig: unitBars([["A", 6, "#f472b6"], ["B", 4, "#f472b6"], ["C", 8, "#f472b6"], ["D", 3, "#f472b6"], ["E", 7, "#f472b6"]], 14, 30, 14),
+      options: ["9", "11", "13", "7"], answer: 1,
+      solution: "- Tables with fewer than 6 candies: B (4) and D (3). Table A has exactly 6, which is not fewer than 6.\n- B: 9 − 4 = 5 more; D: 9 − 3 = 6 more.\n- Total: 5 + 6 = 11.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "Seven towers A to G stand in a row.\n\nWhich two towers have the SAME number of SHORTER towers anywhere to their left?",
+      fig: unitBars([["A", 5, "#93c5fd"], ["B", 7, "#93c5fd"], ["C", 3, "#93c5fd"], ["D", 8, "#93c5fd"], ["E", 2, "#93c5fd"], ["F", 6, "#93c5fd"], ["G", 9, "#93c5fd"]], 12, 26, 12),
+      options: ["B and F", "C and D", "D and F", "B and G"], answer: 2,
+      solution: "Heights: A 5, B 7, C 3, D 8, E 2, F 6, G 9. Count the shorter towers to the left of each:\n- B: A → 1\n- C: none → 0\n- D: A, B, C → 3\n- F: A, C, E → 3 (B and D are taller)\n- G: all 6 → 6\n" +
+        "Only D and F share a number (3) among the options.\nSo, D and F.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Four friends each own one of these towers.\n- Tom owns the tower exactly in the middle between A and E.\n- Sam owns the tower just to the RIGHT of Tom's.\n- Paul owns the SHORTEST of the towers between D and H.\n- John owns the tower just to the RIGHT of Paul's.\n\nWhose tower is the TALLEST?",
+      fig: unitBars([["A", 5, "#a5b4fc"], ["B", 7, "#a5b4fc"], ["C", 3, "#a5b4fc"], ["D", 8, "#a5b4fc"], ["E", 2, "#a5b4fc"], ["F", 6, "#a5b4fc"], ["G", 9, "#a5b4fc"], ["H", 4, "#a5b4fc"]], 12, 26, 12),
+      options: ["Sam", "Tom", "Paul", "John"], answer: 0,
+      solution: "Heights: A 5, B 7, C 3, D 8, E 2, F 6, G 9, H 4.\n- Tom: between A and E are B, C, D; the middle one is C (3).\n- Sam: just right of C is D (8).\n" +
+        "- Paul: between D and H are E, F, G; the shortest is E (2).\n- John: just right of E is F (6).\n- Tallest: D (8), owned by Sam.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Sam must walk along the green path in Grid 1, from S to E. Every block on his path must have a ring. Grid 2 shows the rings that are already placed; they cannot be moved.\n\nHow many MORE rings does Sam need?",
+      fig: row([cap(path15(false), "Grid 1: path"), cap(path15(true), "Grid 2: rings")], 24),
+      options: ["6", "7", "9", "8"], answer: 3,
+      solution: "- Count the path blocks in Grid 1: 4 along the top row, 2 down the right side, 2 to the left, 1 down, and 3 to the right along the bottom row → 12 blocks.\n" +
+        "- Rings already ON the path: top row 2nd block, top row 4th block, 3rd row 3rd block, bottom row 4th block → 4 rings.\n- The other 3 rings are NOT on the path, so they do not help.\n- More rings needed: 12 − 4 = 8.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "Which diagram shows the relationship between Animals, Birds and Pets?",
+      options: [venn([[38, 58, 30, "Animals"], [112, 32, 24, "Birds"], [112, 88, 22, "Pets"]]), venn([[80, 58, 55, "Animals", -40], [56, 66, 26, "Birds"], [104, 66, 26, "Pets"]]), venn([[60, 58, 50, "Animals", -36], [60, 70, 26, "Birds"], [138, 58, 20, "Pets"]]), venn([[80, 58, 55, "Animals", -42], [80, 66, 40, "Birds", -26], [80, 76, 20, "Pets"]])], optHtml: true, answer: 1,
+      solution: "- Every bird is an animal, and every pet is an animal → both circles must be INSIDE the Animals circle.\n- Some birds are pets (a pet parrot) and some are not (a crow) → the Birds and Pets circles must OVERLAP.\n" +
+        "- Some pets are not birds (a dog) → Pets cannot be fully inside Birds.\n- a: nothing is inside Animals ✗; c: Pets is outside Animals ✗; d: Pets is fully inside Birds ✗\nSo, option b.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "40 students chose their favourite fruit. 12 chose apple and 7 chose banana. The number who chose grapes is 4 less than twice the number who chose banana. Everyone else chose mango.\n\nHow many students chose mango?",
+      options: ["11", "10", "13", "9"], answer: 0,
+      solution: "- Grapes: 2 × 7 − 4 = 10.\n- Apple + banana + grapes = 12 + 7 + 10 = 29.\n- Mango: 40 − 29 = 11.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "The average of 4 test marks is 15. Three of the marks are 12, 18 and 14.\n\nWhat is the fourth mark?",
+      options: ["15", "16", "17", "14"], answer: 1,
+      solution: "- Average 15 for 4 tests → total = 4 × 15 = 60.\n- Known marks: 12 + 18 + 14 = 44.\n- Fourth mark: 60 − 44 = 16.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "In a class, 18 students like cricket, 15 like football, and 7 like both. Every student likes at least one of the two.\n\nHow many students are in the class?",
+      options: ["33", "40", "26", "25"], answer: 2,
+      solution: "- Adding 18 + 15 = 33 counts the 7 students who like both TWICE.\n- Students: 33 − 7 = 26.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Sam stands on one of the blocks A, B, C or D. In Sam's row and column together (not counting his own block) there are EXACTLY 6 items, and there are MORE ice creams (◆) than pizzas (●).\n\nWhich block is Sam on?",
+      fig: grid15(),
+      options: ["A", "B", "C", "D"], answer: 3,
+      solution: "Count the items in each block's row and column (ice creams + pizzas):\n- A (row 1, column 5): row has 2 ice creams + 1 pizza, column has 3 ice creams + 1 pizza → 7 items ✗\n" +
+        "- B (row 3, column 2): row has 1 ice cream + 2 pizzas, column has 1 ice cream + 2 pizzas → 6 items, but more pizzas ✗\n" +
+        "- C (row 4, column 4): row has 2 ice creams + 1 pizza, column has 1 ice cream → 4 items ✗\n- D (row 5, column 1): row has 2 ice creams + 1 pizza, column has 2 ice creams + 1 pizza → 6 items, more ice creams ✓\nSo, Sam is on D.",
     },
   ],
 };
