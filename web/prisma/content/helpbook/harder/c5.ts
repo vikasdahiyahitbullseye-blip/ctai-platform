@@ -141,6 +141,16 @@ const TRI11: Record<string, string[]> = { a: ["hHh", "FFt", "..H"], b: ["H.F", "
 /** Square inside circle inside square. */
 const nested11 = () => svg(130, 130, `<rect x="5" y="5" width="120" height="120" fill="#bfdbfe" stroke="${INK}" stroke-width="2"/><circle cx="65" cy="65" r="60" fill="#fef3c7" stroke="${INK}" stroke-width="2"/><polygon points="65,5 125,65 65,125 5,65" fill="#fca5a5" stroke="${INK}" stroke-width="2"/>`);
 
+// ---------- Chapter 13 helpers ----------
+const GRID13 = ["..#...", "#....#", "...#..", ".#....", "....#."];
+const FRAME13 = ["#.#", ".##"];
+/** The grid; at (r, c) the frame is placed: its grey squares orange, its other squares light orange. */
+const grid13 = (at?: [number, number]) => cellTable(GRID13.map((r) => [...r].map(() => "")), 26, (r, c) => {
+  if (at) { const i = r - at[0], j = c - at[1]; if (i >= 0 && i < 2 && j >= 0 && j < 3) return FRAME13[i][j] === "#" ? "#f97316" : "#fed7aa"; }
+  return GRID13[r][c] === "#" ? "#64748b" : "#fff";
+});
+const frame13 = () => cellTable(FRAME13.map((r) => [...r].map(() => "")), 26, (r, c) => (FRAME13[r][c] === "#" ? "#64748b" : "#fff"));
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -1307,6 +1317,97 @@ export const C5: Record<number, HQ[]> = {
         "- Into column 2: the right arrow in column 1 (row 1) and the down arrow in column 2 (row 1) → 2\n" +
         "- Into column 3: the left arrow in column 4 (row 1), the up arrow in column 3 (row 3), the left arrow in column 4 (row 3) and the right arrow in column 2 (row 4) → 4\n" +
         "- Into column 4: the right arrow in column 3 (row 2) and the down arrow in column 4 (row 2) → 2\n- The down arrow in column 1 (row 4) moves off the grid.\nSo, column 3 has the most arrows.",
+    },
+  ],
+  13: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "I am a three-digit number. My hundreds digit and ones digit are the same, and my tens digit is TWICE my ones digit (for example 121).\n\nWhich statement is ALWAYS true?",
+      options: ["I am divisible by 11 only", "I am divisible by 22", "I am divisible by both 11 and 121", "I am divisible by 7"], answer: 2,
+      solution: "- The ones digit can be 1, 2, 3 or 4 (twice it must still be one digit): the numbers are 121, 242, 363, 484.\n- 121 = 121 × 1, 242 = 121 × 2, 363 = 121 × 3, 484 = 121 × 4.\n" +
+        "- So, every such number is a multiple of 121, and 121 = 11 × 11, so it is also a multiple of 11.\n- 22: 121 and 363 are odd ✗. 7: 121 ÷ 7 is not exact ✗.\nSo, option c.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Tom has 48 chocolates, 72 toys and 60 balloons. He makes the LARGEST possible number of identical gift boxes, using everything with nothing left over.\n\nHow many items are there in EACH box?",
+      options: ["12", "20", "15", "24"], answer: 2,
+      solution: "- The number of boxes must divide 48, 72 and 60 exactly. The largest such number (the HCF) is 12.\n  (Factors of 48 include 12, 24; 24 does not divide 60. 12 divides all three ✓)\n" +
+        "- Each box: 48 ÷ 12 = 4 chocolates, 72 ÷ 12 = 6 toys, 60 ÷ 12 = 5 balloons.\n- Items in each box: 4 + 6 + 5 = 15.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Sam has 29 pencils and Mary has 19. Each of them must share their OWN pencils equally among 6 students with none left over. Before sharing, one of them may give some pencils to the other.\n\nWhat is the SMALLEST move that works?",
+      options: ["Sam gives 5 pencils to Mary", "Mary gives 1 pencil to Sam", "Sam gives 1 pencil to Mary", "Mary gives 5 pencils to Sam"], answer: 1,
+      solution: "Both numbers must become multiples of 6 (6, 12, 18, 24, 30, …). Total 48 stays the same.\n- a: 24 and 24 ✓ (5 pencils move)\n- b: 30 and 18 ✓ (only 1 pencil moves)\n" +
+        "- c: 28 and 20 ✗\n- d: 34 and 14 ✗\nThe smallest move is Mary giving 1 pencil to Sam.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Box A takes only multiples of 5. Box B takes only multiples of 3. Box C takes only even numbers. Box D takes only multiples of 4.\nNumbers to put away: 4, 9, 10, 25, 27, 32, 35\n\nWhat is the MINIMUM number of boxes needed?",
+      options: ["1", "3", "2", "4"], answer: 1,
+      solution: "- 25 and 35 fit only in A (they are odd and not multiples of 3) → A is needed.\n- 9 and 27 fit only in B → B is needed.\n" +
+        "- 4 and 32 are not multiples of 5 or 3 → they need C or D (one box takes both) → one more box.\n- 10 fits in A, which is already used.\nSo, 3 boxes (A, B and C, or A, B and D).",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "A carrot is on tile 24. Rabbit A jumps 3 tiles at a time and takes 2 minutes per jump. Rabbit B jumps 4 tiles at a time and takes 3 minutes per jump. Both start on tile 0 at the same time.\n\nWho reaches the carrot first, and by how much?",
+      options: ["Rabbit B, by 2 minutes", "Rabbit A, by 2 minutes", "They reach together", "Rabbit A, by 6 minutes"], answer: 1,
+      solution: "- Rabbit A: 24 ÷ 3 = 8 jumps × 2 min = 16 minutes.\n- Rabbit B: 24 ÷ 4 = 6 jumps × 3 min = 18 minutes.\n- Rabbit A is first, by 18 − 16 = 2 minutes.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "In three of these pairs, the two numbers share a common factor bigger than 1. Which pair is the odd one out?",
+      options: ["34, 51", "39, 65", "21, 50", "57, 95"], answer: 2,
+      solution: "Look for hidden common factors:\n- 34 = 2 × 17, 51 = 3 × 17 → common factor 17\n- 39 = 3 × 13, 65 = 5 × 13 → common factor 13\n- 57 = 3 × 19, 95 = 5 × 19 → common factor 19\n" +
+        "- 21 = 3 × 7, 50 = 2 × 5 × 5 → no common factor except 1 ✗\nSo, 21, 50 is the odd one out.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Seema has three ribbons of 84 cm, 126 cm and 210 cm. She cuts them all into pieces of the SAME length, as long as possible, with nothing left over.\n\nHow many pieces does she get in all?",
+      options: ["42", "7", "10", "12"], answer: 2,
+      solution: "- The piece length must divide 84, 126 and 210. The largest such length (HCF) is 42 cm:\n  84 = 2 × 42, 126 = 3 × 42, 210 = 5 × 42.\n- Pieces: 2 + 3 + 5 = 10.",
+    },
+    {
+      for: 8, skill: "PATTERN",
+      stem: "Three bells ring every 6, 8 and 12 minutes. They all ring together at 9:00 AM.\n\nHow many times do they ring together from 9:00 AM to 11:00 AM (both included)?",
+      options: ["5", "6", "7", "4"], answer: 1,
+      solution: "- They ring together every LCM(6, 8, 12) minutes. Multiples of 12: 12, 24, … 24 is also a multiple of 8 and 6 → every 24 minutes.\n" +
+        "- Times: 9:00, 9:24, 9:48, 10:12, 10:36, 11:00 → 6 times.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "QUESTION: Is A × B × C divisible by 6?\nStatement 1: A, B and C are three consecutive natural numbers.\nStatement 2: B is 35.\n\nWhich is enough to answer the question?",
+      options: ["Only Statement 1", "Only Statement 2", "Both together", "Neither"], answer: 0,
+      solution: "- Statement 1: in any three consecutive numbers, at least one is even and exactly one is a multiple of 3. So, the product is a multiple of 2 and of 3, that is, of 6. Answer: YES ✓\n" +
+        "- Statement 2: B = 35 says nothing about A and C (A = 1, C = 1 gives 35, not divisible by 6; A = 6 gives 210, divisible) ✗\nSo, only Statement 1.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "QUESTION: What is the value of X?\nInformation 1: All the factors of X add up to 31.\nInformation 2: X has exactly 3 factors.\n\nWhich information is enough?",
+      options: ["Only 1", "Only 2", "Both 1 and 2 together", "Not even both together"], answer: 2,
+      solution: "- Information 1: 16 (1 + 2 + 4 + 8 + 16 = 31) and 25 (1 + 5 + 25 = 31) both work ✗\n- Information 2: 4, 9, 25, 49, … all have exactly 3 factors ✗\n" +
+        "- Together: 16 has 5 factors, 25 has exactly 3 → X = 25 ✓\nSo, both together.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "What is the smallest number that can be divided exactly by 4, 6 and 10?",
+      options: ["120", "60", "40", "30"], answer: 1,
+      solution: "- Multiples of 10: 10, 20, 30, 40, 50, 60, …\n- 20 and 40 are not multiples of 6; 30 is not a multiple of 4.\n- 60 = 4 × 15 = 6 × 10 = 10 × 6 ✓\nSo, 60.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many factors does 36 have?",
+      options: ["8", "6", "9", "12"], answer: 2,
+      solution: "Find the factors in pairs: 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6.\n- Factors: 1, 2, 3, 4, 6, 9, 12, 18, 36 (6 is counted once) → 9 factors.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "The frame must be placed on the grid exactly over 6 squares, WITHOUT turning it. None of its grey squares may land on a grey square of the grid. (Its white squares may.)\n\nIn how many different places can the frame be put?",
+      fig: row([cap(grid13(), "Grid"), cap(frame13(), "Frame")], 30),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "The frame is 2 rows × 3 columns, so its top-left square can be in rows 1–4 and columns 1–4 of the grid: 16 places to check.\n" +
+        "- For each place, check the frame's 4 grey squares: top-left, top-right, bottom-middle and bottom-right.\n- Only 3 places have no grey-on-grey clash: top-left corner at (row 1, column 2), (row 3, column 3) and (row 4, column 1).\n[fig:1]\nSo, the frame fits in 3 places.",
+      sfigs: [row([grid13([0, 1]), grid13([2, 2]), grid13([3, 0])], 14)],
     },
   ],
 };
