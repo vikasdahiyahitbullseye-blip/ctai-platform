@@ -327,6 +327,14 @@ const shapeEq = (left: Sh[], right: Sh[]) => `<div style="display:flex;align-ite
 const BAL9 = ["→..#.↓", "..↘...", "#...↑.", ".↑..#←", "...↗.."];
 const SAFE9 = ["10", "13", "22", "30", "32", "33", "40", "41", "42", "44", "45"];
 
+// ---------- Chapter 10 helpers ----------
+/** Number pyramid: bottom 3, ?, 7, 2 and top 50. */
+const PYR10 = (() => {
+  const rows: string[][] = [["50"], ["", ""], ["", "", ""], ["3", "?", "7", "2"]], w = 50, h = 34;
+  return svg(4 * w + 8, 4 * h + 8, rows.map((r, i) => r.map((t, j) => { const x = 4 + (3 - i) * w / 2 + j * w, y = 4 + i * h;
+    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${t === "?" ? "#eef0ff" : "#fde68a"}" stroke="${INK}" stroke-width="1.6"/>${txt(x + w / 2, y + h / 2 + 5, t, 'font-size="15"')}`; }).join("")).join(""));
+})();
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -1519,6 +1527,107 @@ export const C4: Record<number, HQ[]> = {
         "Hit squares: 2 + 2 + 1 + 2 + 3 = 10, but one square in the top row is hit twice, so 9 different squares are hit.\nThere are 30 − 7 arrows − 3 rocks = 20 empty squares, and 20 − 9 = 11 are safe (green).\n(If rocks and arrows did not stop the shots, only 7 squares would be safe.)\n" +
         "So, the balloon can be placed in 11 squares.",
       sfigs: [cellTable(BAL9.map((r) => [...r].map((k) => (k === "#" || k === "." ? "" : arrowCell(k)))), 38, (r, c) => (BAL9[r][c] === "#" ? "#78716c" : BAL9[r][c] !== "." ? "#fff" : SAFE9.includes(`${r}${c}`) ? "#bbf7d0" : "#fecaca"))],
+    },
+  ],
+  10: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "In a 3-digit number, one digit appears twice. The third digit is the SUM of the two repeated digits. The number is ODD.\n\nHow many such numbers are there?",
+      options: ["2", "4", "6", "12"], answer: 1,
+      solution: "Let the repeated digit be d. The third digit is d + d = 2d, which must be a single digit, so d can be 1, 2, 3 or 4 (d = 0 would make all digits 0).\n" +
+        "- The number is odd, so its last digit must be odd. The digit 2d is always even, so the last digit must be d, and d must be odd: d = 1 or 3.\n" +
+        "- d = 1 (digits 1, 1, 2): 121 and 211\n- d = 3 (digits 3, 3, 6): 363 and 633\nSo, there are 4 such numbers.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Chris buys four things:\n- a notebook for Rs 120\n- a compass box for Rs 20 less than the notebook\n- a water bottle for Rs 45 less than the notebook and compass box together\n- a school bag for twice the price of the water bottle\n\nWhat is the total cost?",
+      options: ["Rs 745", "Rs 645", "Rs 570", "Rs 795"], answer: 0,
+      solution: "Find each price in order.\n- Notebook: Rs 120\n- Compass box: 120 − 20 = Rs 100\n- Water bottle: (120 + 100) − 45 = 220 − 45 = Rs 175\n- School bag: 2 × 175 = Rs 350\n" +
+        "Total: 120 + 100 + 175 + 350 = Rs 745\nSo, the total cost is Rs 745.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Bina has exactly 5 notes. They are of exactly TWO kinds, chosen from Rs 10, Rs 20, Rs 50 and Rs 100 notes.\n\nWhich amount can Bina NOT have?",
+      options: ["Rs 160", "Rs 220", "Rs 250", "Rs 320"], answer: 2,
+      solution: "Find a way for each amount, using 5 notes of exactly two kinds.\n- Rs 160 = 50 + 50 + 20 + 20 + 20 ✓\n- Rs 220 = 50 + 50 + 50 + 50 + 20 ✓\n- Rs 320 = 100 + 100 + 100 + 10 + 10 ✓\n" +
+        "- Rs 250: five Rs 50 notes use only ONE kind. Try each pair of kinds:\n  - 100 and 50: 100 + 4 × 50 = 300 is already too much.\n  - 100 and 20 or 100 and 10: the totals end in 0 but never make 250 (e.g. 100 + 4 × 20 = 180, 2 × 100 + 3 × 20 = 260).\n  - 50 and 20: 50 + 4 × 20 = 130, 2 × 50 + 3 × 20 = 160, ... 4 × 50 + 20 = 220. Not 250.\n  - 50 and 10, 20 and 10: even smaller totals.\n" +
+        "So, Bina cannot have Rs 250.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "A, B, C and D are four different digits in this subtraction.\n\nWhat are the values of A and C?",
+      fig: cellTable([["", "8", "A", "3", "B"], ["−", "B", "5", "C", "7"], ["", "D", "C", "9", "A"]], 40, (r) => (r === 2 ? "#eef0ff" : "#fff")),
+      options: ["A = 9, C = 3", "A = 9, C = 6", "A = 6, C = 3", "A = 8, C = 2"], answer: 0,
+      solution: "Start with the tens column: 3 − C must give 9, so the tens column must borrow.\n- If the ones column did not borrow from the tens: 13 − C = 9, so C = 4.\n- If the ones column borrowed from the tens (leaving 2): 12 − C = 9, so C = 3.\n" +
+        "Hundreds: the hundreds lent 1 to the tens, so (A − 1) − 5 = C, which means A = C + 6.\n- C = 4 would make A = 10, which is not a digit ✗\n- C = 3 makes A = 9 ✓ (so the ones column did borrow)\n" +
+        "Ones: (10 + B) − 7 = A = 9, so B = 6.\n- Thousands: 8 − 6 = D = 2.\nCheck: 8936 − 6537 = 2399 ✓ (D C 9 A = 2 3 9 9)\nSo, A = 9 and C = 3.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "Four friends have some money.\n- Ram has Rs 10 more than Rohit.\n- Rohan has Rs 10 less than Rohit.\n- Raju has Rs 30 more than Rohan.\nThey put all their money together and share it equally.\n\nWho gets MORE money than he had before?",
+      options: ["Only Rohan", "Rohit and Rohan", "Ram and Raju", "Only Rohit"], answer: 1,
+      solution: "Try an amount for Rohit, say Rs 50.\n- Ram: Rs 60\n- Rohan: Rs 40\n- Raju: 40 + 30 = Rs 70\n- Total: 50 + 60 + 40 + 70 = Rs 220; each gets 220 ÷ 4 = Rs 55.\n" +
+        "Compare: Rohit 50 → 55 (gains), Rohan 40 → 55 (gains), Ram 60 → 55 (loses), Raju 70 → 55 (loses).\n" +
+        "This works for any amount: the equal share is always Rs 5 more than Rohit's money.\nSo, Rohit and Rohan get more than before.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "When the digits of a 3-digit number are written in reverse order, the number does not change. The digits of the number add up to 10.\n\nHow many such numbers are there?",
+      options: ["4", "5", "6", "9"], answer: 1,
+      solution: "If reversing does not change the number, its first and last digits are the same: it looks like aba.\n- Sum of digits: a + b + a = 10, so b = 10 − 2a.\n" +
+        "- a = 1 → b = 8 → 181\n- a = 2 → b = 6 → 262\n- a = 3 → b = 4 → 343\n- a = 4 → b = 2 → 424\n- a = 5 → b = 0 → 505\n- a = 6 or more would make b less than 0 ✗\nSo, there are 5 such numbers.",
+    },
+    {
+      for: 7, skill: "PATTERN",
+      stem: "Each row follows the same rule.\n\nWhat will come in place of \"?\"",
+      fig: cellTable([["53", "28", "52"], ["91", "46", "54"], ["82", "39", "?"]], 50),
+      options: ["34", "43", "121", "44"], answer: 0,
+      solution: "Find the rule from the first two rows.\n- Row 1: 53 − 28 = 25, and the digits of 25 are reversed: 52 ✓\n- Row 2: 91 − 46 = 45, reversed: 54 ✓\n" +
+        "Row 3: 82 − 39 = 43, reversed: 34.\n(43 forgets to reverse; 121 adds instead of subtracting.)\nSo, the answer is 34.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "In this number pyramid, each block is the SUM of the two blocks just below it.\n\nWhat number goes in the \"?\" block?",
+      fig: PYR10,
+      options: ["6", "8", "9", "12"], answer: 1,
+      solution: "Call the missing number ?. Build the pyramid upwards.\n- Second row: 3 + ?, ? + 7, 7 + 2 = 9\n- Third row: (3 + ?) + (? + 7) = 2 × ? + 10, and (? + 7) + 9 = ? + 16\n- Top: (2 × ? + 10) + (? + 16) = 3 × ? + 26\n" +
+        "The top is 50, so 3 × ? = 50 − 26 = 24 and ? = 8.\nCheck: second row 11, 15, 9; third row 26, 24; top 50 ✓\nSo, the missing number is 8.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Some 4-digit numbers have digits that add up to 33 or more.\n\nHow many of the ten digits 0, 1, 2, ..., 9 can NEVER appear in such a number?",
+      options: ["4", "5", "6", "7"], answer: 2,
+      solution: "The largest possible sum is 9 + 9 + 9 + 9 = 36. Any digit d used with three 9s gives d + 27, which must be at least 33, so d must be 6 or more.\n" +
+        "- Sum 36: 9999\n- Sum 35: 9998\n- Sum 34: 9997, 9988\n- Sum 33: 9996, 9987, 9888\n" +
+        "The digits that can appear are 6, 7, 8 and 9. The digits 0, 1, 2, 3, 4 and 5 never appear.\nSo, 6 digits can never appear.",
+    },
+    {
+      for: 10, skill: "ALGORITHMIC",
+      stem: "In each row, every number is made by MULTIPLYING the digits of the number before it.\n\nWhat number comes at the end of the last row?",
+      fig: cellTable([["39", "27", "14", "4"], ["68", "48", "32", "6"], ["96", "", "", "?"]], 50),
+      options: ["0", "2", "8", "9"], answer: 0,
+      solution: "Check the rule on row 1: 3 × 9 = 27, 2 × 7 = 14, 1 × 4 = 4 ✓\nRow 2: 6 × 8 = 48, 4 × 8 = 32, 3 × 2 = 6 ✓\n" +
+        "Row 3:\n- 9 × 6 = 54\n- 5 × 4 = 20\n- 2 × 0 = 0\n(Adding the digits instead would give 9.)\nSo, the last number is 0.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Arun writes all the numbers from 1 to 20 and adds up every digit he wrote.\n\nWhat total does he get?",
+      options: ["102", "210", "100", "147"], answer: 0,
+      solution: "Split the numbers into groups.\n- 1 to 9: 1 + 2 + ... + 9 = 45\n- 10 to 19: ten tens digits of 1 make 10, and the ones digits 0 to 9 make 45 → 55\n- 20: 2 + 0 = 2\n" +
+        "Total: 45 + 55 + 2 = 102\n(210 adds the numbers themselves, not their digits.)\nSo, the total is 102.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "I add 2 to a number and then take the answer away from 50. The result is twice the number.\n\nWhat is the number?",
+      options: ["16", "24", "12", "18"], answer: 0,
+      solution: "50 − (number + 2) = 2 × number.\n- So, 48 − number = 2 × number.\n- Adding the number to both sides: 48 = 3 × number.\n- Number = 48 ÷ 3 = 16.\nCheck: 16 + 2 = 18, 50 − 18 = 32 = 2 × 16 ✓\nSo, the number is 16.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "How many 3-digit numbers have digits that add up to exactly 5?\n(For example, 104: 1 + 0 + 4 = 5.)",
+      options: ["10", "12", "15", "21"], answer: 2,
+      solution: "Count by the hundreds digit (it cannot be 0).\n- Hundreds 1: tens + ones = 4 → 104, 113, 122, 131, 140 → 5 numbers\n- Hundreds 2: tens + ones = 3 → 203, 212, 221, 230 → 4\n" +
+        "- Hundreds 3: tens + ones = 2 → 302, 311, 320 → 3\n- Hundreds 4: tens + ones = 1 → 401, 410 → 2\n- Hundreds 5: 500 → 1\nTotal: 5 + 4 + 3 + 2 + 1 = 15\nSo, 15 numbers.",
     },
   ],
 };
