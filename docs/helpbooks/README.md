@@ -122,7 +122,7 @@ practice exercises are replaced by:
 3. Worked solutions for the Challenge questions, written like the CBSE Teacher Handbook solutions.
 4. The CBSE Teacher Handbook solutions.
 
-The theory pages stay the same. So far, Classes 3, 4, 5 and 6 are done (`HARDER` in `harder/index.ts`).
+The theory pages stay the same. So far, Classes 3, 4, 5, 6 and 7 are done (`HARDER` in `harder/index.ts`).
 
 ```bash
 cd web
