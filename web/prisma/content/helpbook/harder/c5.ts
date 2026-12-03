@@ -1,6 +1,6 @@
 // Class 5: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
-import { row, shape } from "./draw";
+import { row, shape, type Shape } from "./draw";
 import { INK, svg, txt, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
@@ -39,6 +39,20 @@ const frame4 = (red: number, blue: number, green: number) => { const cs: Cells =
 // ---------- Chapter 4 helpers ----------
 const colCells = (vals: string[]) => cellTable(vals.map((v) => [v]), 36, (r) => (vals[r] ? "#fff" : "#cbd5e1"));
 const cmpBoxes = (parts: string[]) => `<div style="display:flex;align-items:center;gap:8px">${parts.map((p) => (/^[A-Z]$/.test(p) ? `<span class="hsq" style="width:40px;height:40px;font-size:18px">${p}</span>` : `<b style="font-size:24px">${p}</b>`)).join("")}</div>`;
+
+// ---------- Chapter 5 helpers ----------
+/** Bars on a unit grid; items = [label, height, colour]. */
+function unitBars(items: [string, number, string][], u = 14, bw = 30, gap = 14) {
+  const max = Math.max(...items.map((i) => i[1])) + 1, W = items.length * (bw + gap) + gap, H = max * u;
+  let out = "";
+  for (let k = 0; k <= max; k++) out += `<line x1="0" y1="${H - k * u}" x2="${W}" y2="${H - k * u}" stroke="#cbd5e1" stroke-width="1"/>`;
+  items.forEach(([l, h, c], i) => { const x = gap + i * (bw + gap); out += `<rect x="${x}" y="${H - h * u}" width="${bw}" height="${h * u}" fill="${c}" stroke="${INK}" stroke-width="1.5"/>` + txt(x + bw / 2, H + 16, l, 'font-size="11"'); });
+  return svg(W, H + 22, out);
+}
+const TREES5 = [5, 7, 4, 6, 8, 9, 3, 5, 6, 2];
+const trees5 = () => unitBars(TREES5.map((h, i) => [String(i + 1), h, "#4ade80"] as [string, number, string]), 12, 22, 10);
+const KEY5: Record<string, [Shape, string]> = { 1: ["circle", "#ef4444"], 2: ["square", "#ef4444"], 3: ["triangle", "#ef4444"], 4: ["circle", "#3b82f6"], 5: ["square", "#3b82f6"], 6: ["triangle", "#3b82f6"], 7: ["circle", "#22c55e"], 8: ["square", "#22c55e"], 9: ["triangle", "#22c55e"] };
+const keyShape = (d: string, size = 26) => shape(KEY5[d][0], { fill: true, colour: KEY5[d][1], size });
 
 export const C5: Record<number, HQ[]> = {
   1: [
@@ -441,6 +455,102 @@ export const C5: Record<number, HQ[]> = {
       solution: "A rectangle is fixed by choosing which ROWS it covers and which COLUMNS it covers. Number the rows 1–2 from the top and the columns 1–4 from the left. The circle is in row 1, column 2.\n" +
         "- Rows: the rectangle must cover row 1 → rows 1 only, or rows 1–2 → 2 ways.\n- Columns: it must cover column 2. Start at column 1 or 2 (2 ways), end at column 2, 3 or 4 (3 ways) → 2 × 3 = 6 ways.\n" +
         "- Rectangles: 2 × 6 = 12.\nSo, 12 rectangles contain the circle.",
+    },
+  ],
+  5: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "Two poles stand 12 m apart in an open field. Goat X is tied to the first pole with a 5 m rope, and goat Y is tied to the second pole with a 9 m rope. (Ignore the size of the goats.)\n\nWhich statement is true?",
+      options: ["The goats can never touch each other", "The goats can touch each other wherever they stand", "The goats can touch each other only at some places", "Cannot be decided from this information"], answer: 2,
+      solution: "- The farthest X can go towards Y's pole: 5 m. The farthest Y can go towards X's pole: 9 m.\n- Together they can cover 5 + 9 = 14 m, which is more than the 12 m gap, so they CAN meet (for example, X walks 4 m and Y walks 8 m along the line between the poles).\n" +
+        "- But if X stands on the far side of its pole, X is 12 + 5 = 17 m from Y's pole, more than Y's 9 m rope, so they cannot meet there.\nSo, they can touch only at some places.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "The table shows a long-jump and a running race. In the race, the LESS time taken, the better the position.\n- Bina jumped 20 cm more than Chetan.\n- Dev jumped 40 cm less than Asha.\n- Asha took 2 seconds more than Ela.\n- Chetan took 5 seconds more than Ela.\n\nHow many children got the SAME position in both events?",
+      fig: dataTable([["Name", "Long jump (cm)", "Race time (s)"], ["Asha", "340", "?"], ["Bina", "?", "14"], ["Chetan", "310", "?"], ["Dev", "?", "16"], ["Ela", "290", "13"]]),
+      options: ["1", "2", "3", "0"], answer: 1,
+      solution: "Fill the blanks:\n- Bina: 310 + 20 = 330 cm; Dev: 340 − 40 = 300 cm\n- Asha: 13 + 2 = 15 s; Chetan: 13 + 5 = 18 s\n" +
+        "Long jump (more is better): Asha 340 (1st), Bina 330 (2nd), Chetan 310 (3rd), Dev 300 (4th), Ela 290 (5th)\n" +
+        "Race (less time is better): Ela 13 (1st), Bina 14 (2nd), Asha 15 (3rd), Dev 16 (4th), Chetan 18 (5th)\n- Same position: Bina (2nd and 2nd) and Dev (4th and 4th).\nSo, 2 children.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "Soham has 10 sticks, each 9 cm long. He breaks each stick into 3 equal pieces. First he makes as many squares of side 6 cm as he can, then as many triangles with all sides 3 cm as he can from the pieces left. A piece cannot be broken again or shared.\n\nHow many shapes does he make in all?",
+      options: ["4", "6", "5", "7"], answer: 2,
+      solution: "- Each 9 cm stick gives 3 pieces of 3 cm → 10 × 3 = 30 pieces.\n- A square of side 6 cm has 4 sides, each made of 2 pieces → 8 pieces per square.\n" +
+        "- 30 pieces → 3 squares use 24 pieces; 6 pieces are left (not enough for a 4th square).\n- A triangle of side 3 cm needs 3 pieces → 6 ÷ 3 = 2 triangles.\n- Shapes: 3 + 2 = 5.\nSo, he makes 5 shapes.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "A snail moves 5 cm forward in 1 minute and then slides 3 cm back in the next minute. It keeps repeating this.\n\nAfter how many minutes does it FIRST reach a leaf 21 cm away?",
+      options: ["21 minutes", "16 minutes", "17 minutes", "19 minutes"], answer: 2,
+      solution: "- Every 2 minutes, the snail gains 5 − 3 = 2 cm.\n- Careful: once it is within 5 cm of the leaf, the next forward move reaches it, so it does not slide back.\n" +
+        "- It needs to be at 21 − 5 = 16 cm before a forward move. 16 cm takes 8 rounds of 2 minutes = 16 minutes.\n- In the 17th minute it moves 16 + 5 = 21 cm ✓\nSo, it takes 17 minutes.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "A and B stand at the two ends of a 90 m field and run towards each other. A runs twice as fast as B. A football lies 25 m from A's end.\n\nWhen they meet, how far is the meeting point from the football?",
+      options: ["30 m", "35 m", "25 m", "45 m"], answer: 1,
+      solution: "- In the same time, A covers 2 parts for every 1 part that B covers. Together 3 parts = 90 m, so 1 part = 30 m.\n- A runs 2 × 30 = 60 m and B runs 30 m. They meet 60 m from A's end.\n" +
+        "- The football is 25 m from A's end, so the gap is 60 − 25 = 35 m.\n- Both A and B are at the same meeting point, so both are 35 m from the ball.\nSo, the answer is 35 m.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "A tailor cuts a straight 40 m rope into 2 m pieces. She also cuts a rope LOOP (a closed ring) 30 m long into 3 m pieces. Each cut takes 2 minutes and she cannot fold the ropes.\n\nHow long does all the cutting take?",
+      options: ["56 minutes", "60 minutes", "58 minutes", "54 minutes"], answer: 2,
+      solution: "- Straight rope: 40 ÷ 2 = 20 pieces. A straight rope needs one cut fewer than the number of pieces → 19 cuts.\n" +
+        "- Loop: 30 ÷ 3 = 10 pieces. The first cut only opens the ring into one straight piece, so a loop needs as many cuts as pieces → 10 cuts.\n" +
+        "- Total cuts: 19 + 10 = 29 → 29 × 2 = 58 minutes.\nSo, it takes 58 minutes.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "All houses are on one straight road through the beach. Parish lives 800 m east of the beach and Anil lives 1400 m east of the beach. Sunil's house is exactly halfway between them. Meena lives 500 m WEST of the beach.\nRishi starts at Sunil's house, goes to Meena's house, then to Anil's house, and then back to Sunil's house.\n\nHow far does he travel?",
+      options: ["3200 m", "4400 m", "2900 m", "3800 m"], answer: 3,
+      solution: "Mark every house on one number line, with the beach at 0, east as + and west as −.\n- Parish 800, Anil 1400, Sunil halfway: (800 + 1400) ÷ 2 = 1100, Meena −500.\n" +
+        "- Sunil → Meena: 1100 + 500 = 1600 m (passing the beach)\n- Meena → Anil: 500 + 1400 = 1900 m\n- Anil → Sunil: 1400 − 1100 = 300 m\n- Total: 1600 + 1900 + 300 = 3800 m\nSo, he travels 3800 m.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "The heights of 10 trees in a row are shown.\n\nHow many trees have one neighbour TALLER and the other neighbour SHORTER than themselves?",
+      fig: trees5(),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Heights from tree 1 to tree 10 (count the squares): 5, 7, 4, 6, 8, 9, 3, 5, 6, 2.\nThe end trees (1 and 10) have only one neighbour, so they cannot count.\n" +
+        "- Tree 2 (7): 5 and 4 both shorter ✗\n- Tree 3 (4): 7 and 6 both taller ✗\n- Tree 4 (6): 4 shorter, 8 taller ✓\n- Tree 5 (8): 6 shorter, 9 taller ✓\n- Tree 6 (9): both shorter ✗\n- Tree 7 (3): both taller ✗\n- Tree 8 (5): 3 shorter, 6 taller ✓\n- Tree 9 (6): 5 and 2 both shorter ✗\nSo, 3 trees.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Statement: The lamp is 1 unit taller than the vase, and the box is 1 unit taller than the B. The lamp is A units shorter than the box.\n\nUsing the picture, find A and B.",
+      fig: unitBars([["Cup", 2, "#fbbf24"], ["Vase", 4, "#a78bfa"], ["Lamp", 5, "#f87171"], ["Bottle", 7, "#38bdf8"], ["Box", 8, "#a3a3a3"]], 16, 40, 16),
+      options: ["A - 2, B - bottle", "A - 3, B - lamp", "A - 3, B - bottle", "A - 4, B - vase"], answer: 2,
+      solution: "Count the squares: Cup 2, Vase 4, Lamp 5, Bottle 7, Box 8.\n- Lamp − vase = 5 − 4 = 1 ✓ (the first part is true)\n- The box (8) is 1 unit taller than an object of height 7 → B = bottle.\n- The lamp is 8 − 5 = 3 units shorter than the box → A = 3.\nSo, A = 3 and B = bottle.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "The distance from P to Q is an exact number of kilometres.\n- Mahesh: it is more than 12 km but less than 20 km.\n- Ravi: it is more than 15 km but not more than 25 km.\n- Sita: it is an even number, but not a multiple of 4.\nAll three are right. A taxi charges Rs 15 per km for the first 10 km and Rs 12 per km after that.\n\nWhat is the fare from P to Q?",
+      options: ["Rs 246", "Rs 270", "Rs 216", "Rs 258"], answer: 0,
+      solution: "- Mahesh: 13, 14, 15, 16, 17, 18, 19\n- Ravi: 16 to 25 → common: 16, 17, 18, 19\n- Sita: even → 16, 18; not a multiple of 4 → 18 (16 = 4 × 4 is removed).\nDistance = 18 km.\n" +
+        "- First 10 km: 10 × 15 = Rs 150\n- Remaining 8 km: 8 × 12 = Rs 96\n- Fare: 150 + 96 = Rs 246\nSo, the fare is Rs 246.",
+    },
+    {
+      for: "extra", skill: "PATTERN",
+      stem: "A clock strikes 6 times in 5 seconds, with equal gaps between the strikes.\n\nHow long does it take to strike 12 times?",
+      options: ["10 seconds", "12 seconds", "24 seconds", "11 seconds"], answer: 3,
+      solution: "- 6 strikes have 5 gaps → 5 seconds ÷ 5 = 1 second per gap.\n- 12 strikes have 11 gaps → 11 × 1 = 11 seconds.\nSo, it takes 11 seconds.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Poles stand every 50 m along a straight 1 km road, with a pole at each end.\n\nHow many poles are there?",
+      options: ["20", "21", "19", "22"], answer: 1,
+      solution: "- 1 km = 1000 m → 1000 ÷ 50 = 20 gaps.\n- On a straight road with poles at both ends, there is one more pole than gaps → 20 + 1 = 21.\nSo, there are 21 poles.",
+    },
+    {
+      for: "P", skill: "ALGORITHMIC",
+      stem: "A locker has a 3-digit code. Use the code key chart to read the symbols on the locker. Then follow the note on the locker to find the real code.\n\nWhat is the real code?",
+      fig: row([`<div style="text-align:center">${cellTable([["", "●", "■", "▲"], ["Red", "1", "2", "3"], ["Blue", "4", "5", "6"], ["Green", "7", "8", "9"]], 40)}<div style="font-size:12px;font-weight:800">Code key chart</div></div>`, `<div style="text-align:center;border:3px solid ${INK};border-radius:10px;padding:10px"><div style="display:flex;gap:10px;justify-content:center">${["6", "2", "7"].map((d) => keyShape(d, 34)).join("")}</div><div style="font-size:12px;font-weight:700;margin-top:8px">Note: read the symbols from RIGHT to LEFT,<br>then add 1 to the middle digit.</div></div>`], 30),
+      options: ["627", "736", "726", "637"], answer: 1,
+      solution: "Step 1: read each symbol from the chart (left to right).\n- Blue triangle → 6\n- Red square → 2\n- Green circle → 7\nSymbols read 6, 2, 7.\n" +
+        "Step 2: read from RIGHT to LEFT → 7, 2, 6.\nStep 3: add 1 to the middle digit → 7, 3, 6.\nSo, the real code is 736.",
     },
   ],
 };
