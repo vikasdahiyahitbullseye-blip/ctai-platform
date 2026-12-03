@@ -1,7 +1,7 @@
 // Class 5: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
 import { row, shape } from "./draw";
-import { INK, svg, txt, cellTable, dataTable, digitCircles, pie } from "./c4";
+import { INK, svg, txt, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
 /** Digits written inside pentagons (P) and circles (C). */
@@ -13,6 +13,28 @@ const fixedRow = (digits: string, dark: number[]) => digitCircles([...digits].ma
 
 const SH = "#9ca3af";
 const shadedPie = (n: number, k: number) => pie(n, Array.from({ length: n }, (_, i) => (i < k ? SH : null)), 32);
+
+// ---------- Chapter 3 helpers ----------
+const rotCW = (cs: Cells, n: number, k = 1): Cells => { let o = cs; for (let i = 0; i < ((k % 4) + 4) % 4; i++) o = mapCells(o, (r, c) => [c, n - 1 - r]); return o; };
+const mirrorLR = (cs: Cells, n: number): Cells => mapCells(cs, (r, c) => [r, n - 1 - c]);
+const PAT3 = cellsOf(["XXX.", "X...", "XX..", "...X"], { X: "#4f46e5" });
+const PAT9 = cellsOf(["XX.", "X..", "..X"], { X: "#0d9488" });
+const g4 = (cs: Cells) => pgrid(4, 4, cs, 16);
+const g3 = (cs: Cells) => pgrid(3, 3, cs, 18);
+/** 8 seats round a table, numbered clockwise from the top; "" = empty chair. */
+function table8(names: string[]) {
+  let out = `<circle cx="90" cy="90" r="44" fill="#fde68a" stroke="${INK}" stroke-width="2"/>`;
+  names.forEach((n, i) => { const a = (i * 45 - 90) * Math.PI / 180, x = 90 + 70 * Math.cos(a), y = 90 + 70 * Math.sin(a);
+    out += `<circle cx="${x}" cy="${y}" r="15" fill="${n ? "#e0e7ff" : "#fff"}" stroke="${INK}" stroke-width="1.6" ${n ? "" : 'stroke-dasharray="3 2"'}/>${txt(x, y + 5, n || "", 'font-size="13"')}`; });
+  return svg(180, 180, out + `<path d="M150,30 A80,80 0 0 1 166,60" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#cw8)"/><defs><marker id="cw8" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#dc2626"/></marker></defs>`);
+}
+/** Blocks in a row: G = grey, W = white. */
+const blockRow = (pat: string) => cellTable([["↑", ...[...pat].map(() => "")].map((t, i) => (i === 0 ? arrowCell(t) : ""))], 34, (_r, c) => (c === 0 ? "#fff" : pat[c - 1] === "G" ? "#9ca3af" : "#fff"));
+const BIRDS = ["...B.", "B...B", ".B.BB", "B..B."];
+const birdGrid = (coloured: string[] = []) => cellTable(BIRDS.map((r, i) => [...r].map((k) => (k === "B" ? `<span style="font-size:18px">●</span>` : ""))), 32, (r, c) => (coloured.includes(`${r}${c}`) ? "#fca5a5" : BIRDS[r][c] === "B" ? "#e0f2fe" : "#fff"));
+
+const RING4: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0]];
+const frame4 = (red: number, blue: number, green: number) => { const cs: Cells = {}; cs[`${RING4[red][0]},${RING4[red][1]}`] = "#ef4444"; cs[`${RING4[blue][0]},${RING4[blue][1]}`] = "#3b82f6"; cs[`${RING4[green][0]},${RING4[green][1]}`] = "#22c55e"; cs["1,1"] = cs["1,2"] = cs["2,1"] = cs["2,2"] = "#e5e7eb"; return pgrid(4, 4, cs, 18); };
 
 export const C5: Record<number, HQ[]> = {
   1: [
@@ -209,6 +231,110 @@ export const C5: Record<number, HQ[]> = {
       options: ["16", "20", "18", "Cannot be found"], answer: 2,
       solution: "List the choices: A is 1 or 3, B is 4 or 6, C is 6 or 8, D is 3 or 5.\n- B cannot be 4 (4 is already on a card), so B = 6.\n- C cannot be 6 (B is 6), so C = 8.\n" +
         "- D cannot be 5 (already on a card), so D = 3.\n- A cannot be 3 (D is 3), so A = 1.\nAll eight numbers 2, 5, 7, 4, 1, 6, 8, 3 are different ✓\nA + B + C + D = 1 + 6 + 8 + 3 = 18.",
+    },
+  ],
+  3: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "P and Q stand in a playground. P makes 3 right-angle turns clockwise. Q makes 1 right-angle turn anticlockwise and then a half turn. Now both face the same direction, and P faces WEST.\n\nWhich direction was Q facing at the start?",
+      options: ["South", "North", "East", "West"], answer: 0,
+      solution: "- Q now faces the same way as P: West.\n- Q's turns: 1 right angle anticlockwise + a half turn (2 right angles, either way) = 1 right angle CLOCKWISE in total.\n" +
+        "- Undo it: from West, turn 1 right angle anticlockwise → South.\nCheck: South → 1 right angle anticlockwise → East → half turn → West ✓\nSo, Q was facing South.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "An arrow starts pointing UP and passes through the six blocks from left to right. Each time it enters a GREY block it turns a right angle CLOCKWISE; each time it enters a WHITE block it turns a right angle ANTICLOCKWISE.\n\nWhich way does it point after the last block?",
+      fig: blockRow("GWGGWG"),
+      options: [arrowCell("↑"), arrowCell("→"), arrowCell("↓"), arrowCell("←")], optHtml: true, answer: 2,
+      solution: "Count the turns instead of following every step.\n- Grey blocks: 4 → 4 right angles clockwise\n- White blocks: 2 → 2 right angles anticlockwise\n- Together: 4 − 2 = 2 right angles clockwise = a half turn\n" +
+        "Up turned by a half turn points DOWN.\nSo, the arrow points down.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "Prachi faces North. She turns 1 right angle clockwise, then 2 right angles clockwise, then 3, then 4, and finally 5 right angles clockwise.\n\nWhich direction does she face now?",
+      options: ["North", "West", "East", "South"], answer: 1,
+      solution: "- Total: 1 + 2 + 3 + 4 + 5 = 15 right angles clockwise.\n- Every 4 right angles is a full turn and brings her back to the same direction: 15 = 4 + 4 + 4 + 3.\n" +
+        "- So, it is the same as 3 right angles clockwise: North → East → South → West.\nSo, she faces West.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "The picture can be turned clockwise or anticlockwise as many times as you like, but it cannot be flipped over.\n\nWhich option can you NOT get?",
+      fig: g4(PAT3),
+      options: [g4(rotCW(PAT3, 4, 1)), g4(rotCW(PAT3, 4, 2)), g4(rotCW(PAT3, 4, 3)), g4(mirrorLR(PAT3, 4))], optHtml: true, answer: 3,
+      solution: "Follow the long row of three squares and the lone square in the far corner.\n- Option a: the picture turned a right angle clockwise ✓\n- Option b: the picture turned a half turn ✓\n- Option c: the picture turned a right angle anticlockwise ✓\n" +
+        "- Option d: the picture is flipped like a mirror image. In the original, going clockwise round the picture, the long row comes just before the lone square; in option d the order is reversed. Turning can never flip a picture, so this cannot be made.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Image 2 is turned a right angle ANTICLOCKWISE and then placed exactly on top of Image 1.\n\nWhich statement is NOT true?",
+      fig: row([`<div style="text-align:center">${cellTable([["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]], 30)}<div style="font-size:12px;font-weight:800">Image 1</div></div>`, `<div style="text-align:center">${cellTable([["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"]], 30)}<div style="font-size:12px;font-weight:800">Image 2</div></div>`], 30),
+      options: ["3 lies on A", "9 is just above 8", "1 and 9 are at opposite corners", "7 lies on G"], answer: 3,
+      solution: "Turning Image 2 a right angle anticlockwise moves its right column to the top row:\n- New top row: 3 6 9\n- New middle row: 2 5 8\n- New bottom row: 1 4 7\n" +
+        "Place it on Image 1: A–3, B–6, C–9, D–2, E–5, F–8, G–1, H–4, I–7.\n- a: 3 lies on A ✓\n- b: 9 (top right) is just above 8 (middle right) ✓\n- c: 1 is bottom-left and 9 is top-right ✓\n- d: 7 lies on I, not G ✗\nSo, statement d is not true.",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Pratik faces North. He makes a 3/4 turn clockwise, then a 1/2 turn anticlockwise, then a 3/4 turn anticlockwise.\n\nWhich direction does he face at the end?",
+      options: ["North", "South", "East", "West"], answer: 1,
+      solution: "Count in quarter turns (right angles).\n- 3/4 turn clockwise = 3 quarter turns clockwise\n- 1/2 turn anticlockwise = 2 quarter turns anticlockwise\n- 3/4 turn anticlockwise = 3 quarter turns anticlockwise\n" +
+        "Total: 3 − 2 − 3 = −2, that is 2 quarter turns anticlockwise = a half turn.\nNorth turned half-way round is South.\nSo, he faces South.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "Six friends sit round a table with two empty chairs, as shown. B, C and D each move ONE seat clockwise, all at the same time. Two new friends then sit on the two empty chairs.\n\nWho sits BETWEEN the two new friends?",
+      fig: table8(["A", "B", "", "C", "D", "", "E", "F"]),
+      options: ["B", "A", "C", "F"], answer: 0,
+      solution: "Number the chairs 1 to 8 clockwise from the top: A 1, B 2, empty 3, C 4, D 5, empty 6, E 7, F 8.\n" +
+        "- B moves from 2 to 3, C from 4 to 5, D from 5 to 6 (chair 5 is free for C because D moves at the same time).\n- Now: A 1, empty 2, B 3, empty 4, C 5, D 6, E 7, F 8.\n" +
+        "- The new friends sit in chairs 2 and 4, and B is in chair 3, between them.\nSo, B sits between the two new friends.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Rohan and Kamini face East. Rohan makes 3 quarter turns clockwise. Kamini makes 2 quarter turns anticlockwise and then 3 quarter turns clockwise.\n\nWhich of these would make them face the SAME direction?\n(a) Rohan makes 2 more quarter turns clockwise.\n(b) Kamini makes 1 more quarter turn clockwise.\n(c) Kamini makes a half turn.",
+      options: ["Only (a)", "Only (b)", "Only (c)", "Both (a) and (c)"], answer: 3,
+      solution: "- Rohan: East → 3 quarter turns clockwise → North.\n- Kamini: 3 − 2 = 1 quarter turn clockwise in total, East → South.\nThey now face opposite ways.\n" +
+        "- (a) Rohan turns 2 quarter turns from North → South, the same as Kamini ✓\n- (b) Kamini turns from South to West; Rohan faces North ✗\n- (c) Kamini turns half-way round from South → North, the same as Rohan ✓\nSo, both (a) and (c) work.",
+    },
+    {
+      for: 9, skill: "PATTERN",
+      stem: "In this series, the first picture turns 1 right angle clockwise to give the second. The second turns 2 right angles clockwise to give the third.\n\nIf the pattern continues, what comes in place of \"?\"",
+      fig: row([g3(PAT9), "→", g3(rotCW(PAT9, 3, 1)), "→", g3(rotCW(PAT9, 3, 3)), "→", `<span class="hsq" style="width:56px;height:56px;font-size:22px">?</span>`], 8),
+      options: [g3(rotCW(PAT9, 3, 1)), g3(PAT9), g3(rotCW(PAT9, 3, 2)), g3(rotCW(PAT9, 3, 3))], optHtml: true, answer: 2,
+      solution: "The turns grow by 1 each time: 1, 2, so the next turn is 3 right angles clockwise.\n- The third picture turned 3 right angles clockwise is the same as turning it 1 right angle ANTICLOCKWISE.\n" +
+        "- Counting from the first picture: 1 + 2 + 3 = 6 right angles = one full turn + 2 right angles, so the answer is the FIRST picture turned a half turn.\n" +
+        "- In the first picture, the L-shape is in the top-left corner and the single square is bottom-right. After a half turn, the L-shape is bottom-right and the single square is top-left. Only option c shows this.",
+    },
+    {
+      for: 10, skill: "ALGORITHMIC",
+      stem: "Three coloured boxes sit on the outside ring of the grid. At the same time:\n- the RED box moves 5 boxes clockwise,\n- the BLUE box moves 3 boxes anticlockwise,\n- the GREEN box moves 4 boxes clockwise.\nThe boxes move only along the outside ring.\n\nHow will the grid look after the moves?",
+      fig: frame4(0, 4, 8),
+      options: [frame4(5, 7, 0), frame4(7, 1, 0), frame4(5, 1, 0), frame4(5, 1, 4)], optHtml: true, answer: 2,
+      solution: "The outside ring has 12 boxes. Follow each coloured box along the ring.\n- Red starts at the top-left corner. 5 clockwise: along the top row 3 boxes to the top-right corner, then 2 down → right side, third row.\n" +
+        "- Blue starts at the right side, second row. 3 anticlockwise: up to the top-right corner, then left 2 → top row, second box.\n- Green starts at the bottom row, second box. 4 clockwise: left 1 to the bottom-left corner, then up 3 → top-left corner.\n" +
+        "- Option a moves blue the wrong way, option b moves red the wrong way, and option d moves green the wrong way.\nSo, the answer is option c.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "The minute hand of a clock points to 12. It turns 3 right angles clockwise and then 5 right angles anticlockwise.\n\nWhich number does it point to now?",
+      options: ["3", "9", "12", "6"], answer: 3,
+      solution: "- Net turn: 3 clockwise − 5 anticlockwise = 2 right angles anticlockwise = a half turn.\n- A half turn from 12 brings the hand to 6.\nSo, it points to 6.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "Ravi faces North. He walks 4 steps, turns right, walks 3 steps, turns right, walks 4 steps, turns left and walks 2 steps.\n\nWhich direction is he facing, and how far is he from where he started?",
+      options: ["East, 5 steps", "South, 5 steps", "East, 9 steps", "West, 5 steps"], answer: 0,
+      solution: "- North 4 steps; right turn → East, 3 steps; right turn → South, 4 steps.\n- He is now back on his starting line, 3 steps East of the start.\n- Left turn from South → East, 2 more steps → 3 + 2 = 5 steps East of the start.\nSo, he faces East and is 5 steps from the start.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Colour some EMPTY blocks so that every bird has EXACTLY ONE coloured block next to it. (Blocks are next to each other only if they share a side.)\n\nWhat is the MINIMUM number of blocks that must be coloured?",
+      fig: birdGrid(),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "There are 8 birds. An empty block can touch at most 3 birds, so 2 blocks can look after at most 6 birds; at least 3 blocks are needed.\n" +
+        "Number the rows 1–4 from the top and the blocks 1–5 from the left.\n- Row 3, block 1 touches the birds at row 2 block 1, row 4 block 1 and row 3 block 2 → colour it (3 birds).\n" +
+        "- Row 2, block 4 touches the birds at row 1 block 4, row 2 block 5 and row 3 block 4 → colour it (3 birds).\n- Row 4, block 5 touches the last two birds, at row 3 block 5 and row 4 block 4 → colour it (2 birds).\n" +
+        "No bird is touched twice, so every bird has exactly one coloured neighbour.\n[fig:1]\nSo, the minimum is 3.",
+      sfigs: [birdGrid(["13", "20", "34"])],
     },
   ],
 };
