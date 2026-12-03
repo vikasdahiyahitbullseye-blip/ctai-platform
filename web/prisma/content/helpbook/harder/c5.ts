@@ -1,7 +1,7 @@
 // Class 5: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
 import { row, shape, iso, type Shape, type Vox } from "./draw";
-import { INK, svg, txt, netFig, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
+import { INK, svg, txt, netFig, triGrid, cellTable, dataTable, digitCircles, pie, pgrid, cellsOf, mapCells, arrowCell, type Cells } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
 /** Digits written inside pentagons (P) and circles (C). */
@@ -133,6 +133,13 @@ const holes = (R: number, C: number, hs: [number, number][], u = 20) => pgrid(R,
 const T1_CELLS: [number, number][] = [[0, 0], [3, 5], [1, 4], [2, 1], [0, 3], [3, 2], [1, 0], [2, 5], [3, 4]];
 const cap = (fig: string, t: string) => `<div style="text-align:center">${fig}<div style="font-size:11px;font-weight:800;margin-top:2px">${t}</div></div>`;
 const mirTB = (cs: Cells, n: number): Cells => mapCells(cs, (r, c) => [n - 1 - r, c]);
+
+// ---------- Chapter 11 helpers ----------
+const SHAPE11 = ["###.", "#.##", "###.", "...."];
+const shape11 = () => cellTable(SHAPE11.map((r, i) => [...r].map((k, j) => (i === 1 && j === 1 ? "1" : i === 0 && j === 3 ? "2" : i === 3 && j === 1 ? "3" : ""))), 34, (r, c) => (SHAPE11[r][c] === "#" ? "#fb923c" : "#fff"));
+const TRI11: Record<string, string[]> = { a: ["hHh", "FFt", "..H"], b: ["H.F", "hFh", "l.r"], c: ["HHF", "tFF", "h.."], d: ["FFh", "t.H", "F.r"] };
+/** Square inside circle inside square. */
+const nested11 = () => svg(130, 130, `<rect x="5" y="5" width="120" height="120" fill="#bfdbfe" stroke="${INK}" stroke-width="2"/><circle cx="65" cy="65" r="60" fill="#fef3c7" stroke="${INK}" stroke-width="2"/><polygon points="65,5 125,65 65,125 5,65" fill="#fca5a5" stroke="${INK}" stroke-width="2"/>`);
 
 export const C5: Record<number, HQ[]> = {
   1: [
@@ -1124,6 +1131,94 @@ export const C5: Record<number, HQ[]> = {
       options: ["Floor 9", "Floor 8", "Floor 7", "Floor 10"], answer: 2,
       solution: "Make a table. In the time B moves 1 floor, A moves 2 floors.\n- Start: A 1, B 4\n- B moves 1: A 3, B 5\n- B moves 2: A 5, B 6\n- B moves 3: A 7, B 7 → together!\n" +
         "A is faster, so it catches B on the way up, at floor 7. (They meet again later at floor 9, after A turns round at floor 10, but that is the second time.)\nSo, floor 7.",
+    },
+  ],
+  11: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "A regular hexagon of paper is cut along a straight line that passes through its CENTRE, in any direction (not only corner to corner).\n\nWhat can you say about the areas of the two pieces?",
+      options: ["They are equal only if the cut joins two corners", "They are ALWAYS equal", "They depend on the direction of the cut", "One piece is always one third of the hexagon"], answer: 1,
+      solution: "- A regular hexagon looks the same after a half turn about its centre.\n- Turn one piece half-way round the centre: it lands exactly on the other piece, because the cut line also turns onto itself.\n" +
+        "- Pieces that fit exactly on each other have the same area.\n- This works for every line through the centre, not only corner to corner or side-middle to side-middle.\nSo, the areas are always equal.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A square sheet of side 12 cm is cut into 3 equal strips with cuts parallel to one side.\n\nBy how much is the TOTAL perimeter of the 3 strips more than the perimeter of the square?",
+      options: ["24 cm", "36 cm", "48 cm", "96 cm"], answer: 2,
+      solution: "- Square: 4 × 12 = 48 cm.\n- Each strip is 12 cm × 4 cm → perimeter 2 × (12 + 4) = 32 cm. Three strips: 3 × 32 = 96 cm.\n- Difference: 96 − 48 = 48 cm.\n" +
+        "Another way: 2 cuts, each 12 cm long, and every cut becomes an edge of TWO strips → 2 × 2 × 12 = 48 cm extra.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Each grid has 9 equal squares. Some squares are fully shaded, some are half shaded and some have only a quarter shaded.\n\nWhich grid has the LARGEST shaded area?",
+      options: [triGrid(TRI11.a, 30), triGrid(TRI11.b, 30), triGrid(TRI11.c, 30), triGrid(TRI11.d, 30)], optHtml: true, answer: 2,
+      solution: "Every grid has 7 shaded pieces, so counting pieces is not enough. Count a full square as 1, a half as 1/2 and a quarter as 1/4.\n" +
+        "- a: 2 full + 4 halves + 1 quarter = 2 + 2 + 1/4 = 4 1/4\n- b: 2 full + 3 halves + 2 quarters = 2 + 1 1/2 + 1/2 = 4\n" +
+        "- c: 3 full + 3 halves + 1 quarter = 3 + 1 1/2 + 1/4 = 4 3/4\n- d: 3 full + 2 halves + 2 quarters = 3 + 1 + 1/2 = 4 1/2\nThe largest is 4 3/4 squares.\nSo, option c.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "A box (cuboid) has a length, a breadth and a height. The length is DOUBLED and the height is made HALF; the breadth does not change.\n\nHow many of the 6 faces keep the SAME area?",
+      options: ["0", "4", "2", "6"], answer: 2,
+      solution: "The 6 faces come in 3 pairs:\n- 2 faces of length × breadth → length doubles → area doubles ✗\n- 2 faces of breadth × height → height halves → area halves ✗\n" +
+        "- 2 faces of length × height → length doubles but height halves → area stays the same ✓\nSo, 2 faces keep the same area.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "The orange shape is made of equal squares. One more equal square will be added at position 1, 2 or 3.\n\nAt which position does adding the square NOT change the perimeter?",
+      fig: shape11(),
+      options: ["Position 1", "Position 2", "Position 3", "At none of them"], answer: 1,
+      solution: "A new square adds its 4 sides to the outline, but every side it SHARES with the shape is removed twice (once from the shape and once from the new square).\nChange = 4 − 2 × (shared sides)\n" +
+        "- Position 1 (the hole): shares 4 sides → 4 − 8 = 4 sides LESS\n- Position 2: shares 2 sides (left and below) → 4 − 4 = no change ✓\n- Position 3: shares 1 side → 4 − 2 = 2 sides MORE\nSo, position 2.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "A circle fits exactly inside the big blue square. A red square fits exactly inside the circle, with its corners touching the circle.\n\nHow does the area of the red square compare with the area of the big square?",
+      fig: nested11(),
+      options: ["It is a quarter", "It is three quarters", "It is half", "They are equal"], answer: 2,
+      solution: "- The red square's corners touch the middles of the big square's sides.\n- Draw the two mid-lines of the big square: they cut it into 4 small squares.\n" +
+        "- In each small square, the red square covers exactly one half (a triangle cut off by the diagonal).\n- Half of every small square → half of the big square.\nSo, the red square is half the big square.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "QUESTION: How many metres of fence are needed to go once around a rectangular garden?\nInformation 1: The area of the garden is 48 square metres.\nInformation 2: The length of the garden is 3 times its breadth.\n\nWhich information is enough to answer the question?",
+      options: ["Only 1", "Only 2", "Both 1 and 2 together", "Not even both together"], answer: 2,
+      solution: "- Information 1 alone: 48 can be 6 × 8 (fence 28 m) or 4 × 12 (fence 32 m) or 3 × 16 … ✗\n- Information 2 alone: the shape is known, but not the size ✗\n" +
+        "- Together: breadth × (3 × breadth) = 48 → breadth × breadth = 16 → breadth = 4 m, length = 12 m → fence = 2 × (12 + 4) = 32 m ✓\nSo, both are needed together.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "The big square has side 8 units and is divided into 16 equal small squares. Some parts are shaded grey.\n\nWhat is the total shaded area?",
+      fig: triGrid(["F..h", ".t..", "H..F", "..b."], 40),
+      options: ["12 sq. units", "16 sq. units", "10 sq. units", "14 sq. units"], answer: 3,
+      solution: "- Each small square has side 8 ÷ 4 = 2 units → area 2 × 2 = 4 sq. units.\n- Full squares: 2 → 2 × 4 = 8\n- Half squares: 2 → 2 × 2 = 4\n- Quarter squares: 2 → 2 × 1 = 2\n- Total: 8 + 4 + 2 = 14 sq. units",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "Four equal squares of side 3 cm are joined edge to edge. Riya makes a T shape, and Arun makes one big square.\n\nHow much LONGER is the perimeter of Riya's shape?",
+      options: ["0 cm", "3 cm", "6 cm", "12 cm"], answer: 2,
+      solution: "Count the outside edges (each 3 cm). Four squares have 4 × 4 = 16 edges; every place where two squares touch hides 2 edges.\n" +
+        "- T shape: 3 touching places → 16 − 6 = 10 edges → 30 cm\n- Big square (2 × 2): 4 touching places → 16 − 8 = 8 edges → 24 cm\n- Difference: 30 − 24 = 6 cm",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A 2 cm × 2 cm square is cut out from one CORNER of an 8 cm × 5 cm rectangle.\n\nWhat is the perimeter of the new shape?",
+      options: ["22 cm", "26 cm", "30 cm", "18 cm"], answer: 1,
+      solution: "- Rectangle: 2 × (8 + 5) = 26 cm.\n- Cutting the corner removes 2 cm + 2 cm of the outline, but adds two new edges of 2 cm + 2 cm inside the notch.\n- The perimeter stays 26 cm.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A rectangle is 10 cm × 4 cm. A square has the SAME perimeter.\n\nHow much bigger is the area of the square?",
+      options: ["9 sq. cm", "0 sq. cm", "4 sq. cm", "12 sq. cm"], answer: 0,
+      solution: "- Rectangle: perimeter 2 × (10 + 4) = 28 cm, area 10 × 4 = 40 sq. cm.\n- Square: side 28 ÷ 4 = 7 cm, area 7 × 7 = 49 sq. cm.\n- Difference: 49 − 40 = 9 sq. cm.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Seven books are in one stack: Maths, English, Science, History, French, Geography and Art.\n- Maths has exactly 2 books above it.\n- French has 6 books above it.\n- Geography has only 1 book below it.\n- History is not above Maths, and it is not just below Maths.\n- Art is just above English.\n\nWhich books are JUST ABOVE and JUST BELOW Maths?",
+      options: ["Art and History", "English and Science", "English and History", "Cannot be determined"], answer: 1,
+      solution: "Number the places 1 (top) to 7 (bottom).\n- Maths: 3. French: 7. Geography: 6.\n- Free places: 1, 2, 4, 5. History is not at 1 or 2 (above Maths) and not at 4 → History: 5.\n" +
+        "- Places 1, 2, 4 are left for Art, English and Science. Art is just above English → Art 1, English 2 (Art 2 and English 3 is impossible, 3 is Maths).\n- Science: 4.\n" +
+        "Just above Maths: English (2). Just below Maths: Science (4).\nSo, option b.",
     },
   ],
 };
