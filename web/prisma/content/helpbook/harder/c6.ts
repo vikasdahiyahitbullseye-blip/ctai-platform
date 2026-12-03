@@ -124,6 +124,22 @@ const shGrid7 = (R: number, C: number, sh: number[]) => grid(Array.from({ length
 /** A bar split into n equal pieces. */
 const bar7 = (n: number, col: string, label: string) => lab(svg(244, 30, Array.from({ length: n }, (_, i) => `<rect x="${2 + (i * 240) / n}" y="2" width="${240 / n}" height="26" fill="${col}" stroke="${INK}" stroke-width="1.5"/>`).join("")), label);
 
+// ---------- Chapter 8 helpers ----------
+/** Grid lines of an R × C grid of squares; removed lists segments ["h"|"v", row, col] to leave out. */
+const segGrid = (R: number, C: number, removed: [string, number, number][] = [], s = 34, col = INK) => {
+  const off = (k: string, r: number, c: number) => removed.some(([a, b, d]) => a === k && b === r && d === c);
+  let o = "";
+  for (let r = 0; r <= R; r++) for (let c = 0; c < C; c++) if (!off("h", r, c)) o += `<line x1="${4 + c * s}" y1="${4 + r * s}" x2="${4 + (c + 1) * s}" y2="${4 + r * s}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  for (let r = 0; r < R; r++) for (let c = 0; c <= C; c++) if (!off("v", r, c)) o += `<line x1="${4 + c * s}" y1="${4 + r * s}" x2="${4 + c * s}" y2="${4 + (r + 1) * s}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`;
+  return svg(C * s + 8, R * s + 8, o);
+};
+const digits8 = (g: string[][]) => cellTable(g, 34);
+const PAT8: Record<string, string> = { "1": `<span style="color:#ef4444;font-size:24px">●</span>`, "2": `<span style="color:#2563eb;font-size:22px">▲</span>`, "3": `<span style="color:#16a34a;font-size:24px">■</span>`, ".": "" };
+const patGrid8 = (rows: string[]) => cellTable(rows.map((r) => [...r].map((k) => PAT8[k])), 34);
+const unionJack = () => svg(150, 150, `<rect x="5" y="5" width="140" height="140" fill="#fff" stroke="${INK}" stroke-width="2.5"/>` +
+  [[5, 5, 145, 145], [145, 5, 5, 145], [75, 5, 75, 145], [5, 75, 145, 75]].map(([a, b, c, d]) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${INK}" stroke-width="2.5"/>`).join(""));
+const stair8 = () => { const s = 26; let o = ""; for (let i = 0; i < 4; i++) for (let j = 0; j <= i; j++) o += `<rect x="${4 + j * s}" y="${4 + i * s}" width="${s}" height="${s}" fill="#fff" stroke="#b45309" stroke-width="3"/>`; return svg(4 * s + 8, 4 * s + 8, o); };
+
 export const C6: Record<number, HQ[]> = {
   1: [
     {
@@ -868,6 +884,122 @@ export const C6: Record<number, HQ[]> = {
       options: ["Wednesday", "Monday", "Friday", "Saturday"], answer: 1,
       solution: "B told the truth, so today is a truth day for B, and B really lied yesterday.\nB's lying days are Tuesday, Thursday and Sunday, so today is the day after one of them: Wednesday, Friday or Monday. All three are truth days for B ✓\n" +
         "A lied, so today is one of A's lying days (Monday, Thursday, Saturday), and the statement is false: A told the truth yesterday.\n- Wednesday and Friday are truth days for A ✗\n- Monday: a lying day for A ✓, and yesterday (Sunday) A told the truth ✓\nSo, today is Monday.",
+    },
+  ],
+  8: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "The figure is a rectangle divided into 12 equal small squares (4 across and 3 down).\n\nHow many squares of ALL sizes are there in the figure?",
+      fig: segGrid(3, 4),
+      options: ["12", "17", "24", "20"], answer: 3,
+      solution: "Count the squares size by size:\n- 1 × 1 squares: 4 × 3 = 12\n- 2 × 2 squares: 3 across × 2 down = 6\n- 3 × 3 squares: 2 across × 1 down = 2\n- 4 × 4 squares: none (the figure is only 3 squares tall)\nTotal = 12 + 6 + 2 = 20 squares.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A 4 × 4 grid of squares has the four short lines around its centre point removed, as shown.\n\nHow many squares of ALL sizes can be seen in the figure now?",
+      fig: segGrid(4, 4, [["h", 2, 1], ["h", 2, 2], ["v", 1, 2], ["v", 2, 2]]),
+      options: ["30", "18", "21", "17"], answer: 1,
+      solution: "A square counts only if all four of its sides are fully drawn.\n- 1 × 1: the 4 small squares around the centre have lost a side, so 16 − 4 = 12\n" +
+        "- 2 × 2: of the 9 possible ones, every 2 × 2 square except the one in the middle needs one of the removed lines on its border. The middle 2 × 2 square is still complete → 1\n" +
+        "- 3 × 3: all 4 are complete (the removed lines are inside them) → 4\n- 4 × 4: the outer square → 1\nTotal = 12 + 1 + 4 + 1 = 18 squares. (A full 4 × 4 grid would have 30.)",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "24 matchsticks make a 3 × 3 grid of squares. This figure contains 14 squares of all sizes.\n\nWhat is the MINIMUM number of matchsticks that must be removed so that NO square of any size is left?",
+      fig: segGrid(3, 3, [], 40, "#b45309"),
+      options: ["4", "5", "7", "6"], answer: 3,
+      solution: "There are 9 small squares, 4 squares of size 2 × 2 and 1 large square: 14 in all.\n" +
+        "- The 4 corner squares and the centre square do not share any matchstick with each other, so at least 5 sticks are needed just for them.\n" +
+        "- With only 5 sticks, each one must come from a different one of these 5 squares. Checking every such choice, some square (the large square, a 2 × 2 square or a middle-edge square) is always left complete. So, 5 is not enough.\n" +
+        "- 6 sticks are enough: remove the top stick of the top-left square, all three sticks of the first inner horizontal line, the stick between the middle-right and bottom-right squares, and the stick between the bottom-left and bottom-middle squares. No square of any size is left.\n[fig:1]\nSo, at least 6 matchsticks must be removed.",
+      sfigs: [segGrid(3, 3, [["h", 0, 0], ["h", 1, 0], ["h", 1, 1], ["h", 1, 2], ["h", 2, 2], ["v", 2, 1]], 40, "#b45309")],
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "A 3 × 3 square must be made using exactly 3 of these shapes. The shapes cannot be rotated, flipped or overlapped.\n\nWhich shape will NOT be used?",
+      fig: row([lab(poly6(["XX", "X."], 22), "A"), lab(poly6([".X", "XX", ".X"], 22), "B"), lab(poly6(["XX"], 22), "C"), lab(poly6(["XXX"], 22), "D")], 22),
+      options: ["A", "B", "C", "D"], answer: 3,
+      solution: "The square has 9 cells. Sizes: A = 3, B = 4, C = 2, D = 3. Three shapes adding up to 9: A + B + C or B + C + D.\n" +
+        "- A, B, C: put A in the top-left corner (cells: top-left, top-middle, middle-left), B down the right side (top-right, middle-middle, middle-right, bottom-right), and C across the bottom-left (bottom-left, bottom-middle). The square is filled ✓\n" +
+"- B, C, D: B fills three rows of one column and the middle of the next. If B is on the right, the cells left are 2 in the top row, 1 in the middle row and 2 in the bottom row; if B is on the left, the rows have 2, 1 and 2 cells again. D needs 3 empty cells in one row, so it never fits ✗\n" +
+        "So, shape D is not used.\n[fig:1]\n",
+      sfigs: [grid([["#f97316", "#f97316", "#3b82f6"], ["#f97316", "#3b82f6", "#3b82f6"], ["#22c55e", "#22c55e", "#3b82f6"]], 30)],
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Four pieces together form a 4 × 4 square. Three of the pieces are shown. The pieces cannot be rotated or flipped.\n\nWhich option is the fourth piece?",
+      fig: row([poly6(["XXX", "X.."], 22), poly6(["X", "X", "X", "X"], 22), poly6(["XX", "XX"], 22)], 22),
+      options: [poly6(["..X", "XXX"], 22), poly6(["X..", "XXX"], 22), poly6(["XX", "X.", "X."], 22), poly6(["XXX", "..X"], 22)], optHtml: true, answer: 1,
+      solution: "The square has 16 cells and the three pieces cover 4 + 4 + 4 = 12, so the fourth piece has 4 cells.\n" +
+        "- The straight piece of 4 can only stand upright, so it fills one whole column. Put it on the right.\n- The L piece (3 across, 1 down) fits in the top-left corner. The 2 × 2 square fits below its long arm.\n" +
+        "- The cells left are the first cell of row 3 and the first three cells of row 4: 1 cell on top of 3 cells in a row.\n[fig:1]\nThis is the shape in option b. The other options have the same shape turned or flipped, which is not allowed.",
+      sfigs: [grid([["#f97316", "#f97316", "#f97316", "#3b82f6"], ["#f97316", "#22c55e", "#22c55e", "#3b82f6"], ["#a855f7", "#22c55e", "#22c55e", "#3b82f6"], ["#a855f7", "#a855f7", "#a855f7", "#3b82f6"]], 30)],
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Many copies of this L-shaped piece (3 small squares) are to be joined, without gaps or overlaps, to make a SQUARE. The pieces may be rotated.\n\nWhat is the SMALLEST number of pieces needed?",
+      fig: poly6(["X.", "XX"], 30),
+      options: ["3", "6", "12", "It is not possible"], answer: 2,
+      solution: "Each piece covers 3 cells, so the square's area must be a multiple of 3: its side must be 3, 6, 9, …\n" +
+        "- Side 3 (3 pieces): each L fits inside a 2 × 2 box, so it can cover at most ONE corner of a 3 × 3 square. The 4 corners would need 4 pieces, but only 3 fit ✗\n" +
+        "- Side 6: two L pieces make a 2 × 3 rectangle, and six such rectangles make a 6 × 6 square ✓\nPieces needed = 36 ÷ 3 = 12.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Card A is turned over like a page (flipped from left to right) and then placed exactly on top of card B.\n\nWhich digit will lie exactly on top of the SAME digit?",
+      fig: row([lab(digits8([["1", "", "4"], ["", "2", ""], ["3", "", "5"]]), "Card A"), lab(digits8([["4", "", ""], ["", "3", "1"], ["", "", "5"]]), "Card B")], 30),
+      options: ["5", "4", "1", "2"], answer: 1,
+      solution: "Flipping left to right swaps the left and right columns; the middle column stays.\nCard A after flipping:\n- Top row: 4, _, 1\n- Middle row: _, 2, _\n- Bottom row: 5, _, 3\n" +
+        "Compare with card B:\n- Top-left: 4 on 4 ✓\n- Top-right: 1 on an empty cell\n- Middle: 2 on 3 ✗\n- Bottom-left: 5 on an empty cell; bottom-right: 3 on 5 ✗\nSo, only the 4s match.\n(Without flipping, the 5s would match: that is the trap.)",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Four IDENTICAL paper sheets are joined along their sides, without gaps or overlaps, to form a square.\n\nWhich shape CANNOT be the shape of each sheet?",
+      options: ["Square", "Rectangle", "Right-angled triangle", "Regular hexagon"], answer: 3,
+      solution: "- Square: 4 small squares make a 2 × 2 square ✓\n- Rectangle: 4 long strips side by side make a square (for example, 4 strips of 8 cm × 2 cm) ✓\n" +
+        "- Right-angled triangle: the two diagonals cut a square into 4 identical right-angled triangles ✓\n- Regular hexagon: every corner of a regular hexagon is 120°. A square's corner is 90°, which cannot be made from 120° corners, so hexagons can never form a square ✗",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "How many triangles are there in this figure? (A square with both its diagonals and both lines joining the midpoints of opposite sides.)",
+      fig: unionJack(),
+      options: ["8", "12", "16", "20"], answer: 2,
+      solution: "Count the triangles by size:\n- Smallest: the four lines through the centre cut the square into 8 small triangles → 8\n" +
+        "- Two small triangles together: each side of the square is the base of a triangle whose top corner is the centre → 4\n" +
+        "- Four small triangles together: each diagonal cuts the square into 2 halves, and there are 2 diagonals → 4\nNo other three corners are all joined by lines.\nTotal = 8 + 4 + 4 = 16 triangles.",
+    },
+    {
+      for: 10, skill: "PATTERN",
+      stem: "A 4 × 4 grid is filled with three patterns: ● (Pattern 1), ▲ (Pattern 2) and ■ (Pattern 3). No two cells that share a side can have the same pattern. Some cells are already filled.\n\nWhen the grid is completed, which pattern appears the MOST?",
+      fig: patGrid8(["...1", "3.2.", "13..", "2.3."]),
+      options: ["Pattern 2", "Pattern 3", "Pattern 1", "Patterns 1 and 3 equally"], answer: 2,
+      solution: "Fill the cells that have only one choice, one at a time:\n- Row 4, column 2: next to ■, ■ and ▲ → ●\n- Row 3, column 3: next to ■, ▲ and ■ → ●\n- Row 2, column 2: next to ■, ▲ and ■ → ●\n" +
+        "- Row 1, column 3: above ▲ and next to ● → ■; then row 1, column 2: next to ■ and above ● → ▲; row 1, column 1: next to ▲ and above ■ → ●\n- Row 2, column 4: below ● and next to ▲ → ■; row 3, column 4: below ■ and next to ● → ▲; row 4, column 4: below ▲ and next to ■ → ●\n" +
+        "Completed grid:\n- ● ▲ ■ ●\n- ■ ● ▲ ■\n- ● ■ ● ▲\n- ▲ ● ■ ●\nCount: ● = 7, ▲ = 4, ■ = 5. So, Pattern 1 appears the most.",
+    },
+    {
+      for: "extra", skill: "GENERALISATION",
+      stem: "A staircase of squares is made with matchsticks, with 1, 2, 3 and 4 squares in its rows, as shown.\n\nHow many matchsticks are used?",
+      fig: stair8(),
+      options: ["24", "30", "28", "40"], answer: 2,
+      solution: "Count the horizontal and vertical sticks separately.\n- Horizontal lines: the top edge has 1 stick, then the lines below rows 1, 2, 3 and 4 have 2, 3, 4 and 4 sticks → 1 + 2 + 3 + 4 + 4 = 14\n" +
+        "- Vertical lines: a row of n squares needs n + 1 upright sticks → 2 + 3 + 4 + 5 = 14\nTotal = 14 + 14 = 28 matchsticks.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A square sheet is folded in half to make a rectangle, and then folded in half again to make a smaller SQUARE. The small square has a perimeter of 12 cm.\n\nWhat was the perimeter of the original sheet?",
+      options: ["24 cm", "48 cm", "36 cm", "18 cm"], answer: 0,
+      solution: "The small square has side 12 ÷ 4 = 3 cm.\nUnfold once: the rectangle is 3 cm by 6 cm.\nUnfold again: the original square is 6 cm by 6 cm.\nPerimeter = 4 × 6 = 24 cm.\n(The area became 4 times smaller, but the side only 2 times smaller.)",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Some EMPTY cells of the grid must be shaded. Each number tells how many shaded cells share a SIDE with it. Cells with numbers are never shaded.\n\nHow many cells must be shaded?",
+      fig: cellTable([["0", "", "2", ""], ["", "", "", ""], ["", "3", "", "1"], ["", "0", "", ""]], 40),
+      options: ["4", "6", "5", "7"], answer: 2,
+      solution: "Name the cells by row and column (row 1 at the top).\n- The 0 in row 1: its neighbours (row 1 col 2, row 2 col 1) are not shaded.\n- The 0 in row 4: its neighbours (row 4 cols 1 and 3) are not shaded.\n" +
+        "- The 3 in row 3: its empty neighbours are row 2 col 2, row 3 col 1 and row 3 col 3 (the cell below is a number). All three must be shaded.\n" +
+        "- The 2 in row 1: its empty neighbours are row 1 col 2 (not shaded), row 1 col 4 and row 2 col 3, so both of these are shaded.\n" +
+        "- The 1 in row 3: row 3 col 3 is already shaded, so row 2 col 4 and row 4 col 4 are not.\nShaded cells: row 1 col 4, row 2 col 2, row 2 col 3, row 3 col 1, row 3 col 3 → 5 cells.",
     },
   ],
 };
