@@ -11,8 +11,13 @@ CBSE edition (--cbse <dir>, made by web/scripts/cbse-edition-pages.ts): each cha
 answer key are replaced by the chapter page, the CBSE Handbook questions, an equal number of matching help-book
 questions and worked solutions for both; "More practice" is left out; the front pages get the new question counts.
 
+Challenge edition (--harder <dir>, made by web/scripts/harder-pages.ts): each chapter's original question pages and
+answer key are replaced by: the "Learn it" theory (unchanged), the Challenge questions (a step harder than the CBSE
+Handbook questions, one for each CBSE question of the same kind plus two of other kinds), the CBSE Handbook questions,
+the worked solutions of the Challenge questions and the CBSE Teacher Handbook solutions. Needs the practice folder too.
+
 Usage:
-  python3 merge_helpbook.py <class> <original.pdf> <theoryDir> <out.pdf> <InterRegular.ttf> <InterBold.ttf> [practiceDir] [--cbse <cbseDir>]
+  python3 merge_helpbook.py <class> <original.pdf> <theoryDir> <out.pdf> <InterRegular.ttf> <InterBold.ttf> [practiceDir] [--cbse <cbseDir> | --harder <harderDir>]
 """
 import html
 import io
@@ -32,6 +37,11 @@ cbse_dir = None
 if "--cbse" in args:
     k = args.index("--cbse")
     cbse_dir = args[k + 1]
+    del args[k:k + 2]
+harder_dir = None
+if "--harder" in args:
+    k = args.index("--harder")
+    harder_dir = args[k + 1]
     del args[k:k + 2]
 cls, src, theory_dir, out, font_reg, font_bold = args[:6]
 practice_dir = args[6] if len(args) > 6 else None
@@ -87,7 +97,8 @@ def overlay(w, h, number, with_footer_text, badge=False, footer=None):
     if with_footer_text:
         c.drawString(STYLE["footer_x"], baseline, footer or FOOTER)
     if badge:
-        text = ("NEW in this edition: CBSE handbook questions with Teacher Handbook solutions in every chapter" if cbse_dir else
+        text = ("NEW in this edition: Challenge questions a step above the CBSE Handbook, plus all CBSE questions with solutions" if harder_dir else
+                "NEW in this edition: CBSE handbook questions with Teacher Handbook solutions in every chapter" if cbse_dir else
                 ("NEW in this edition: 'Learn it' theory, all the CBSE Handbook questions with worked solutions, and an AI part" if cls >= 6
                  else "NEW in this edition: 'Learn it' theory and all the CBSE Handbook questions with worked solutions") if practice_dir
                 else "NEW in this edition: a 'Learn it' theory page before every chapter")
@@ -300,8 +311,8 @@ def cbse_front_overlay(path, page_index, w, h, counts):
 orig = PdfReader(src)
 n, starts = chapter_starts(src)
 assert sorted(starts) == list(range(1, len(starts) + 1)), f"chapter starts not found cleanly: {starts}"
-keys = answer_key_pages(src, n) if practice_dir and not cbse_dir else {}
-if practice_dir and not cbse_dir:
+keys = answer_key_pages(src, n) if practice_dir and not cbse_dir and not harder_dir else {}
+if practice_dir and not cbse_dir and not harder_dir:
     assert sorted(keys) == sorted(starts), f"answer keys not found for every chapter: {keys}"
 # The last page of each chapter: the page before the next chapter starts (or the last page of the book).
 ends = {ch: (starts[ch + 1] - 1 if ch + 1 in starts else n) for ch in starts}
@@ -328,6 +339,24 @@ for i, page in enumerate(orig.pages, start=1):
     chapter = next((ch for ch, p in starts.items() if p == i), None)
     if chapter:
         add_new(f"{theory_dir}/c{cls}-ch{chapter:02d}.pdf", "theory")
+    if harder_dir:
+        # The chapter's original questions and answer key make way for the Challenge questions and the CBSE questions.
+        if chapter:
+            add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb.pdf", "practice")
+            add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-practice.pdf", "practice")
+            add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb-key.pdf", "keys")
+            add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf", "answers")
+        if any(starts[ch] <= i <= ends[ch] for ch in starts):
+            replaced += 1
+            continue
+        page_no += 1
+        w, h = float(page.mediabox.width), float(page.mediabox.height)
+        clean = student_overlay(src, i, w, h)
+        if clean:
+            page.merge_page(clean)
+        page.merge_page(overlay(w, h, page_no, with_footer_text=False, badge=(i == 1)))
+        writer.add_page(page)
+        continue
     if cbse_dir:
         # The chapter's original question pages and answer key make way for the CBSE edition pages.
         if chapter:
@@ -383,9 +412,12 @@ if practice_dir and cls >= 6:
 for pg in writer.pages:
     pg.compress_content_streams()
 writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-writer.add_metadata({"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and the CBSE Handbook questions' if practice_dir else 'with Learn it theory'})"})
+writer.add_metadata({"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({'new edition: Learn it theory, Challenge questions and the CBSE Handbook questions' if harder_dir else 'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and the CBSE Handbook questions' if practice_dir else 'with Learn it theory'})"})
 with open(out, "wb") as f:
     writer.write(f)
+if harder_dir:
+    print(f"Class {cls}: {n - replaced} front pages + {inserted['theory']} theory + {inserted['practice']} question pages (Challenge + CBSE) + {inserted['keys']} Challenge solution pages + {inserted['answers']} CBSE solution pages + {inserted['ai']} AI-part pages = {page_no} pages -> {out}")
+    sys.exit(0)
 if cbse_dir:
     print(f"Class {cls}: {n - replaced} front pages + {inserted['theory']} theory + {inserted['practice']} question pages + {inserted['keys']} worked-solution pages + {inserted['ai']} AI-part pages = {page_no} pages; {sum(counts.values())} chapter questions -> {out}")
     sys.exit(0)

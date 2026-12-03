@@ -110,3 +110,25 @@ cd web && NODE_PATH=$(npm root -g) npx tsx scripts/cbse-edition-pages.ts <cbseDi
 python3 docs/helpbooks/merge_helpbook.py <class> <original.pdf> <theoryDir> <out.pdf> <Inter-Regular.ttf> <Inter-Bold.ttf> <practiceDir> --cbse <cbseDir>
 ```
 The practice folder is still needed for the AI part. The cover, the "For teachers" note and the chapter list get the new counts.
+
+## Challenge questions (New Edition)
+
+Teachers asked for practice questions a step harder than the CBSE Handbook. In the New Edition, each chapter's old
+practice exercises are replaced by:
+
+1. Challenge questions: one harder question for each CBSE question, of the same type, plus one or two questions of
+   another type on the same topic and a "Thinking Spot" puzzle at the end (`web/prisma/content/helpbook/harder/cX.ts`).
+2. The CBSE Handbook questions, exactly as printed.
+3. Worked solutions for the Challenge questions, written like the CBSE Teacher Handbook solutions.
+4. The CBSE Teacher Handbook solutions.
+
+The theory pages stay the same. So far, Class 3 is done (`HARDER` in `harder/index.ts`).
+
+```bash
+cd web
+NODE_PATH=$(npm root -g) npx tsx scripts/theory-pages.ts ../out/theory 3
+NODE_PATH=$(npm root -g) npx tsx scripts/practice-pages.ts ../out/practice 3
+NODE_PATH=$(npm root -g) npx tsx scripts/harder-pages.ts ../out/harder 3
+cd ..
+python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/theory out/CT_AI_Class3_HelpBook_New_Edition.pdf Inter-Regular.ttf Inter-Bold.ttf out/practice --harder out/harder
+```
