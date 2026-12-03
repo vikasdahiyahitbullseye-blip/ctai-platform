@@ -1183,4 +1183,111 @@ export const C4: Record<number, HQ[]> = {
         "- Kabir: started after Meena and finished before her → less time ✗\nSo, both Asha and Ravi surely took more time than Meena.",
     },
   ],
+  7: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "Pari, Qasim and Rohan have Rs 300 each. Each of them buys one thing.\n- Pari spends Rs 85 more than Qasim.\n- Qasim spends Rs 40 more than Rohan.\n\nWhat is the MOST that Rohan could have spent?",
+      options: ["Rs 175", "Rs 215", "Rs 260", "Rs 300"], answer: 0,
+      solution: "Pari spends the most: she spends Rs 40 + Rs 85 = Rs 125 more than Rohan.\n- Pari has only Rs 300, so Rohan's amount + 125 cannot be more than 300.\n- Rohan can spend at most 300 − 125 = Rs 175.\n" +
+        "Check: Rohan Rs 175, Qasim Rs 215, Pari Rs 300. Nobody spends more than Rs 300. ✓\n(Rs 260 forgets Qasim's extra Rs 40 and checks only Pari against Rohan with Rs 40.)\nSo, the most Rohan could have spent is Rs 175.",
+    },
+    {
+      for: 2, skill: "ALGORITHMIC",
+      stem: "A monkey starts with 0 points and climbs five steps. On each step it gains or loses points.\n\nThe monkey must SKIP exactly two steps to finish with exactly 333 points. Which two steps should it skip?",
+      fig: cellTable([["Step A", "Step B", "Step C", "Step D", "Step E"], ["+245", "−118", "+306", "−127", "+154"]], 80),
+      options: ["A and B", "A and D", "B and E", "D and E"], answer: 0,
+      solution: "If the monkey climbs all five steps: 245 − 118 + 306 − 127 + 154 = 460 points.\n- It needs 333, so the two skipped steps together must be worth 460 − 333 = 127 points.\n" +
+        "- A and B: 245 − 118 = 127 ✓\n- A and D: 245 − 127 = 118 ✗\n- B and E: −118 + 154 = 36 ✗\n- D and E: −127 + 154 = 27 ✗\n" +
+        "Check: C + D + E = 306 − 127 + 154 = 333 ✓\nSo, the monkey should skip steps A and B.",
+    },
+    {
+      for: 3, skill: "ALGORITHMIC",
+      stem: "Boxes A, B, C and D have 600 marbles each. These steps happen in order:\n1. Diya moves 145 marbles from box A to box B.\n2. Nihal takes 290 marbles out of box B and puts half of them into box C and half into box D.\n3. Jay takes 145 marbles out of box D and throws them away.\n4. Kiran moves 145 marbles from box C to box D.\n\nWhich two boxes have the same number of marbles at the end?",
+      options: ["A and B", "C and D", "A and C", "B and D"], answer: 0,
+      solution: "Keep a table of all four boxes after each step.\n- Start: A 600, B 600, C 600, D 600\n- Step 1: A 455, B 745, C 600, D 600\n- Step 2 (145 to C and 145 to D): A 455, B 455, C 745, D 745\n" +
+        "- Step 3: A 455, B 455, C 745, D 600\n- Step 4: A 455, B 455, C 600, D 745\nAfter step 2, C and D are equal, but steps 3 and 4 change them.\nSo, boxes A and B have the same number (455) at the end.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "A, B, C and D stand for four different digits.\n- A + B = 11\n- B + C = 7\n- A + C = 10\n- D = A + C − B\n\nWhich of these 4-digit numbers is the LARGEST?",
+      options: ["ADBC", "ADCB", "DABC", "ACDB"], answer: 0,
+      solution: "Add the first three clues: (A + B) + (B + C) + (A + C) = 11 + 7 + 10 = 28. This counts A, B and C twice, so A + B + C = 14.\n" +
+        "- C = 14 − (A + B) = 14 − 11 = 3\n- A = 14 − (B + C) = 14 − 7 = 7\n- B = 14 − (A + C) = 14 − 10 = 4\n- D = 7 + 3 − 4 = 6\n" +
+        "Now make each number:\n- ADBC = 7643\n- ADCB = 7634\n- DABC = 6743\n- ACDB = 7364\nSo, ADBC (7643) is the largest.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "The sum of Row 2 must be GREATER than the sum of Row 1, but SMALLER than the sum of Row 3.\n\nHow many whole numbers can go in place of \"?\"",
+      fig: cellTable([["Row 1", "348", "275", "419"], ["Row 2", "296", "?", "187"], ["Row 3", "412", "305", "389"]], 80),
+      options: ["61", "62", "63", "64"], answer: 2,
+      solution: "- Row 1: 348 + 275 + 419 = 1042\n- Row 3: 412 + 305 + 389 = 1106\n- Row 2 without \"?\": 296 + 187 = 483\n" +
+        "- Row 2 must be more than 1042, so \"?\" must be more than 1042 − 483 = 559. The smallest is 560.\n- Row 2 must be less than 1106, so \"?\" must be less than 1106 − 483 = 623. The largest is 622.\n" +
+        "- Numbers from 560 to 622: 622 − 560 + 1 = 63\n(Forgetting the \"+ 1\" gives 62.)\nSo, 63 whole numbers can go in place of \"?\".",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "Each row follows the same two steps: first the same number is added, then the same number is taken away.\n\nWhat will come in place of the two \"?\" marks?",
+      fig: cellTable([["245", "→", "368", "→", "312"], ["419", "→", "542", "→", "486"], ["638", "→", "?", "→", "?"]], 46),
+      options: ["761 and 705", "761 and 817", "751 and 695", "715 and 659"], answer: 0,
+      solution: "Find the two steps from the first row and check them with the second row.\n- Step 1: 368 − 245 = 123, so add 123. Check: 419 + 123 = 542 ✓\n- Step 2: 368 − 312 = 56, so take away 56. Check: 542 − 56 = 486 ✓\n" +
+        "Third row:\n- 638 + 123 = 761\n- 761 − 56 = 705\nOption b adds 56 instead of taking it away.\nSo, the answer is 761 and 705.",
+    },
+    {
+      for: 7, skill: "ALGORITHMIC",
+      stem: "A box has 30 blue balls and 25 red balls.\n- Red button: 3 blue balls are taken out.\n- Blue button: 2 red balls are taken out and 1 blue ball is put in.\n- Green button: 1 blue ball and 1 red ball are taken out.\n\nSam presses: Red → Green → Blue → Red → Green → Blue → Green. How many balls are left?",
+      options: ["23 blue and 18 red", "21 blue and 18 red", "23 blue and 17 red", "22 blue and 19 red"], answer: 0,
+      solution: "Count how many times each button is pressed: Red 2 times, Blue 2 times, Green 3 times.\n" +
+        "- Blue balls: 30 − (2 × 3) + (2 × 1) − (3 × 1) = 30 − 6 + 2 − 3 = 23\n- Red balls: 25 − (2 × 2) − (3 × 1) = 25 − 4 − 3 = 18\n" +
+        "(Option b forgets that the Blue button puts a blue ball IN.)\nSo, 23 blue balls and 18 red balls are left.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Use these digit cards to make 3-digit numbers. A digit cannot be used twice in the same number, and a number cannot start with 0.\n\nWhat is the difference between the LARGEST EVEN number and the SMALLEST ODD number that can be made?",
+      fig: digitCircles([[0, false], [4, false], [7, false], [2, false], [9, false], [5, false]]),
+      options: ["769", "770", "771", "779"], answer: 0,
+      solution: "Largest even number:\n- The last digit must be even (0, 2 or 4).\n- Put the biggest digits first: 9, then 7. The biggest even digit left for the end is 4 → 974.\n" +
+        "Smallest odd number:\n- The first digit cannot be 0, so use 2. Then use 0 in the middle.\n- The last digit must be odd (5, 7 or 9); the smallest is 5 → 205.\n" +
+        "Difference: 974 − 205 = 769\n(975 − 204 = 771 ignores the even and odd conditions.)\nSo, the difference is 769.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "@ means add (+) and # means take away (−). Work from left to right.\n\nWhich of these gives the LARGEST number?",
+      options: ["528 # 139 @ 247", "365 @ 418 # 154", "702 # 245 # 118 @ 299", "186 @ 593 # 145"], answer: 2,
+      solution: "Change the signs and work from left to right.\n- a: 528 − 139 + 247 = 389 + 247 = 636\n- b: 365 + 418 − 154 = 783 − 154 = 629\n" +
+        "- c: 702 − 245 − 118 + 299 = 457 − 118 + 299 = 339 + 299 = 638\n- d: 186 + 593 − 145 = 779 − 145 = 634\nThe answers are very close, so each step must be checked carefully.\nSo, option c (638) is the largest.",
+    },
+    {
+      for: 10, skill: "PATTERN",
+      stem: "A machine turns a 4-digit number into three numbers by adding each pair of digits that are next to each other.\nA 4-digit number that starts with 6 goes into the machine and comes out as 9_5_7.\n\nWhat was the number?",
+      fig: cellTable([["2613", "→", "8_7_4"], ["5240", "→", "7_6_4"], ["6 ? ? ?", "→", "9_5_7"]], 70),
+      options: ["6325", "6352", "6235", "6345"], answer: 0,
+      solution: "The rule: 2613 → (2 + 6)_(6 + 1)_(1 + 3) = 8_7_4.\nWork backwards for 6 _ _ _ → 9_5_7.\n" +
+        "- 1st digit + 2nd digit = 9 → 6 + 3 = 9, so the 2nd digit is 3.\n- 2nd + 3rd = 5 → 3 + 2 = 5, so the 3rd digit is 2.\n- 3rd + 4th = 7 → 2 + 5 = 7, so the 4th digit is 5.\n" +
+        "Check: 6325 → (6 + 3)_(3 + 2)_(2 + 5) = 9_5_7 ✓\nSo, the number was 6325.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "What is the LARGEST 3-digit number whose digits are all different and add up to 20?",
+      options: ["983", "992", "974", "965"], answer: 0,
+      solution: "To make the largest number, make the hundreds digit as big as possible, then the tens digit.\n- Hundreds: 9. The other two digits must add up to 20 − 9 = 11.\n" +
+        "- Tens: the biggest digit that works is 8 (9 is already used). Then the ones digit is 11 − 8 = 3.\n- 983: 9 + 8 + 3 = 20 ✓, all digits different ✓\n(992 repeats the digit 9.)\nSo, the answer is 983.",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "A pencil costs Rs 7 and an eraser costs Rs 4. Ravi buys some pencils and some erasers (at least one of each) and spends exactly Rs 45.\n\nHow many pencils does he buy?",
+      options: ["3", "4", "5", "6"], answer: 0,
+      solution: "Try each number of pencils and check if the money left can buy erasers exactly (it must be a multiple of 4).\n" +
+        "- 1 pencil: 45 − 7 = 38 → not a multiple of 4\n- 2 pencils: 45 − 14 = 31 → no\n- 3 pencils: 45 − 21 = 24 → 24 ÷ 4 = 6 erasers ✓\n- 4 pencils: 45 − 28 = 17 → no\n- 5 pencils: 45 − 35 = 10 → no\n- 6 pencils: 45 − 42 = 3 → no\n" +
+        "So, Ravi buys 3 pencils (and 6 erasers).",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Colour every shape that has a TRIANGLE right next to it on one side and a CIRCLE right next to it on the other side.\n\nWhich shape will be coloured the MOST times?",
+      fig: row("T S C P T C S T D C T P C S T C D T".split(" ").map((k) => shape(({ T: "triangle", S: "square", C: "circle", P: "pentagon", D: "diamond" } as const)[k as "T"], { size: 30 })), 2),
+      options: [shape("square", { size: 32 }), shape("pentagon", { size: 32 }), shape("diamond", { size: 32 }), shape("circle", { size: 32 })], optHtml: true, answer: 0,
+      solution: "Check every shape that has a neighbour on both sides (counting from the left).\n- Shape 2 (square): triangle and circle ✓\n- Shape 4 (pentagon): circle and triangle ✓\n- Shape 7 (square): circle and triangle ✓\n" +
+        "- Shape 9 (diamond): triangle and circle ✓\n- Shape 12 (pentagon): triangle and circle ✓\n- Shape 14 (square): circle and triangle ✓\n- Shape 17 (diamond): circle and triangle ✓\n" +
+        "Totals: square 3 times, pentagon 2 times, diamond 2 times. A circle is never between a triangle and a circle.\nSo, the square is coloured the most times.",
+    },
+  ],
 };
