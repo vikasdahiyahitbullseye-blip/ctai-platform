@@ -36,6 +36,10 @@ const birdGrid = (coloured: string[] = []) => cellTable(BIRDS.map((r, i) => [...
 const RING4: [number, number][] = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0]];
 const frame4 = (red: number, blue: number, green: number) => { const cs: Cells = {}; cs[`${RING4[red][0]},${RING4[red][1]}`] = "#ef4444"; cs[`${RING4[blue][0]},${RING4[blue][1]}`] = "#3b82f6"; cs[`${RING4[green][0]},${RING4[green][1]}`] = "#22c55e"; cs["1,1"] = cs["1,2"] = cs["2,1"] = cs["2,2"] = "#e5e7eb"; return pgrid(4, 4, cs, 18); };
 
+// ---------- Chapter 4 helpers ----------
+const colCells = (vals: string[]) => cellTable(vals.map((v) => [v]), 36, (r) => (vals[r] ? "#fff" : "#cbd5e1"));
+const cmpBoxes = (parts: string[]) => `<div style="display:flex;align-items:center;gap:8px">${parts.map((p) => (/^[A-Z]$/.test(p) ? `<span class="hsq" style="width:40px;height:40px;font-size:18px">${p}</span>` : `<b style="font-size:24px">${p}</b>`)).join("")}</div>`;
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -335,6 +339,108 @@ export const C5: Record<number, HQ[]> = {
         "- Row 2, block 4 touches the birds at row 1 block 4, row 2 block 5 and row 3 block 4 → colour it (3 birds).\n- Row 4, block 5 touches the last two birds, at row 3 block 5 and row 4 block 4 → colour it (2 birds).\n" +
         "No bird is touched twice, so every bird has exactly one coloured neighbour.\n[fig:1]\nSo, the minimum is 3.",
       sfigs: [birdGrid(["13", "20", "34"])],
+    },
+  ],
+  4: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "A six-digit number has 4 odd digits and 2 even digits. Asha subtracts 1 from each ODD digit and adds 1 to each EVEN digit.\n\nWhich statement about the sum of the six NEW digits is DEFINITELY true?",
+      options: ["It is odd", "It is even", "It is a multiple of 4", "Cannot be determined"], answer: 1,
+      solution: "- Odd − 1 = even, so the 4 odd digits all become EVEN.\n- Even + 1 = odd, so the 2 even digits both become ODD.\n- New digits: 4 even + 2 odd.\n" +
+        "- Even + even + even + even = even, and odd + odd = even.\n- Even + even = EVEN.\nCheck with 135722: new digits 0, 2, 4, 6, 3, 3 → sum 18 (even, but not a multiple of 4, so option c is not always true).\nSo, the sum is always even.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "A has 9 gold coins, B has 20 silver coins and C has 6 bronze coins.\n- C can give B 2 bronze coins for 1 silver coin.\n- B can give A 3 silver coins for 1 gold coin.\nFIRST, C exchanges as many coins as possible with B. THEN, B exchanges as many silver coins as possible with A.\n\nHow many coins does A have at the end?",
+      options: ["17", "21", "19", "14"], answer: 2,
+      solution: "Step 1: C and B\n- C gives 6 bronze coins → gets 6 ÷ 2 = 3 silver coins from B.\n- B now has 20 − 3 = 17 silver coins.\n" +
+        "Step 2: B and A\n- 17 silver coins: B can give 15 (5 groups of 3) and keeps 2.\n- B gets 5 gold coins from A.\n" +
+        "Step 3: A's coins\n- Gold: 9 − 5 = 4\n- Silver: 15\n- Total: 4 + 15 = 19\nSo, A has 19 coins.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Fill all the shaded cells so that the numbers in the column are in DESCENDING order (largest at the top) and no number is used twice.\n\nIn how many different ways can this be done?",
+      fig: colCells(["40", "", "", "35", "", "", "31"]),
+      options: ["9", "12", "24", "18"], answer: 3,
+      solution: "Split the column into two parts at 35.\nTop part (between 40 and 35):\n- Two cells, numbers from 36, 37, 38, 39.\n- Choose any 2; the larger goes on top: (39, 38), (39, 37), (39, 36), (38, 37), (38, 36), (37, 36) → 6 ways.\n" +
+        "Bottom part (between 35 and 31):\n- Two cells, numbers from 32, 33, 34: (34, 33), (34, 32), (33, 32) → 3 ways.\n" +
+        "Each top choice goes with each bottom choice: 6 × 3 = 18.\nSo, there are 18 ways.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Meera has Rs 50. She buys 2 pens and 3 notebooks and has Rs 8 left. A notebook costs Rs 4 MORE than a pen.\n\nWhat is the cost of one notebook?",
+      options: ["Rs 10", "Rs 6", "Rs 8", "Rs 12"], answer: 0,
+      solution: "- Money spent: 50 − 8 = Rs 42.\n- Think of each notebook as \"a pen + Rs 4\". 3 notebooks = 3 pens + Rs 12.\n- So, 2 pens + 3 pens + Rs 12 = Rs 42 → 5 pens = Rs 30 → 1 pen = Rs 6.\n" +
+        "- 1 notebook = 6 + 4 = Rs 10.\nCheck: 2 × 6 + 3 × 10 = 12 + 30 = 42 ✓\nSo, a notebook costs Rs 10.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "For each number below, SWAP the tens digit and the ones digit, and then SUBTRACT 1.\n4436, 2657, 3528, 1604, 1283, 8091, 1342, 3069, 2345, 1020, 7788\n\nFor how many numbers is the result ODD and also GREATER than the original number?",
+      options: ["3", "5", "4", "6"], answer: 2,
+      solution: "Use two shortcuts instead of working out every number.\n- ODD: after the swap, the ones digit is the old TENS digit. Subtracting 1 makes the result odd only if this digit is EVEN.\n" +
+        "- GREATER: the swapped number is bigger only if the old ones digit is bigger than the old tens digit. Subtracting 1 does not change this.\n" +
+        "Check each number (tens, ones):\n- 4436 (3, 6) tens odd ✗; 2657 (5, 7) ✗; 3528 (2, 8) ✓ → 3581; 1604 (0, 4) ✓ → 1639\n- 1283 (8, 3) ones smaller ✗; 8091 (9, 1) ✗; 1342 (4, 2) ✗; 3069 (6, 9) ✓ → 3095\n- 2345 (4, 5) ✓ → 2353; 1020 (2, 0) ✗; 7788 (8, 8) swap gives the same, then smaller ✗\nSo, 4 numbers work.",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "Place numbers from 1, 2, 3, 4, 5 and 6 in the boxes so that all the comparisons are true. No number can be used twice. Box B contains 2.\n\nHow many different arrangements are possible?",
+      fig: cmpBoxes(["A", ">", "B", "<", "C", "<", "D", ">", "E"]),
+      options: ["12", "20", "16", "24"], answer: 1,
+      solution: "B = 2, so A and C must be 3 or more. D is bigger than C, so D is 4 or more. Only E can be 1.\n" +
+        "Case 1: 1 is NOT used. A, C, D, E use all of 3, 4, 5, 6, and D must beat both C and E.\n- D = 6: A, C, E take 3, 4, 5 in any order → 6 ways.\n- D = 5: C and E are 3 and 4 (2 ways), A = 6 → 2 ways.\n- D = 4 or 3: impossible.\n→ 8 ways\n" +
+        "Case 2: 1 IS used. Then E = 1 (D > 1 is always true).\n- A, C, D use 3 of the numbers 3, 4, 5, 6 → 4 choices of which 3.\n- For each choice, A can be any of the 3 numbers and the other two go to C and D, smaller to C → 3 ways.\n→ 4 × 3 = 12 ways\n" +
+        "Total: 8 + 12 = 20.\nSo, there are 20 arrangements.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Bob has 5 coins worth Rs 1, 3, 4, 5 and 8, named A, B, C, D and E (not in this order).\n- B + C = D\n- A + D = E\n- C is worth more than A.\n\nWhich TWO coins can Bob use to pay EXACTLY Rs 7?",
+      options: ["Coins B and E", "Coins C and D", "Coins B and C", "Coins A and C"], answer: 3,
+      solution: "- E = A + D = A + B + C, so E is the sum of three other coins. It must be the largest coin, 8.\n- Three coins adding to 8: 1 + 3 + 4 = 8 → A, B, C are 1, 3, 4, so D = 5.\n" +
+        "- B + C = 5 → B and C are 1 and 4, so A = 3.\n- C > A = 3 → C = 4 and B = 1.\nSo, A = 3, B = 1, C = 4, D = 5, E = 8.\n" +
+        "- Rs 7 = 3 + 4 = A + C ✓ (B + E = 9, C + D = 9, B + C = 5)\nSo, Bob uses coins A and C.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Using only the digits 5, 0 and 9 (digits may be repeated), how many different three-digit numbers can you make that are GREATER than 500 and can be divided exactly by 5?",
+      options: ["11", "9", "12", "18"], answer: 0,
+      solution: "Fill the places one by one.\n- Ones: divisible by 5 → 0 or 5 (2 choices).\n- Hundreds: more than 500 → 5 or 9 (2 choices).\n- Tens: 5, 0 or 9 (3 choices).\n" +
+        "- Numbers: 2 × 3 × 2 = 12. List: 500, 505, 550, 555, 590, 595, 900, 905, 950, 955, 990, 995.\n- But 500 is NOT greater than 500, so remove it: 12 − 1 = 11.\nSo, 11 numbers can be made.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "X is a four-digit number made of ODD digits only, and it has exactly 3 DIFFERENT digits.\n\nWhat is the difference between the LARGEST and the SMALLEST possible sums of the digits of X?",
+      options: ["16", "18", "22", "20"], answer: 3,
+      solution: "Four digits, exactly 3 different → one digit is used twice.\nLargest sum:\n- Use the 3 largest odd digits 9, 7, 5 and repeat the largest, 9 → 9 + 9 + 7 + 5 = 30 (e.g. 9975).\n" +
+        "Smallest sum:\n- Use the 3 smallest odd digits 1, 3, 5 and repeat the smallest, 1 → 1 + 1 + 3 + 5 = 10 (e.g. 1135).\nDifference: 30 − 10 = 20.\nSo, the answer is 20.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "A, B, C and D each walk some distance.\n- The person who walked the LEAST walked 12 km, and another person walked 5 times this distance.\n- C walked 8 km more than B, and D walked twice as far as C.\n- A did not walk the least.\nNow only B and C walk further, the SAME extra distance each, until B and C together have walked as far as A and D together.\n\nHow much further does EACH of them walk?",
+      options: ["68 km", "34 km", "28 km", "40 km"], answer: 1,
+      solution: "- C walked more than B, and D walked more than C, so neither C nor D walked the least. A did not either, so B walked the least: B = 12 km.\n" +
+        "- C = 12 + 8 = 20 km, D = 2 × 20 = 40 km.\n- Someone walked 5 × 12 = 60 km. B, C and D are already known, so A = 60 km.\n" +
+        "- A + D = 60 + 40 = 100 km; B + C = 12 + 20 = 32 km.\n- Together B and C must walk 100 − 32 = 68 km more, the same each: 68 ÷ 2 = 34 km.\nCheck: (12 + 34) + (20 + 34) = 46 + 54 = 100 ✓\nSo, each walks 34 km further.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many two-digit EVEN numbers have digits that add up to 9?",
+      options: ["4", "6", "5", "9"], answer: 2,
+      solution: "Two-digit numbers with digit sum 9: 18, 27, 36, 45, 54, 63, 72, 81, 90.\n- Even ones end in 0, 2, 4, 6 or 8: 18, 36, 54, 72, 90.\nSo, there are 5.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "A pen costs Rs 3 more than a pencil. 4 pencils and 2 pens cost Rs 42 in all.\n\nWhat is the cost of one pen?",
+      options: ["Rs 9", "Rs 6", "Rs 8", "Rs 12"], answer: 0,
+      solution: "- Each pen = a pencil + Rs 3, so 2 pens = 2 pencils + Rs 6.\n- 4 pencils + 2 pencils + Rs 6 = Rs 42 → 6 pencils = Rs 36 → 1 pencil = Rs 6.\n- 1 pen = 6 + 3 = Rs 9.\nCheck: 4 × 6 + 2 × 9 = 24 + 18 = 42 ✓\nSo, a pen costs Rs 9.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Count all the rectangles in the grid that contain the black circle. (Squares also count as rectangles.)",
+      fig: cellTable([["", "●", "", ""], ["", "", "", ""]], 44),
+      options: ["8", "10", "14", "12"], answer: 3,
+      solution: "A rectangle is fixed by choosing which ROWS it covers and which COLUMNS it covers. Number the rows 1–2 from the top and the columns 1–4 from the left. The circle is in row 1, column 2.\n" +
+        "- Rows: the rectangle must cover row 1 → rows 1 only, or rows 1–2 → 2 ways.\n- Columns: it must cover column 2. Start at column 1 or 2 (2 ways), end at column 2, 3 or 4 (3 ways) → 2 × 3 = 6 ways.\n" +
+        "- Rectangles: 2 × 6 = 12.\nSo, 12 rectangles contain the circle.",
     },
   ],
 };
