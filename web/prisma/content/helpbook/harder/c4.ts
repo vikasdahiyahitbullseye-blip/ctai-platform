@@ -134,6 +134,40 @@ const ARW: Record<string, number> = { "→": 0, "↘": 45, "↓": 90, "↙": 135
 const arrowCell = (ch: string) => ch in ARW ? `<svg width="26" height="26" viewBox="-13 -13 26 26"><g transform="rotate(${ARW[ch]})"><line x1="-9" y1="0" x2="6" y2="0" stroke="${INK}" stroke-width="2.4"/><path d="M3,-5 L10,0 L3,5 Z" fill="${INK}"/></g></svg>` : ch === "." ? "" : ch;
 const numGrid = (rows: number[][]) => cellTable(rows.map((r) => r.map(String)), 30);
 
+// ---------- Chapter 3 helpers ----------
+/** A board of black and white coins (rows of "B"/"W"); an optional cell is ringed. */
+const coins = (rows: string[], s = 26) => svg(rows[0].length * s + 8, rows.length * s + 8,
+  `<rect x="0" y="0" width="${rows[0].length * s + 8}" height="${rows.length * s + 8}" rx="4" fill="#15803d"/>` + rows.map((r, i) => [...r].map((k, j) =>
+    `<circle cx="${4 + j * s + s / 2}" cy="${4 + i * s + s / 2}" r="${s * 0.4}" fill="${k === "B" ? "#111827" : "#f8fafc"}" stroke="#0f172a" stroke-width="1"/>`).join("")).join(""));
+/** n dots in a box, laid out in two columns. */
+const dotBox = (n: number) => {
+  const pts = Array.from({ length: n }, (_, i) => [n === 1 ? 22 : i % 2 === 0 ? 14 : 30, 10 + Math.floor(i / 2) * (n > 6 ? 8 : 10) + (n % 2 === 1 && i === n - 1 ? 0 : 0)]);
+  if (n % 2 === 1 && n > 1) pts[n - 1][0] = 22;
+  return svg(44, 52, `<rect x="1.5" y="1.5" width="41" height="49" rx="6" fill="#fff" stroke="#7c3aed" stroke-width="2"/>` + pts.map(([x, y]) => `<circle cx="${x}" cy="${y + 4}" r="3.6" fill="#7c3aed"/>`).join(""));
+};
+const numBox = (cells: (number | string)[]) => cellTable([cells.slice(0, 3), cells.slice(3, 6), cells.slice(6, 9)].map((r) => r.map((c) => c === "●" ? `<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${INK}"></span>` : `<span style="font-size:12px">${c}</span>`)), 28);
+const PTS14: Record<number, [number, number]> = { 1: [30, 40], 2: [250, 200], 3: [120, 70], 4: [80, 140], 5: [210, 25], 6: [120, 210], 7: [160, 135], 8: [255, 85], 9: [35, 180], 10: [195, 165], 11: [60, 95], 12: [170, 60] };
+const numScatter = () => svg(290, 236, `<rect x="2" y="2" width="286" height="232" fill="#fff" stroke="${INK}" stroke-width="2"/>` +
+  Object.entries(PTS14).map(([k, [x, y]]) => `<circle cx="${x + 8}" cy="${y + 6}" r="13" fill="#fff" stroke="${INK}" stroke-width="1.6"/>${txt(x + 8, y + 11, k)}`).join(""));
+const joinFig = (seq: number[]) => {
+  const ps = seq.map((k) => PTS14[k]), xs = ps.map((p) => p[0]), ys = ps.map((p) => p[1]);
+  const x0 = Math.min(...xs) - 10, y0 = Math.min(...ys) - 10, k = 0.55;
+  return svg((Math.max(...xs) - x0 + 10) * k, (Math.max(...ys) - y0 + 10) * k,
+    `<polyline points="${ps.map(([x, y]) => `${(x - x0) * k},${(y - y0) * k}`).join(" ")}" fill="none" stroke="${INK}" stroke-width="2"/>` + ps.map(([x, y]) => `<circle cx="${(x - x0) * k}" cy="${(y - y0) * k}" r="5.5" fill="#fff" stroke="${INK}" stroke-width="1.5"/>`).join(""));
+};
+const stairsFig = (steps: [number, string][]) => {
+  const n = steps.length, w = 52, h = 26;
+  let out = "";
+  steps.forEach(([num, item], i) => {
+    const x = 10 + i * w, y = 20 + (n - 1 - i) * h; // bottom step on the left
+    out += `<path d="M${x} ${y + h} V${y} H${x + w}" fill="none" stroke="${INK}" stroke-width="2"/>${txt(x + w / 2, y + 18, num, 'font-size="14"')}${txt(x + w / 2, y - 6, item, 'font-size="10" fill="#7c2d12"')}`;
+  });
+  return svg(20 + n * w, 30 + n * h, out);
+};
+const GN14: [number, number][] = [[130, 112], [130, 30], [214, 62], [222, 150], [140, 205], [48, 160], [40, 40]];
+const graphFig = (mark: number) => svg(262, 240, [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 6], [1, 2], [2, 3], [3, 4], [4, 5]].map(([a, b]) => ln(GN14[a][0], GN14[a][1], GN14[b][0], GN14[b][1])).join("") +
+  GN14.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="${INK}" stroke-width="2"/>${i === mark ? txt(x, y + 5, "?", 'font-size="16"') : ""}`).join(""));
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -442,6 +476,174 @@ export const C4: Record<number, HQ[]> = {
         "Now place P, Q and T in the other numbers (Q > P, T odd, T < Q).\n- S = 1, R = 4: left 2, 3, 5. T must be odd and smaller than Q, so T = 3, Q = 5, P = 2. (T = 5 would need Q bigger than 5.)\n" +
         "- S = 1, R = 5: left 2, 3, 4. T = 3, Q = 4, P = 2.\n- S = 2, R = 5: left 1, 3, 4. T = 1, Q = 4, P = 3; or T = 3, Q = 4, P = 1.\n" +
         "Check the options in all four cases.\n- a: S gets 2 in the last two cases.\n- b: Q + R = 5 + 4, 4 + 5, 4 + 5, 4 + 5 = 9 every time.\n- c: P = 3 and T = 1 in one case.\n- d: R gets 4 in the first case.\nSo, option b is always true.",
+    },
+  ],
+  3: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "A 6 × 6 grid of coins is set up so that every row and every column has an EVEN number of black coins. Then TWO coins in the SAME ROW are flipped (black ↔ white).\n\nWhat do you now find in the grid?",
+      options: ["That row and two columns now have an odd number of black coins", "Two columns now have an odd number of black coins, and every row still has an even number", "One row and one column now have an odd number of black coins", "Every row and every column still has an even number of black coins"],
+      answer: 1,
+      solution: "Flipping one coin changes the number of black coins in its row by 1 and in its column by 1.\n" +
+        "- The row: two of its coins are flipped. Its count changes by 1 twice, so it goes up by 2, down by 2, or stays the same. An even number stays even.\n" +
+        "- The two columns: each has only ONE flipped coin, so each count changes by 1. Even becomes odd.\n" +
+        "So, two columns become odd and every row stays even. (This is why the trick can find one flipped coin, but not always two.)",
+    },
+    {
+      for: 2, skill: "PATTERN",
+      stem: "This 6 × 6 grid was set up so that every row and column had an even number of black coins. Then exactly ONE coin was flipped.\n\nWhich coin was flipped? (Rows are counted from the top, columns from the left.)",
+      fig: coins(["BWBWWW", "WBWWWB", "WBBWWW", "WBWWBB", "WBWWWB", "BWWWWB"], 30),
+      options: ["Row 4, Column 5", "Row 4, Column 6", "Row 5, Column 4", "Row 3, Column 5"], answer: 0,
+      solution: "Count the black coins in each row and column.\n- Rows 1 to 6: 2, 2, 2, **3**, 2, 2 → only row 4 is odd.\n- Columns 1 to 6: 2, 4, 2, 0, **1**, 4 → only column 5 is odd.\n" +
+        "The flipped coin is where the odd row and the odd column meet: row 4, column 5.\n" +
+        "Option b: column 6 has 4 black coins (even). Option c: row 5 has 2 black coins (even). Option d: row 3 has 2 black coins (even).",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "An extra row (at the bottom) and an extra column (on the right) are added to this 4 × 4 grid so that every row and every column has an EVEN number of black coins.\n\nWhich option is the correct 5 × 5 grid?",
+      fig: coins(["BBBW", "WBWW", "BBWW", "WBBW"], 30),
+      options: [coins(["BBBWB", "WBWWB", "BBWWW", "WBBWW", "WBWWW"], 22), coins(["BBBWW", "WBWWB", "BBWWB", "WBBWW", "WWWWW"], 22), coins(["BBBWB", "WBWWB", "BBWWW", "WBBWW", "WWWWW"], 22), coins(["BBBWB", "WBWWW", "BBWWW", "WBBWB", "WWWWW"], 22)],
+      optHtml: true, answer: 2,
+      solution: "Work out the extra column first: add a black coin to a row only if that row has an odd number of black coins.\n" +
+        "- Row 1: 3 black → add black. Row 2: 1 black → add black. Row 3: 2 black → add white. Row 4: 2 black → add white.\n" +
+        "Now the extra row: count the black coins in each column (including the new column).\n- Columns 1 to 5: 2, 4, 2, 0, 2 → all even, so every coin in the extra row is white.\n" +
+        "- Option a has a black coin in the extra row, which makes column 2 odd.\n- Option b puts the black coin of row 1 in row 3.\n- Option d puts the black coin of row 2 in row 4.\nSo, option c is correct.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "Ravi starts with an 8 × 8 grid of coins and adds an extra row and an extra column to it, as in the coin-flip trick.\n\nHow many coins are on the board now?",
+      options: ["72", "80", "81", "90"], answer: 2,
+      solution: "The grid starts with 8 rows of 8 coins.\nAdding one row and one column makes it 9 rows of 9 coins.\n9 × 9 = 81 coins.\n" +
+        "(Check: 64 coins at the start, 8 in the extra column, 8 in the extra row and 1 in the corner where they meet: 64 + 8 + 8 + 1 = 81.)",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Ten squares are filled with the numbers 1 to 10, each used once. Some are already filled:\n" +
+        "3 + ▢ = ▢   9 − ▢ = ▢   6 + ▢ = ▢   8 − ▢ = ▢   10 − ▢ = ▢\n" +
+        "(The answers are not part of the ten squares.)\n\nThe numbers left are 1, 2, 4, 5 and 7. If the answer of every operation is a single-digit ODD number, which of these can NEVER be an answer?",
+      options: ["3", "5", "7", "9"], answer: 3,
+      solution: "An odd answer needs one odd and one even number.\n- 3 is odd, so its box needs an even number: 2 or 4.\n- 9 is odd, so its box needs 2 or 4.\n- 6, 8 and 10 are even, so their boxes need the odd numbers 1, 5 and 7.\n" +
+        "So, 3 and 9 share 2 and 4: 3 + 2 = 5 with 9 − 4 = 5, or 3 + 4 = 7 with 9 − 2 = 7.\n" +
+        "6 + an odd number must be a single digit: 6 + 1 = 7 (6 + 5 and 6 + 7 are too big). So, 6 takes 1.\n" +
+        "8 and 10 share 5 and 7: 8 − 5 = 3 and 10 − 7 = 3, or 8 − 7 = 1 and 10 − 5 = 5.\n" +
+        "All the possible answers are 1, 3, 5 and 7. The answer 9 never appears.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "PQ is a two-digit EVEN number. The sum of P and Q is an ODD number greater than 10.\n\nHow many such numbers PQ are there?",
+      options: ["8", "9", "10", "12"], answer: 2,
+      solution: "PQ is even, so Q is 0, 2, 4, 6 or 8.\nP + Q is odd, and Q is even, so P must be odd: 1, 3, 5, 7 or 9.\nP + Q must be more than 10 (and odd, so at least 11):\n" +
+        "- Q = 0: P would need to be 11 or more → none\n- Q = 2: P = 9 → 92\n- Q = 4: P = 7, 9 → 74, 94\n- Q = 6: P = 5, 7, 9 → 56, 76, 96\n- Q = 8: P = 3, 5, 7, 9 → 38, 58, 78, 98\n" +
+        "Total = 0 + 1 + 2 + 3 + 4 = 10 numbers.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Six consecutive ODD numbers are written on the faces of a dice. The six numbers add up to 72.\n\nWhat is the largest number on the dice?",
+      options: ["15", "17", "19", "21"], answer: 1,
+      solution: "Consecutive odd numbers go up by 2. Call the smallest number S. The six numbers are S, S + 2, S + 4, S + 6, S + 8 and S + 10.\n" +
+        "Their sum is 6 × S + 30 = 72, so 6 × S = 42 and S = 7.\nThe numbers are 7, 9, 11, 13, 15 and 17 (check: 7 + 9 + 11 + 13 + 15 + 17 = 72).\nThe largest number is 17.",
+    },
+    {
+      for: 8, skill: "PATTERN",
+      stem: "What will come in place of \"?\" in the series below?",
+      fig: row([3, 8, 4, 6, 5, 4, 6].map(dotBox).concat([`<b style="font-size:28px">?</b>`]), 6),
+      options: [dotBox(7), dotBox(2), dotBox(6), dotBox(3)], optHtml: true, answer: 1,
+      solution: "Count the dots: 3, 8, 4, 6, 5, 4, 6, ?\nSplit the series into two series.\n- Terms in odd places (1st, 3rd, 5th, 7th): 3, 4, 5, 6 → they go up by 1.\n- Terms in even places (2nd, 4th, 6th): 8, 6, 4 → they go down by 2.\n" +
+        "The \"?\" is the 8th term, an even place, so it is 4 − 2 = 2 dots.",
+    },
+    {
+      for: 9, skill: "PATTERN",
+      stem: "In each pair, some numbers in the left grid are replaced by a black circle, using the same rule.\n\nWhat will come in place of \"?\"",
+      fig: `<div style="display:flex;flex-direction:column;gap:8px;align-items:center">${[[[12, 7, 15, 23, 9, 31, 44, 18, 5], [12, 7, "●", 23, 9, "●", "●", 18, 5]], [[21, 16, 30, 14, 27, 45, 50, 33, 8], [21, 16, 30, 14, 27, 45, 50, "●", "●"]]].map(([a, b]) =>
+        row([numBox(a), `<b style="font-size:22px">→</b>`, numBox(b)], 12)).join("")}${row([numBox([41, 25, 36, 19, 62, 70, 13, 28, 55]), `<b style="font-size:22px">→</b>`, `<b style="font-size:26px">?</b>`], 12)}</div>`,
+      options: [numBox([41, 25, "●", 19, "●", "●", 13, "●", 55]), numBox([41, 25, 36, "●", "●", 70, "●", "●", "●"]), numBox(["●", "●", "●", 19, 62, "●", 13, 28, 55]), numBox([41, 25, 36, "●", "●", "●", "●", "●", "●"])],
+      optHtml: true, answer: 1,
+      solution: "It is not the even numbers: 12, 18 and 16 are even but stay, while 15 and 31 are odd but are replaced.\n" +
+        "Add the digits of each number that is replaced: 15 → 1 + 5 = 6, 31 → 4, 44 → 8, 33 → 6, 8 → 8. All even.\n" +
+        "Numbers that stay: 12 → 3, 7, 23 → 5, 9, 18 → 9, 5, 21 → 3, 16 → 7, 30 → 3, 14 → 5, 27 → 9, 45 → 9, 50 → 5. All odd.\n" +
+        "Rule: a number is replaced when the sum of its digits is EVEN.\n" +
+        "Last grid: 41 → 5, 25 → 7, 36 → 9, 19 → 10, 62 → 8, 70 → 7, 13 → 4, 28 → 10, 55 → 10.\nReplace 19, 62, 13, 28 and 55. That is option b.\n" +
+        "Option a replaces the even numbers, option c uses odd digit sums, and option d also replaces 70 (digit sum 7, odd).",
+    },
+    {
+      for: 10, skill: "ALGORITHMIC",
+      stem: "Diya climbs the steps from the bottom. She picks up the item on a step only if the step's number is EVEN **and** bigger than the number on the step just below it. (For the bottom step, compare with 0.)\n\nWhich items does she collect?",
+      fig: stairsFig([[6, "Pizza"], [1, "Apple"], [4, "Ice-cream"], [7, "Pizza"], [9, "Ice-cream"], [8, "Apple"], [2, "Ice-cream"], [5, "Pizza"], [10, "Apple"]]),
+      options: ["1 Pizza, 1 Ice-cream and 1 Apple", "1 Pizza, 2 Ice-creams and 2 Apples", "2 Pizzas, 1 Ice-cream and 1 Apple", "1 Pizza, 2 Ice-creams and 1 Apple"], answer: 0,
+      solution: "From the bottom, the steps are 6, 1, 4, 7, 9, 8, 2, 5, 10. Check only the even ones.\n" +
+        "- 6: below it is 0, and 6 > 0 → pick the Pizza\n- 4: below it is 1, and 4 > 1 → pick the Ice-cream\n- 8: below it is 9, and 8 < 9 → do not pick\n- 2: below it is 8, and 2 < 8 → do not pick\n- 10: below it is 5, and 10 > 5 → pick the Apple\n" +
+        "She collects 1 Pizza, 1 Ice-cream and 1 Apple.\n(Option b is what she would get by picking every even step.)",
+    },
+    {
+      for: 11, skill: "DECOMPOSITION",
+      stem: "Mani has some sweets. He cannot share them equally between 2 people, and he cannot share them equally among 3 people. But he CAN share them equally among 5 people. (A sweet cannot be broken.)\n\nWhich of these could be the number of sweets?",
+      options: ["46", "51", "55", "60"], answer: 2,
+      solution: "Check each number.\n- 46: it is even, so it can be shared between 2 people. ✗\n- 51: 51 = 3 × 17, so it can be shared among 3 people. ✗\n" +
+        "- 55: it is odd (cannot be shared between 2), 55 ÷ 3 = 18 remainder 1 (cannot be shared among 3), and 55 = 5 × 11 (can be shared among 5). ✓\n- 60: it is even. ✗\nSo, Mani could have 55 sweets.",
+    },
+    {
+      for: 12, skill: "DECOMPOSITION",
+      stem: "Statement: The sum of THREE natural numbers is 39.\n\nWhich of these MUST be true?",
+      options: ["At least one of the numbers is odd", "Exactly one of the numbers is odd", "At least one of the numbers is even", "Both a and c"], answer: 0,
+      solution: "- If all three numbers were even, their sum would be even. But 39 is odd, so at least one number is odd. Option a must be true.\n" +
+        "- Option b is not always true: 13 + 13 + 13 = 39 has three odd numbers.\n- Option c is not always true for the same reason: 13 + 13 + 13 has no even number.\n- So, option d is also wrong.\nOnly option a must be true.",
+    },
+    {
+      for: 13, skill: "DECOMPOSITION",
+      stem: "Five people A, B, C, D and E stand in a queue.\n1. A is at an ODD-numbered position from the front.\n2. D is immediately ahead of B.\n3. E is at an EVEN-numbered position.\n4. B is not last.\n5. C is somewhere behind E.\n\nWho is standing last?",
+      options: ["A", "B", "C", "E"], answer: 2,
+      solution: "Positions are 1 (front) to 5 (back). D and B stand together as \"D B\", and B is not at position 5.\n" +
+        "E is at 2 or 4, and C is behind E.\n- If E is at 4, C must be at 5.\n- If E is at 2, then A (odd position) is at 1, 3 or 5, and \"D B\" needs two places next to each other from 3, 4, 5 with B not at 5 → D at 3, B at 4. Then A is at 1 and C at 5.\n" +
+        "Now check E at 4 with C at 5: \"D B\" fits at 1–2 (A at 3) or at 2–3 (A at 1). Both work.\nThe possible queues are A E D B C, A D B E C and D B A E C.\nIn every case, C is last.",
+    },
+    {
+      for: 14, skill: "ABSTRACT",
+      stem: "Any 4 EVEN numbers in the figure are joined by straight lines, going from the BIGGEST to the SMALLEST.\n\nWhich of the following figures CANNOT be made?",
+      fig: numScatter(),
+      options: [joinFig([12, 8, 6, 2]), joinFig([12, 10, 4, 2]), joinFig([10, 4, 6, 2]), joinFig([10, 8, 4, 2])], optHtml: true, answer: 2,
+      solution: "Find the numbers that each figure joins.\n- Option a: 12 → 8 → 6 → 2. Biggest to smallest ✓\n- Option b: 12 → 10 → 4 → 2 ✓\n- Option c: 10 → 4 → 6 → 2. After 4 it goes UP to 6, so it is not in order ✗\n- Option d: 10 → 8 → 4 → 2 ✓\n" +
+        "No other set of 4 even numbers makes the shape in option c, so it cannot be made.",
+    },
+    {
+      for: 15, skill: "DECOMPOSITION",
+      stem: "Question: Is M + N an even number?\nStatement 1: M is an odd number.\nStatement 2: M − N is an even number.\n\nWhich statement(s) are enough to answer the question?",
+      options: ["Only 1", "Only 2", "Both 1 and 2 together", "The question cannot be answered even with both"], answer: 1,
+      solution: "- Statement 1 alone: M is odd, but N could be odd (M + N even) or even (M + N odd). Not enough.\n" +
+        "- Statement 2 alone: M − N is even only when M and N are both even or both odd. In both cases M + N is even. Enough!\n" +
+        "So, statement 2 alone answers the question (yes, M + N is even).",
+    },
+    {
+      for: 16, skill: "DECOMPOSITION",
+      stem: "Seven circles are coloured Yellow, Black, Purple, Red, Blue, Green and Orange (one colour each).\n- The Yellow circle is joined to exactly 5 circles.\n- The Black circle is joined only to the Purple circle.\n" +
+        "- The Red circle is joined only to the Yellow and Green circles.\n- The Blue circle is joined to exactly 3 circles.\n- The Orange circle is NOT joined to the Green circle.\n\nWhat is the colour of the circle marked \"?\"",
+      fig: graphFig(2),
+      options: ["Blue", "Orange", "Green", "Purple"], answer: 1,
+      solution: "Count the lines at each circle first.\n- Only the middle circle has 5 lines, so it is Yellow.\n- The top-left circle has just 1 line, going to the top circle. So, it is Black, and the top circle is Purple.\n" +
+        "- Red is joined to only 2 circles: Yellow and one more. The bottom-left circle has exactly 2 lines (to the middle and to the bottom circle). So, it is Red, and the bottom circle is Green.\n" +
+        "- Blue has 3 lines. The circles left are \"?\" and the right circle, and both have 3 lines.\n- The right circle is joined to the Green (bottom) circle, so it cannot be Orange. It is Blue.\nSo, the circle marked \"?\" is Orange.",
+    },
+    {
+      for: "extra", skill: "PATTERN",
+      stem: "In the number pattern 2, 5, 8, 11, 14, …, what is the 25th number, and is it odd or even?",
+      options: ["74, even", "77, odd", "75, odd", "71, odd"], answer: 0,
+      solution: "The pattern starts at 2 and goes up by 3 each time.\nTo reach the 25th number we add 3 a total of 24 times: 2 + 24 × 3 = 2 + 72 = 74.\n" +
+        "Check the odd/even pattern too: even, odd, even, odd, … The numbers in odd places (1st, 3rd, …, 25th) are even.\nSo, the 25th number is 74, and it is even.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many ODD numbers between 100 and 150 have an EVEN sum of digits?",
+      options: ["12", "13", "15", "25"], answer: 2,
+      solution: "The odd numbers from 101 to 149 are 101, 103, …, 149: 25 numbers. Group them by their tens digit.\n" +
+        "- 10_: 1 + 0 = 1 (odd), so the last digit must be odd too to make the sum even → 101, 103, 105, 107, 109 → 5\n- 11_: 1 + 1 = 2 (even), so the last digit must be even, but odd numbers end in an odd digit → 0\n" +
+        "- 12_: 1 + 2 = 3 (odd) → all 5 work → 5\n- 13_: 1 + 3 = 4 (even) → 0\n- 14_: 1 + 4 = 5 (odd) → all 5 work → 5\nTotal = 5 + 0 + 5 + 0 + 5 = 15.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Five lamps are all OFF. In each step you must switch EXACTLY TWO lamps (each one goes from on to off, or from off to on).\n\nWhich of these is possible?",
+      options: ["All 5 lamps ON after some steps", "Exactly 3 lamps ON after some steps", "Exactly 4 lamps ON after 1 step", "Exactly 4 lamps ON after 2 steps"], answer: 3,
+      solution: "Watch the number of lamps that are ON. Each step switches two lamps, so this number changes by +2, 0 or −2.\n" +
+        "It starts at 0 (even), so it is ALWAYS even. 5 and 3 are odd, so options a and b are impossible.\n" +
+        "- After 1 step, only 2 lamps can be on. So, option c is impossible.\n- After 2 steps: switch on lamps 1 and 2, then lamps 3 and 4. Now 4 lamps are on. Option d is possible.",
     },
   ],
 };
