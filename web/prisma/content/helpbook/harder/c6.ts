@@ -1,7 +1,7 @@
 // Class 6: new help-book questions, one level harder than the CBSE handbook questions of each chapter.
 import type { HQ } from "./types";
 import { row, grid, shape, circ, sq, type Shape } from "./draw";
-import { INK, svg, txt, cellTable } from "./c4";
+import { INK, svg, txt, cellTable, pie } from "./c4";
 
 // ---------- Chapter 1 helpers ----------
 const lab = (fig: string, t: string) => `<div style="text-align:center">${fig}<div style="font-size:12px;font-weight:700;margin-top:3px">${t}</div></div>`;
@@ -22,6 +22,31 @@ const csc = (t: number | string, m: number | string, b: number | string) => `<di
 const QM = `<span class="hsq" style="width:44px;height:44px">?</span>`;
 const SH1: Record<string, [Shape, string]> = { T: ["triangle", "#ef4444"], S: ["square", "#2563eb"], C: ["circle", "#f97316"], D: ["diamond", "#16a34a"], P: ["pentagon", "#7c3aed"], H: ["hexagon", "#ca8a04"] };
 const shotBoxes = (boxes: string[]) => row(boxes.map((b, i) => lab(`<div style="border:2px solid ${INK};border-radius:8px;padding:6px;display:flex;gap:4px;min-height:34px;align-items:center">${[...b].map((k) => shape(SH1[k][0], { fill: true, colour: SH1[k][1], size: 26 })).join("")}</div>`, `Box ${"ABCD"[i]}`)), 10);
+
+// ---------- Chapter 2 helpers ----------
+const DIRS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+/** A round table with eight seats and a compass. */
+const table2 = () => svg(220, 200, `<circle cx="100" cy="100" r="52" fill="#fde68a" stroke="${INK}" stroke-width="2"/>` +
+  DIRS.map((d, i) => { const a = (i * Math.PI) / 4, x = 100 + 72 * Math.sin(a), y = 100 - 72 * Math.cos(a), tx = 100 + 38 * Math.sin(a), ty = 100 - 38 * Math.cos(a);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="12" fill="#bfdbfe" stroke="${INK}" stroke-width="1.5"/>${txt(tx, ty + 4, d, 'font-size="11"')}`; }).join("") +
+  `<line x1="196" y1="48" x2="196" y2="14" stroke="${INK}" stroke-width="2"/><path d="M190,22 L196,10 L202,22 Z" fill="${INK}"/>${txt(196, 62, "N")}`);
+/** A regular hexagon of six triangles with the given colours, clockwise from the top. */
+const hexColour = (cols: string[]) => svg(130, 120, cols.map((c, i) => {
+  const P = (k: number) => [65 + 55 * Math.cos(((k * 60 - 120) * Math.PI) / 180), 60 + 55 * Math.sin(((k * 60 - 120) * Math.PI) / 180)].map((v) => v.toFixed(1)).join(",");
+  return `<polygon points="65,60 ${P(i)} ${P(i + 1)}" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
+}).join(""));
+/** A clock showing h:m, with the smaller angle between its hands shaded. */
+const clock2 = (h: number, m: number) => {
+  const r = 34, c = 38, hA = (h % 12) * 30 + m / 2, mA = m * 6, pt = (a: number, l: number) => [c + l * Math.sin((a * Math.PI) / 180), c - l * Math.cos((a * Math.PI) / 180)];
+  let [a1, a2] = [Math.min(hA, mA), Math.max(hA, mA)];
+  if (a2 - a1 > 180) [a1, a2] = [a2, a1 + 360];
+  const [x1, y1] = pt(a1, r), [x2, y2] = pt(a2, r), [hx, hy] = pt(hA, 20), [mx, my] = pt(mA, 29);
+  const ticks = Array.from({ length: 12 }, (_, i) => { const [p, q] = pt(i * 30, r - 5), [u, v] = pt(i * 30, r); return `<line x1="${p.toFixed(1)}" y1="${q.toFixed(1)}" x2="${u.toFixed(1)}" y2="${v.toFixed(1)}" stroke="${INK}" stroke-width="${i % 3 ? 1 : 2.2}"/>`; }).join("");
+  return svg(76, 76, `<circle cx="${c}" cy="${c}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${c} ${c} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="#fca5a5"/>` + ticks +
+    `<line x1="${c}" y1="${c}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><line x1="${c}" y1="${c}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="2.5" fill="${INK}"/>`);
+};
+/** Segment PQ with eight equally spaced points; only P and Q are named. */
+const seg2 = () => svg(330, 44, `<line x1="15" y1="20" x2="315" y2="20" stroke="${INK}" stroke-width="2.5"/>` + Array.from({ length: 8 }, (_, i) => `<circle cx="${15 + i * (300 / 7)}" cy="20" r="4.5" fill="${INK}"/>`).join("") + txt(15, 40, "P") + txt(315, 40, "Q"));
 
 export const C6: Record<number, HQ[]> = {
   1: [
@@ -130,6 +155,117 @@ export const C6: Record<number, HQ[]> = {
         "- For 2 from box D, the shot item must also be in C: only the pentagon. But boxes C and D cannot both shoot the pentagon, because the first shot removes the other one. So, 10 is impossible.\n" +
         "9 is possible:\n- Box A: shoot the triangle (also removes the triangle in B) → 2\n- Box B: shoot the circle (also removes the circles in A and C) → 3\n- Box C: shoot the pentagon (also removes the pentagons in B and D) → 3\n- Box D: shoot the diamond → 1\n" +
         "Total = 2 + 3 + 3 + 1 = 9.\nSo, the maximum is 9.",
+    },
+  ],
+  2: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "Eight friends sit at equal distances around a round table, each facing the centre. The seats point North, North-East, East, South-East, South, South-West, West and North-West from the centre, as shown. (Left and right are as seen by the person sitting, facing the centre.)\n- A is facing South-West.\n- B is facing a direction 135° clockwise from the direction A is facing.\n- C sits exactly opposite B.\n- D sits second to the right of C.\n\nWhat is the angle between the directions that A and D are facing?",
+      fig: table2(),
+      options: ["45 degrees", "90 degrees", "135 degrees", "180 degrees"], answer: 2,
+      solution: "Everyone faces the centre, so each person faces the direction opposite to their seat.\n- A faces South-West, so A sits in the North-East seat.\n" +
+        "- 135° clockwise from South-West: South-West → West (45°) → North-West (90°) → North (135°). So, B faces North and sits in the South seat.\n- C sits opposite B, in the North seat, and faces South.\n" +
+        "- C faces South, so C's right hand points West. The first seat to C's right is North-West and the second is West. So, D sits in the West seat and faces East.\n" +
+        "A faces South-West and D faces East. Going clockwise from East: South-East (45°), South (90°), South-West (135°).\nSo, the angle between their directions is 135 degrees.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Sam's dance session starts at 2:20 PM and lasts 1 hour 20 minutes.\n\nWhat is the SMALLER angle between the hour hand and the minute hand of the clock when the session ends?",
+      options: ["150 degrees", "130 degrees", "120 degrees", "140 degrees"], answer: 1,
+      solution: "The session ends at 2:20 + 1:20 = 3:40 PM.\n- The minute hand moves 360° in 60 minutes, so 6° each minute. At 40 minutes it is at 40 × 6° = 240° from 12 (pointing at 8).\n" +
+        "- The hour hand moves 30° each hour, so 0.5° each minute. At 3:40 it is at 3 × 30° + 40 × 0.5° = 90° + 20° = 110° from 12 (between 3 and 4).\n" +
+        "Angle between them = 240° − 110° = 130°.\n(If you forget that the hour hand also moves, you get 150°, which is wrong.)\nSo, the smaller angle is 130 degrees.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "A regular hexagon is made of six equal triangles coloured as shown.\n\nAt minimum, by how many degrees should it be rotated anticlockwise so that it looks EXACTLY like the original figure?",
+      fig: hexColour(["#ef4444", "#ef4444", "#3b82f6", "#ef4444", "#ef4444", "#3b82f6"]),
+      options: ["60 degrees", "120 degrees", "360 degrees", "180 degrees"], answer: 3,
+      solution: "The six triangles meet at the centre, so each triangle covers 360° ÷ 6 = 60°.\nGoing around, the colours are: red, red, blue, red, red, blue. The block \"red, red, blue\" repeats after 3 triangles.\n" +
+        "- 60° moves every triangle one place: a blue triangle lands where a red one was ✗\n- 120° moves two places: again a blue lands on a red place ✗\n- 180° moves three places: red, red, blue lands on red, red, blue ✓\n" +
+        "So, the smallest rotation is 3 × 60° = 180 degrees. (Without the colours, a plain hexagon would need only 60°.)",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "Each circle is divided into equal parts, and the number below each circle follows the same rule.\n\nWhat number will come in place of \"?\"",
+      fig: row([[6, 2, "120"], [8, 3, "135"], [12, 5, "150"], [10, 3, "?"]].map(([n, k, t]) => lab(pie(n as number, Array.from({ length: n as number }, (_, i) => (i < (k as number) ? "#f59e0b" : null)), 32), t as string)), 22),
+      options: ["108", "96", "120", "72"], answer: 0,
+      solution: "The number is the angle (in degrees) made by the shaded parts at the centre.\n- 6 parts: each is 360° ÷ 6 = 60°; 2 shaded → 120 ✓\n- 8 parts: each is 45°; 3 shaded → 135 ✓\n- 12 parts: each is 30°; 5 shaded → 150 ✓\n" +
+        "For the last circle: 10 parts, each is 360° ÷ 10 = 36°; 3 shaded → 3 × 36 = 108.\nSo, 108 comes in place of \"?\".",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "A and B visit a park in the evening.\n- When A arrived, the minute hand pointed at 6, and the hour hand was 45° anticlockwise from the minute hand.\n- When B arrived, the hour hand was between 4 and 5, and the minute hand was 155° clockwise from the hour hand.\n\nWhich of the following statements is true?",
+      options: ["A arrived 20 minutes before B", "B arrived 20 minutes before A", "A arrived 30 minutes before B", "A and B arrived at the same time"], answer: 0,
+      solution: "The minute hand moves 6° each minute and the hour hand moves 0.5° each minute (30° each hour).\nWhen A arrived:\n- The minute hand at 6 is 180° from 12.\n" +
+        "- The hour hand is 45° anticlockwise from it: 180° − 45° = 135° from 12. That is 4 × 30° + 15°, exactly halfway between 4 and 5.\nSo, A arrived at 4:30.\n" +
+        "When B arrived (between 4 and 5, after m minutes):\n- Hour hand: 120° + 0.5 × m; minute hand: 6 × m\n- 6m − (120 + 0.5m) = 155 → 5.5m = 275 → m = 50\nSo, B arrived at 4:50. (Check: hour hand 145°, minute hand 300°, gap 155° ✓)\n" +
+        "So, A arrived 20 minutes before B.",
+    },
+    {
+      for: 6, skill: "PATTERN",
+      stem: "In each set, the number in the middle is the angle (in degrees) covered by BOTH shaded parts. The shaded part of a clock is the smaller angle between its hands.\n\nWhat will come in place of \"?\"",
+      fig: `<div style="display:flex;flex-direction:column;gap:8px;align-items:center">${[[[4, 0], "45", [2, 30]], [[8, 0], "75", [10, 30]], [[5, 0], "?", [4, 30]]].map(([a, t, b]) => row([clock2(...(a as [number, number])), `<span style="font-weight:800;font-size:20px;min-width:34px;text-align:center">${t}</span>`, clock2(...(b as [number, number]))], 14)).join("")}</div>`,
+      options: ["30", "15", "0", "45"], answer: 1,
+      solution: "Measure each hand from 12, clockwise. The hour hand moves 30° for each hour and 15° in half an hour.\n- Set 1: 4:00 covers 0° to 120°. 2:30 has the hour hand at 75° and the minute hand at 180°, so it covers 75° to 180°. Both: 75° to 120° = 45 ✓\n" +
+        "- Set 2: 8:00 covers 240° to 360°. 10:30 has the hour hand at 315° and the minute hand at 180°, so it covers 180° to 315°. Both: 240° to 315° = 75 ✓\n" +
+        "Question set:\n- 5:00 covers 0° to 150°.\n- 4:30 has the hour hand at 4 × 30° + 15° = 135° and the minute hand at 180°, so it covers 135° to 180°.\n- Both: 135° to 150° = 15°.\nSo, 15 comes in place of \"?\".",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "How many times in a whole day (24 hours) do the hour hand and the minute hand of a clock make a RIGHT ANGLE (90°)?",
+      options: ["22", "24", "48", "44"], answer: 3,
+      solution: "In 12 hours, the minute hand goes round 12 times and the hour hand goes round once. So, the minute hand passes the hour hand 12 − 1 = 11 times.\n" +
+        "Between one meeting of the hands and the next, the minute hand gains a full circle on the hour hand. On the way, the gap becomes 90° once and 270° (which is also a right angle) once: 2 right angles.\n" +
+        "- In 12 hours: 11 × 2 = 22 right angles\n- In 24 hours: 22 × 2 = 44 right angles\n(It is not 2 right angles every hour, that is 48: the minute hand passes the hour hand only 11 times in 12 hours, not 12 times.)\nSo, the hands make a right angle 44 times a day.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "Three corners of set squares are placed around a point P, side by side, with no gaps and no overlaps: a 90° corner, a 60° corner and a 45° corner. A fourth piece is then cut to fill the rest of the space around P exactly.\n\nWhat is the angle of the fourth piece at P, and what type of angle is it?",
+      options: ["165°, a reflex angle", "195°, a reflex angle", "165°, an obtuse angle", "135°, an obtuse angle"], answer: 2,
+      solution: "The angles around a point add up to 360°.\nThe three corners use 90° + 60° + 45° = 195°.\nThe fourth piece fills 360° − 195° = 165°.\n" +
+        "- An acute angle is less than 90°.\n- An obtuse angle is more than 90° but less than 180°.\n- A reflex angle is more than 180°.\n165° is between 90° and 180°, so it is obtuse.\n(195° is the angle of the three corners together, not the fourth piece.)\nSo, the angle is 165°, an obtuse angle.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Sam draws three line segments BA, BC and BD from a common point B, with ∠ABC = 125° and ∠CBD = 145°, on either side of BC.\nHe then draws:\n- EF perpendicular to BD\n- GH perpendicular to AB\n- IJ perpendicular to GH\nNo two of the new segments lie on the same line.\n\nHow many pairs of PARALLEL line segments are on the sheet?",
+      options: ["2", "4", "3", "5"], answer: 1,
+      solution: "The angles around B add up to 360°, so ∠ABD = 360° − (125° + 145°) = 90°. So, AB is perpendicular to BD.\n" +
+        "Two segments that are both perpendicular to the same line are parallel.\n- EF ⊥ BD and AB ⊥ BD → EF ∥ AB\n- GH ⊥ AB and BD ⊥ AB → GH ∥ BD\n- IJ ⊥ GH, and GH ∥ BD, so IJ ⊥ BD → IJ ∥ AB\n" +
+        "Parallel groups:\n- AB, EF, IJ → 3 pairs (AB-EF, AB-IJ, EF-IJ)\n- BD, GH → 1 pair\nBC is not parallel to any of them.\nTotal = 3 + 1 = 4 pairs.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "Six points C, D, E, F, G and H lie on a line segment PQ, so that all eight points (including P and Q) are at equal intervals.\n- G is exactly halfway between P and E.\n- C is immediately to the right of H.\n- D and H have exactly two points between them.\n- F is not next to G.\n- E is not next to Q.\n\nWhich segment among the following options is the LONGEST?",
+      fig: seg2(),
+      options: ["PC", "EF", "HQ", "GD"], answer: 3,
+      solution: "Number the places 0 (P) to 7 (Q). G is halfway between P and E, so E is at place 2, 4 or 6 and G at 1, 2 or 3.\n- E at 6 is next to Q ✗ (last clue).\n" +
+        "- E at 2, G at 1: H and C are side by side, and D is 3 places from H. The only way is H at 3, C at 4, D at 6. F takes place 5, and F is not next to G ✓\n" +
+        "- E at 4, G at 2: H, C side by side and D 3 places from H; the free places are 1, 3, 5, 6. H at 5, C at 6 needs D at 2 (taken) ✗. No other way works ✗\n" +
+        "So, the order is P, G, E, H, C, F, D, Q.\nLengths (in intervals): PC = 4, EF = 3, HQ = 4, GD = 6 − 1 = 5.\nSo, GD is the longest.",
+    },
+    {
+      for: "extra", skill: "ALGORITHMIC",
+      stem: "Riya stands facing North. She turns 135° clockwise, then 270° anticlockwise, and then 90° clockwise.\n\nWhich direction is she facing now?",
+      options: ["North-East", "South-West", "North-West", "South-East"], answer: 2,
+      solution: "Count clockwise turns as + and anticlockwise turns as −.\nTotal turn = +135° − 270° + 90° = −45°.\nSo, overall, she has turned 45° anticlockwise from North.\n45° anticlockwise from North is North-West.\n" +
+        "Check step by step:\n- North, 135° clockwise → South-East\n- South-East, 270° anticlockwise (the same as 90° clockwise) → South-West\n- South-West, 90° clockwise → North-West ✓\nSo, she faces North-West.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "O is a point on the straight line AB. Rays OC and OD are drawn on the same side of AB, in the order A, C, D, B.\n- ∠AOC is twice ∠COD.\n- ∠DOB is three times ∠COD.\n\nWhat is ∠AOD?",
+      options: ["60°", "120°", "90°", "150°"], answer: 2,
+      solution: "The angles on a straight line add up to 180°: ∠AOC + ∠COD + ∠DOB = 180°.\nIf ∠COD is 1 part, ∠AOC is 2 parts and ∠DOB is 3 parts: 6 parts = 180°, so 1 part = 30°.\n" +
+        "- ∠COD = 30°, ∠AOC = 60°, ∠DOB = 90°\n∠AOD = ∠AOC + ∠COD = 60° + 30° = 90°.\n(Check: ∠AOD + ∠DOB = 90° + 90° = 180° ✓)\nSo, ∠AOD = 90°.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "Five ropes A, B, C, D and E each have a different length and a different colour: Blue, Red, Green, Yellow or White.\n- Rope B is longer than exactly two ropes.\n- The Green rope is shorter than B, but it is not the shortest.\n- The Blue rope is longer than D but shorter than the White rope.\n- Rope A is the longest, and it is not White.\n- Rope C is Yellow, and rope E is longer than C.\n\nWhich rope is Red?",
+      options: ["A", "B", "D", "E"], answer: 0,
+      solution: "Rank the ropes from shortest (1) to longest (5).\n- B is longer than exactly two ropes → B is 3rd.\n- A is the longest → A is 5th.\n- Green is 2nd (shorter than B but not the shortest).\n" +
+        "- Blue is longer than D and shorter than White, so Blue is not 1st or 5th, and it is not 2nd (Green). So, Blue is 3rd or 4th.\n  If Blue were 4th, White would have to be 5th, but A (5th) is not White ✗. So, Blue is 3rd: B is Blue, and White is 4th or 5th → White is 4th.\n" +
+        "- D is shorter than Blue (3rd), so D is 1st or 2nd. C is Yellow, so C is not 2nd (Green) or 4th (White): C is 1st, and D is 2nd (Green).\n- E is the 4th rope (longer than C ✓), so E is White.\n" +
+        "- The colour left is Red, and the rope left is A.\nSo, rope A is Red.",
     },
   ],
 };
