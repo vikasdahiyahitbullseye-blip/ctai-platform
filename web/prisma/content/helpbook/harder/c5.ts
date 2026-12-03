@@ -1221,4 +1221,92 @@ export const C5: Record<number, HQ[]> = {
         "Just above Maths: English (2). Just below Maths: Science (4).\nSo, option b.",
     },
   ],
+  12: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "Tom started playing cricket at 9:40 AM and played for 1 hour 35 minutes. Then the team had lunch. After lunch they played for another 50 minutes and stopped at 1:15 PM.\n\nHow long was the lunch break?",
+      options: ["60 minutes", "75 minutes", "70 minutes", "80 minutes"], answer: 2,
+      solution: "- First session ends: 9:40 AM + 1 h 35 min = 11:15 AM.\n- Second session starts: 1:15 PM − 50 min = 12:25 PM.\n- Lunch: 11:15 AM to 12:25 PM = 1 h 10 min = 70 minutes.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "A light is ON for 5 minutes, then OFF for 3 minutes, and this repeats. It is switched ON at the start of the first minute.\n\nFor how many minutes is it ON during the first hour?",
+      options: ["35", "40", "39", "37"], answer: 2,
+      solution: "- One cycle = 5 ON + 3 OFF = 8 minutes.\n- 60 minutes = 7 full cycles (56 minutes) + 4 minutes.\n- ON time in 7 cycles: 7 × 5 = 35 minutes.\n" +
+        "- The last 4 minutes start a new cycle, which begins with ON → 4 more minutes ON.\n- Total: 35 + 4 = 39 minutes.",
+    },
+    {
+      for: 3, skill: "PATTERN",
+      stem: "Find the missing time:\n9:50 AM, 10:05 AM, 10:35 AM, 11:20 AM, ______, 1:35 PM",
+      options: ["12:05 PM", "12:20 AM", "12:35 PM", "12:20 PM"], answer: 3,
+      solution: "Find the gaps between the times:\n- 9:50 → 10:05: 15 min\n- 10:05 → 10:35: 30 min\n- 10:35 → 11:20: 45 min\n- The gaps grow by 15 minutes, so the next gap is 60 min: 11:20 AM + 60 min = 12:20 PM.\n" +
+        "Check: 12:20 PM + 75 min = 1:35 PM ✓\nAfter 12 noon it is PM, so the answer is 12:20 PM.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Alarm A rings every 3 hours, starting at 7 AM. Alarm B rings every 4 hours, starting at 9 AM.\n\nFrom 7 AM to 11 PM (both included), how many times does AT LEAST ONE alarm ring?",
+      options: ["8", "9", "10", "11"], answer: 1,
+      solution: "- Alarm A: 7 AM, 10 AM, 1 PM, 4 PM, 7 PM, 10 PM → 6 times\n- Alarm B: 9 AM, 1 PM, 5 PM, 9 PM → 4 times\n" +
+        "- At 1 PM both ring together, so that moment must be counted only once.\n- Moments with a ring: 6 + 4 − 1 = 9.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "A leaves home at 5:45 PM and reaches a party after 85 minutes. B reaches 25 minutes before A. C reaches 15 minutes before B. D reaches 40 minutes after C.\n\nWho reaches at the SAME time as A?",
+      options: ["B", "C", "D", "Cannot be determined"], answer: 2,
+      solution: "- A: 5:45 PM + 85 min = 7:10 PM\n- B: 7:10 PM − 25 min = 6:45 PM\n- C: 6:45 PM − 15 min = 6:30 PM\n- D: 6:30 PM + 40 min = 7:10 PM\nSo, D reaches at the same time as A.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "Four friends write at different speeds.\n- Mayank writes 3 pages in 12 minutes.\n- In 12 minutes, Rahul writes 2 pages more than Mayank.\n- In 20 minutes, Sachin writes half as many pages as Rahul writes in 24 minutes.\n- In 40 minutes, Virat writes 2 pages fewer than Sachin writes in 40 minutes.\n\nHow many pages does Virat write in 1 hour?",
+      options: ["10", "12", "15", "8"], answer: 1,
+      solution: "- Rahul: 3 + 2 = 5 pages in 12 min → 10 pages in 24 min.\n- Sachin: half of 10 = 5 pages in 20 min → 10 pages in 40 min.\n- Virat: 10 − 2 = 8 pages in 40 min → 4 pages in 20 min.\n" +
+        "- 1 hour = 60 min = 3 × 20 min → 3 × 4 = 12 pages.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "A and B race to the End box. A must move 5 boxes and takes 6 seconds per box. B must move 8 boxes and takes 4 seconds per box, but B starts 10 seconds AFTER A.\n\nWho reaches first, and by how many seconds?",
+      options: ["A, by 12 seconds", "B, by 12 seconds", "A, by 2 seconds", "They reach together"], answer: 0,
+      solution: "Measure every time from the moment A starts.\n- A: 5 × 6 = 30 seconds.\n- B: starts at 10 s, then 8 × 4 = 32 seconds → reaches at 10 + 32 = 42 seconds.\n- A is first, by 42 − 30 = 12 seconds.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Mary and her sister leave home at 4:50 PM. They drive for 25 minutes, wait 15 minutes for a friend, and then walk for 10 minutes to the badminton court. They reach 20 minutes before the game starts.\n\nWhen does the game start?",
+      options: ["5:40 PM", "5:50 PM", "6:10 PM", "6:00 PM"], answer: 3,
+      solution: "- Time to reach: 25 + 15 + 10 = 50 minutes → 4:50 PM + 50 min = 5:40 PM.\n- The game starts 20 minutes later: 5:40 PM + 20 min = 6:00 PM.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "A clock LOSES 2 minutes every hour. It is set to the correct time at 8:00 AM.\n\nWhat time does it show when the correct time is 8:00 PM?",
+      options: ["7:36 PM", "7:48 PM", "8:24 PM", "7:58 PM"], answer: 0,
+      solution: "- From 8:00 AM to 8:00 PM is 12 hours.\n- The clock loses 2 minutes each hour → 12 × 2 = 24 minutes behind.\n- 8:00 PM − 24 min = 7:36 PM.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "A and B take different trains. B's train leaves at 7:05 PM, and B reaches the station 8 minutes before it leaves. A reaches the station 12 minutes after B, and A is 6 minutes LATE for his train.\n\nAt what time was A's train?",
+      options: ["7:09 PM", "7:03 PM", "7:15 PM", "6:57 PM"], answer: 1,
+      solution: "- B reaches: 7:05 PM − 8 min = 6:57 PM.\n- A reaches: 6:57 PM + 12 min = 7:09 PM.\n- A is 6 minutes late, so his train left at 7:09 PM − 6 min = 7:03 PM.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "A bus leaves at 19:45 and the trip takes 6 hours 30 minutes.\n\nWhen does it arrive?",
+      options: ["01:15 next day", "02:15 next day", "26:15", "02:45 next day"], answer: 1,
+      solution: "- 19:45 + 6 h = 25:45, which is 01:45 on the next day (25 − 24 = 1).\n- 01:45 + 30 min = 02:15 next day.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many minutes are there from 10:50 AM to 2:05 PM on the same day?",
+      options: ["185", "195", "215", "205"], answer: 1,
+      solution: "- 10:50 AM → 11:00 AM: 10 min\n- 11:00 AM → 2:00 PM: 3 h = 180 min\n- 2:00 PM → 2:05 PM: 5 min\n- Total: 10 + 180 + 5 = 195 minutes.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "All the arrows move EXACTLY one block, at the same time, in the direction they point. An arrow that moves off the grid is lost.\n\nWhich column has the MOST arrows after the move?",
+      fig: cellTable(["→↓.←", "↑.→↓", ".←↑←", "↓→.."].map((r) => [...r].map(arrowCell)), 40),
+      options: ["Column 1", "Column 2", "Column 3", "Column 4"], answer: 2,
+      solution: "Number the columns 1 to 4 from the left, and follow every arrow:\n- Into column 1: the up arrow in column 1 (row 2) and the left arrow in column 2 (row 3) → 2\n" +
+        "- Into column 2: the right arrow in column 1 (row 1) and the down arrow in column 2 (row 1) → 2\n" +
+        "- Into column 3: the left arrow in column 4 (row 1), the up arrow in column 3 (row 3), the left arrow in column 4 (row 3) and the right arrow in column 2 (row 4) → 4\n" +
+        "- Into column 4: the right arrow in column 3 (row 2) and the down arrow in column 4 (row 2) → 2\n- The down arrow in column 1 (row 4) moves off the grid.\nSo, column 3 has the most arrows.",
+    },
+  ],
 };
