@@ -122,6 +122,18 @@ const w8 = (k: Shape) => shape(k, { fill: true, colour: SHC8[k], size: 28 });
 const kg = (n: number) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;background:#e2e8f0;border:2px solid ${INK};font-weight:800;font-size:11px">${n}kg</span>`;
 const bogie = (col: string, n: number) => `<div style="text-align:center"><div style="width:46px;height:30px;background:${col};border:2px solid ${INK};border-radius:5px"></div><div style="font-weight:800;font-size:13px">${n}</div></div>`;
 
+// ---------- Chapter 10 helpers ----------
+/** Grid with dotted fold lines: v = vertical middle, h = horizontal middle. */
+function foldLines(R: number, C: number, cs: Cells, lines: ("v" | "h")[], u = 22, bg = "#fff") {
+  const W = C * u + 4, H = R * u + 4;
+  return pgrid(R, C, cs, u, bg).replace("</svg>", lines.map((l) => (l === "v" ? `<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5 3"/>` : `<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5 3"/>`)).join("") + "</svg>");
+}
+const B10 = "#2563eb", PAPER = "#94a3b8";
+const holes = (R: number, C: number, hs: [number, number][], u = 20) => pgrid(R, C, Object.fromEntries(hs.map(([r, c]) => [`${r},${c}`, "#fff"])), u, PAPER);
+const T1_CELLS: [number, number][] = [[0, 0], [3, 5], [1, 4], [2, 1], [0, 3], [3, 2], [1, 0], [2, 5], [3, 4]];
+const cap = (fig: string, t: string) => `<div style="text-align:center">${fig}<div style="font-size:11px;font-weight:800;margin-top:2px">${t}</div></div>`;
+const mirTB = (cs: Cells, n: number): Cells => mapCells(cs, (r, c) => [n - 1 - r, c]);
+
 export const C5: Record<number, HQ[]> = {
   1: [
     {
@@ -1020,6 +1032,98 @@ export const C5: Record<number, HQ[]> = {
       options: ["5", "7", "6", "8"], answer: 2,
       solution: "Check each word; the new word must have the same number of letters.\n- FINE → FIVE or NINE ✓\n- FOUL → FOUR ✓\n- TOO → TWO ✓\n- NONE → NINE ✓\n- FIGHT → EIGHT ✓\n- SEVER → SEVEN ✓\n" +
         "- TREE → THREE needs an extra letter, not a changed one ✗\nSo, 6 words.",
+    },
+  ],
+  10: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "A TRANSPARENT sheet has some blue squares. It is folded along the vertical dotted line (left half onto the right half), and then along the horizontal dotted line (top half onto the bottom half).\n\nHow many squares of the folded sheet look blue?",
+      fig: foldLines(4, 6, Object.fromEntries(T1_CELLS.map(([r, c]) => [`${r},${c}`, B10])), ["v", "h"], 26),
+      options: ["4", "5", "6", "9"], answer: 1,
+      solution: "The folded sheet has 2 rows × 3 columns = 6 squares. Each blue square lands on one of them; two blue squares can land on the SAME spot.\n" +
+        "- Fold 1 (left onto right): column 1 ↔ 6, 2 ↔ 5, 3 ↔ 4.\n- Fold 2 (top onto bottom): row 1 ↔ 4, row 2 ↔ 3.\n" +
+        "Number rows 1–4 and columns 1–6. Where each blue square lands (row, column):\n- (1, 1) and (4, 6) → both on bottom row, right column\n- (2, 5) and (3, 2) → top row, middle column\n" +
+        "- (1, 4) and (4, 3) → bottom row, left column\n- (2, 1) and (3, 6) → top row, right column\n- (4, 5) → bottom row, middle column\n" +
+        "Spots that are blue: 5 (only the top-left spot stays white).\nSo, 5 squares look blue.",
+    },
+    {
+      for: 3, skill: "ABSTRACT",
+      stem: "A sheet can be folded in half again and again (each fold halves the length OR the width).\n\nWhich sheet can NEVER be folded into a square this way?",
+      options: ["40 cm × 10 cm", "48 cm × 6 cm", "36 cm × 12 cm", "50 cm × 25 cm"], answer: 2,
+      solution: "Folding the longer side in half each time:\n- a: 40 → 20 → 10 → 10 cm × 10 cm square ✓ (2 folds)\n- b: 48 → 24 → 12 → 6 → 6 cm × 6 cm square ✓ (3 folds)\n" +
+        "- c: 36 × 12 → 18 × 12 → 9 × 12 → 9 × 6 → 4.5 × 6 → … the sides never become equal, because 36 is 3 times 12, and halving only ever makes 2, 4, 8, … times ✗\n- d: 50 → 25 → 25 cm × 25 cm square ✓ (1 fold)\nSo, the 36 cm × 12 cm sheet.",
+    },
+    {
+      for: 4, skill: "ABSTRACT",
+      stem: "A square grey paper is folded along the dotted line (top half onto the bottom half). Two holes are then punched through the folded paper as shown.\n\nWhat does the paper look like when it is opened?",
+      fig: row([cap(foldLines(4, 4, {}, ["h"], 20, PAPER), "Fold top onto bottom"), "→", cap(holes(2, 4, [[0, 1], [1, 3]]), "Punch holes")], 14),
+      options: [holes(4, 4, [[0, 1], [1, 3], [2, 1], [3, 3]]), holes(4, 4, [[2, 1], [3, 3], [1, 2], [0, 0]]), holes(4, 4, [[2, 1], [3, 3]]), holes(4, 4, [[0, 3], [1, 1], [2, 1], [3, 3]])], optHtml: true, answer: 3,
+      solution: "- The holes are punched in the bottom half: row 3 column 2 and row 4 column 4.\n- The top half was folded down onto the bottom half, so its holes are MIRROR images across the fold line.\n" +
+        "- Row 3 ↔ row 2, and row 4 ↔ row 1. So, the top half gets holes at row 2 column 2 and row 1 column 4.\n" +
+        "- a: copies the holes without flipping them. b: flips them left-right too. c: forgets the top layer.\nSo, option d.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Lines of symmetry: count them for a regular hexagon, a square and an equilateral triangle.\n\nWhat is the TOTAL?",
+      options: ["12", "13", "10", "15"], answer: 1,
+      solution: "- A regular shape with n equal sides has n lines of symmetry.\n- Regular hexagon: 6 (3 corner-to-corner + 3 side-middle to side-middle)\n- Square: 4 (2 diagonals + 2 mid-lines)\n- Equilateral triangle: 3\n- Total: 6 + 4 + 3 = 13",
+    },
+    {
+      for: 6, skill: "ABSTRACT",
+      stem: "A symmetrical paper polygon is cut along a line of symmetry into two halves, and each half has 4 sides.\n\nHow many sides could the original polygon have?",
+      options: ["4", "5", "6", "All of these"], answer: 3,
+      solution: "It depends on where the cut goes.\n- 4 sides: a rectangle cut through the middles of two opposite sides → two rectangles (4 sides) ✓\n" +
+        "- 5 sides: a house shape cut from the roof top to the middle of the floor → each half has 4 sides ✓\n- 6 sides: a hexagon cut from corner to opposite corner → two 4-sided halves ✓\nSo, all of these.",
+    },
+    {
+      for: 7, skill: "ABSTRACT",
+      stem: "Image P is reflected in a mirror along a VERTICAL line to get Image R. Then Image R is reflected in a mirror along a HORIZONTAL line to get Image S.\n\nWhich option is Image S?",
+      fig: cap(g4(PAT3), "Image P"),
+      options: [g4(mirrorLR(PAT3, 4)), g4(mirTB(PAT3, 4)), g4(rotCW(PAT3, 4, 1)), g4(rotCW(PAT3, 4, 2))], optHtml: true, answer: 3,
+      solution: "- Vertical mirror: left and right swap. The row of three is still on top, but now on the right side.\n- Horizontal mirror: top and bottom swap. The row of three moves to the bottom, on the right.\n" +
+        "- Two mirror flips like this give the same result as a HALF TURN of Image P: the lone square goes from bottom-right to top-left.\n- a is only the first mirror, b is only the second mirror, c is a quarter turn.\nSo, option d.",
+    },
+    {
+      for: 8, skill: "ABSTRACT",
+      stem: "A mirror is placed to the RIGHT of each word.\n\nWhich word looks EXACTLY the same in the mirror?",
+      options: ["NOON", "TOOT", "BOB", "SOS"], answer: 1,
+      solution: "A mirror on the right reverses the order of the letters AND flips each letter left-right. So, the word must read the same backwards, and every letter must look the same when flipped.\n" +
+        "- NOON: reads the same backwards, but N flips into a back-to-front N ✗\n- TOOT: T and O look the same when flipped, and TOOT backwards is TOOT ✓\n- BOB: B flips back-to-front ✗\n- SOS: S flips back-to-front ✗\nSo, TOOT.",
+    },
+    {
+      for: 9, skill: "ABSTRACT",
+      stem: "Which capital letter looks the same after a HALF TURN and ALSO has a line of symmetry?",
+      options: ["N", "Z", "H", "S"], answer: 2,
+      solution: "- N, Z and S all look the same after a half turn, but none of them has a line of symmetry (folding them never makes the halves match) ✗\n" +
+        "- H looks the same after a half turn, and it has 2 lines of symmetry (one up-down, one across) ✓\nSo, H.",
+    },
+    {
+      for: 10, skill: "ABSTRACT",
+      stem: "A square grey paper is folded left half onto right half, and then top half onto bottom half. One hole is punched as shown.\n\nWhat does the paper look like when it is fully opened?",
+      fig: row([cap(foldLines(4, 4, {}, ["v"], 20, PAPER), "Step 1"), "→", cap(foldLines(4, 2, {}, ["h"], 20, PAPER), "Step 2"), "→", cap(holes(2, 2, [[0, 1]]), "Step 3")], 10),
+      options: [holes(4, 4, [[1, 0], [1, 3], [2, 0], [2, 3]]), holes(4, 4, [[0, 0], [0, 3], [3, 0], [3, 3]]), holes(4, 4, [[1, 1], [1, 2], [2, 1], [2, 2]]), holes(4, 4, [[2, 3], [1, 3], [0, 3], [3, 3]])], optHtml: true, answer: 0,
+      solution: "Unfold in the reverse order.\n- The folded paper is the bottom-right quarter. The hole is in its top-right square → row 3, column 4 of the full sheet.\n" +
+        "- Undo step 2 (top onto bottom): the mirror image across the horizontal fold → row 2, column 4. Holes: rows 2 and 3 on the right edge.\n" +
+        "- Undo step 1 (left onto right): mirror across the vertical fold → rows 2 and 3 on the LEFT edge too.\n- 4 holes: in the middle two rows, at both side edges.\nSo, option a.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "A clock seen in a mirror shows the time as 4:00.\n\nWhat is the real time?",
+      options: ["4:00", "8:00", "2:00", "10:00"], answer: 1,
+      solution: "- A mirror swaps left and right, so the hour hand seen at 4 is really at the mirror position of 4, which is 8 (they are equally far from 12 on opposite sides).\n- The minute hand at 12 stays at 12.\nSo, the real time is 8:00. (Shortcut: 12:00 − 4:00 = 8:00.)",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "How many of these capital letters have EXACTLY one line of symmetry?\nA, B, H, O, T, X, E",
+      options: ["3", "4", "5", "2"], answer: 1,
+      solution: "- A, T: one up-down line ✓ ✓\n- B, E: one across line ✓ ✓\n- H and X: 2 lines each ✗\n- O: 2 lines (in most fonts) ✗\nSo, 4 letters: A, B, T and E.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "A building has floors 1 to 10. Lift A is on floor 1 and Lift B is on floor 4. Both start going UP at the same moment, and Lift A moves TWICE as fast as Lift B. Each lift goes up to floor 10 and then straight back down, without stopping.\n\nOn which floor are the two lifts together for the FIRST time?",
+      options: ["Floor 9", "Floor 8", "Floor 7", "Floor 10"], answer: 2,
+      solution: "Make a table. In the time B moves 1 floor, A moves 2 floors.\n- Start: A 1, B 4\n- B moves 1: A 3, B 5\n- B moves 2: A 5, B 6\n- B moves 3: A 7, B 7 → together!\n" +
+        "A is faster, so it catches B on the way up, at floor 7. (They meet again later at floor 9, after A turns round at floor 10, but that is the second time.)\nSo, floor 7.",
     },
   ],
 };
