@@ -1267,7 +1267,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 1, skill: "DECOMPOSITION",
       stem: "Pari, Qasim and Rohan have Rs 300 each. Each of them buys one thing.\n- Pari spends Rs 85 more than Qasim.\n- Qasim spends Rs 40 more than Rohan.\n\nWhat is the MOST that Rohan could have spent?",
-      options: ["Rs 175", "Rs 215", "Rs 260", "Rs 300"], answer: 0,
+      options: ["Rs 215", "Rs 260", "Rs 175", "Rs 300"], answer: 2,
       solution: "Pari spends the most: she spends Rs 40 + Rs 85 = Rs 125 more than Rohan.\n- Pari has only Rs 300, so Rohan's amount + 125 cannot be more than 300.\n- Rohan can spend at most 300 − 125 = Rs 175.\n" +
         "Check: Rohan Rs 175, Qasim Rs 215, Pari Rs 300. Nobody spends more than Rs 300. ✓\n(Rs 260 forgets Qasim's extra Rs 40 and checks only Pari against Rohan with Rs 40.)\nSo, the most Rohan could have spent is Rs 175.",
     },
@@ -1275,7 +1275,7 @@ export const C4: Record<number, HQ[]> = {
       for: 2, skill: "ALGORITHMIC",
       stem: "A monkey starts with 0 points and climbs five steps. On each step it gains or loses points.\n\nThe monkey must SKIP exactly two steps to finish with exactly 333 points. Which two steps should it skip?",
       fig: cellTable([["Step A", "Step B", "Step C", "Step D", "Step E"], ["+245", "−118", "+306", "−127", "+154"]], 80),
-      options: ["A and B", "A and D", "B and E", "D and E"], answer: 0,
+      options: ["A and D", "A and B", "B and E", "D and E"], answer: 1,
       solution: "If the monkey climbs all five steps: 245 − 118 + 306 − 127 + 154 = 460 points.\n- It needs 333, so the two skipped steps together must be worth 460 − 333 = 127 points.\n" +
         "- A and B: 245 − 118 = 127 ✓\n- A and D: 245 − 127 = 118 ✗\n- B and E: −118 + 154 = 36 ✗\n- D and E: −127 + 154 = 27 ✗\n" +
         "Check: C + D + E = 306 − 127 + 154 = 333 ✓\nSo, the monkey should skip steps A and B.",
@@ -1283,14 +1283,14 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 3, skill: "ALGORITHMIC",
       stem: "Boxes A, B, C and D have 600 marbles each. These steps happen in order:\n1. Diya moves 145 marbles from box A to box B.\n2. Nihal takes 290 marbles out of box B and puts half of them into box C and half into box D.\n3. Jay takes 145 marbles out of box D and throws them away.\n4. Kiran moves 145 marbles from box C to box D.\n\nWhich two boxes have the same number of marbles at the end?",
-      options: ["A and B", "C and D", "A and C", "B and D"], answer: 0,
+      options: ["C and D", "A and C", "B and D", "A and B"], answer: 3,
       solution: "Keep a table of all four boxes after each step.\n- Start: A 600, B 600, C 600, D 600\n- Step 1: A 455, B 745, C 600, D 600\n- Step 2 (145 to C and 145 to D): A 455, B 455, C 745, D 745\n" +
         "- Step 3: A 455, B 455, C 745, D 600\n- Step 4: A 455, B 455, C 600, D 745\nAfter step 2, C and D are equal, but steps 3 and 4 change them.\nSo, boxes A and B have the same number (455) at the end.",
     },
     {
       for: 4, skill: "ABSTRACT",
       stem: "A, B, C and D stand for four different digits.\n- A + B = 11\n- B + C = 7\n- A + C = 10\n- D = A + C − B\n\nWhich of these 4-digit numbers is the LARGEST?",
-      options: ["ADBC", "ADCB", "DABC", "ACDB"], answer: 0,
+      options: ["ADCB", "ADBC", "DABC", "ACDB"], answer: 1,
       solution: "Add the first three clues: (A + B) + (B + C) + (A + C) = 11 + 7 + 10 = 28. This counts A, B and C twice, so A + B + C = 14.\n" +
         "- C = 14 − (A + B) = 14 − 11 = 3\n- A = 14 − (B + C) = 14 − 7 = 7\n- B = 14 − (A + C) = 14 − 10 = 4\n- D = 7 + 3 − 4 = 6\n" +
         "Now make each number:\n- ADBC = 7643\n- ADCB = 7634\n- DABC = 6743\n- ACDB = 7364\nSo, ADBC (7643) is the largest.",
@@ -1324,7 +1324,7 @@ export const C4: Record<number, HQ[]> = {
       for: 8, skill: "DECOMPOSITION",
       stem: "Use these digit cards to make 3-digit numbers. A digit cannot be used twice in the same number, and a number cannot start with 0.\n\nWhat is the difference between the LARGEST EVEN number and the SMALLEST ODD number that can be made?",
       fig: digitCircles([[0, false], [4, false], [7, false], [2, false], [9, false], [5, false]]),
-      options: ["769", "770", "771", "779"], answer: 0,
+      options: ["770", "771", "769", "779"], answer: 2,
       solution: "Largest even number:\n- The last digit must be even (0, 2 or 4).\n- Put the biggest digits first: 9, then 7. The biggest even digit left for the end is 4 → 974.\n" +
         "Smallest odd number:\n- The first digit cannot be 0, so use 2. Then use 0 in the middle.\n- The last digit must be odd (5, 7 or 9); the smallest is 5 → 205.\n" +
         "Difference: 974 − 205 = 769\n(975 − 204 = 771 ignores the even and odd conditions.)\nSo, the difference is 769.",
@@ -1340,7 +1340,7 @@ export const C4: Record<number, HQ[]> = {
       for: 10, skill: "PATTERN",
       stem: "A machine turns a 4-digit number into three numbers by adding each pair of digits that are next to each other.\nA 4-digit number that starts with 6 goes into the machine and comes out as 9_5_7.\n\nWhat was the number?",
       fig: cellTable([["2613", "→", "8_7_4"], ["5240", "→", "7_6_4"], ["6 ? ? ?", "→", "9_5_7"]], 70),
-      options: ["6325", "6352", "6235", "6345"], answer: 0,
+      options: ["6352", "6235", "6345", "6325"], answer: 3,
       solution: "The rule: 2613 → (2 + 6)_(6 + 1)_(1 + 3) = 8_7_4.\nWork backwards for 6 _ _ _ → 9_5_7.\n" +
         "- 1st digit + 2nd digit = 9 → 6 + 3 = 9, so the 2nd digit is 3.\n- 2nd + 3rd = 5 → 3 + 2 = 5, so the 3rd digit is 2.\n- 3rd + 4th = 7 → 2 + 5 = 7, so the 4th digit is 5.\n" +
         "Check: 6325 → (6 + 3)_(3 + 2)_(2 + 5) = 9_5_7 ✓\nSo, the number was 6325.",
@@ -1348,14 +1348,14 @@ export const C4: Record<number, HQ[]> = {
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "What is the LARGEST 3-digit number whose digits are all different and add up to 20?",
-      options: ["983", "992", "974", "965"], answer: 0,
+      options: ["992", "974", "983", "965"], answer: 2,
       solution: "To make the largest number, make the hundreds digit as big as possible, then the tens digit.\n- Hundreds: 9. The other two digits must add up to 20 − 9 = 11.\n" +
         "- Tens: the biggest digit that works is 8 (9 is already used). Then the ones digit is 11 − 8 = 3.\n- 983: 9 + 8 + 3 = 20 ✓, all digits different ✓\n(992 repeats the digit 9.)\nSo, the answer is 983.",
     },
     {
       for: "extra", skill: "EVALUATION",
       stem: "A pencil costs Rs 7 and an eraser costs Rs 4. Ravi buys some pencils and some erasers (at least one of each) and spends exactly Rs 45.\n\nHow many pencils does he buy?",
-      options: ["3", "4", "5", "6"], answer: 0,
+      options: ["4", "3", "5", "6"], answer: 1,
       solution: "Try each number of pencils and check if the money left can buy erasers exactly (it must be a multiple of 4).\n" +
         "- 1 pencil: 45 − 7 = 38 → not a multiple of 4\n- 2 pencils: 45 − 14 = 31 → no\n- 3 pencils: 45 − 21 = 24 → 24 ÷ 4 = 6 erasers ✓\n- 4 pencils: 45 − 28 = 17 → no\n- 5 pencils: 45 − 35 = 10 → no\n- 6 pencils: 45 − 42 = 3 → no\n" +
         "So, Ravi buys 3 pencils (and 6 erasers).",
@@ -1383,7 +1383,7 @@ export const C4: Record<number, HQ[]> = {
       for: 2, skill: "ABSTRACT",
       stem: "Scale A is balanced. Each kind of shape has a different weight.\n\nWhat must go in place of \"?\" so that scale B is ALSO balanced?",
       fig: row([balance(["triangle", "square", "circle"], ["square", "diamond", "diamond"], "Scale A"), balance(["triangle", "circle", "circle", "diamond"], ["diamond", "diamond", "?"], "Scale B")], 26),
-      options: ["A diamond and a circle", "A triangle", "A triangle and a circle", "Two diamonds"], answer: 0,
+      options: ["A triangle", "A triangle and a circle", "A diamond and a circle", "Two diamonds"], answer: 2,
       solution: "Scale A: a square is on both pans, so take it away from both sides. Then triangle + circle = 2 diamonds.\n" +
         "Scale B, left pan: (triangle + circle) + circle + diamond = 2 diamonds + circle + diamond = 3 diamonds + circle.\n" +
         "Right pan: 2 diamonds + ?. For balance, ? = 3 diamonds + circle − 2 diamonds = 1 diamond + 1 circle.\n" +
@@ -1393,7 +1393,7 @@ export const C4: Record<number, HQ[]> = {
       for: 3, skill: "DECOMPOSITION",
       stem: "The table shows what we measure, its unit, and the tool used to measure it.\n\nWhich pair fills the two \"?\" correctly?",
       fig: dataTable([["We measure", "Unit", "Tool"], ["Weight", "kilogram", "weighing balance"], ["Length", "metre", "?"], ["Time", "?", "clock"], ["Volume", "litre", "measuring jug"]]),
-      options: ["measuring tape, second", "thermometer, second", "measuring tape, kilogram", "measuring jug, litre"], answer: 0,
+      options: ["thermometer, second", "measuring tape, second", "measuring tape, kilogram", "measuring jug, litre"], answer: 1,
       solution: "Each row matches a thing we measure with its unit and its tool.\n- Length is measured in metres with a measuring tape (or a ruler).\n- Time is measured with a clock in seconds (or minutes, hours).\n" +
         "- A thermometer measures temperature, not length.\n- Kilogram is the unit of weight, not time.\n- A measuring jug and litres are for volume.\nSo, the pair is measuring tape and second.",
     },
@@ -1418,14 +1418,14 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 6, skill: "DECOMPOSITION",
       stem: "An airline allows 25 kg of luggage in total. Johny has two bags: bag A weighs 9 kg and bag B weighs 7 kg. He wants to add the SAME weight to each bag.\n\nWhat is the most he can add to EACH bag?",
-      options: ["4 kg 500 g", "9 kg", "4 kg", "5 kg"], answer: 0,
+      options: ["9 kg", "4 kg", "5 kg", "4 kg 500 g"], answer: 3,
       solution: "- The bags already weigh 9 + 7 = 16 kg.\n- Extra weight allowed: 25 − 16 = 9 kg.\n- This is shared equally between two bags: 9 kg ÷ 2 = 4½ kg = 4 kg 500 g.\n" +
         "(9 kg is the total for both bags, not for each bag.)\nSo, he can add at most 4 kg 500 g to each bag.",
     },
     {
       for: 7, skill: "DECOMPOSITION",
       stem: "Rheya's mother and father together weigh 140 kg. Her father is 10 kg heavier than her mother. Rheya and her brother together weigh 18 kg less than their mother. Her brother is 7 kg heavier than Rheya.\n\nHow much does Rheya weigh?",
-      options: ["20 kg", "27 kg", "23 kg", "47 kg"], answer: 0,
+      options: ["27 kg", "20 kg", "23 kg", "47 kg"], answer: 1,
       solution: "- Father + mother = 140 kg, and the father has 10 kg extra. Take away the extra: 140 − 10 = 130, and 130 ÷ 2 = 65. So, the mother weighs 65 kg (and the father 75 kg).\n" +
         "- Rheya + brother = 65 − 18 = 47 kg.\n- The brother has 7 kg extra. Take away the extra: 47 − 7 = 40, and 40 ÷ 2 = 20. So, Rheya weighs 20 kg (and her brother 27 kg).\n" +
         "Check: 20 + 27 = 47 = 65 − 18 ✓\nSo, Rheya weighs 20 kg.",
@@ -1434,7 +1434,7 @@ export const C4: Record<number, HQ[]> = {
       for: 8, skill: "DECOMPOSITION",
       stem: "Ravi's mother asked him to buy 2 kg of mangoes, 3 kg of papaya and 500 g of strawberries. Ravi bought 1 kg of mangoes, 4 kg of papaya and 1 kg 500 g of apples instead.\n\nCompared with his mother's list, how much did Ravi spend?",
       fig: dataTable([["Fruit", "Mango", "Papaya", "Strawberry", "Apple"], ["Price for 1 kg", "Rs 120", "Rs 45", "Rs 160", "Rs 140"]]),
-      options: ["Rs 55 more", "Rs 55 less", "Rs 45 more", "Rs 135 more"], answer: 0,
+      options: ["Rs 55 less", "Rs 45 more", "Rs 55 more", "Rs 135 more"], answer: 2,
       solution: "Mother's list:\n- 2 kg mangoes: 2 × 120 = Rs 240\n- 3 kg papaya: 3 × 45 = Rs 135\n- 500 g strawberries = half a kg: 160 ÷ 2 = Rs 80\n- Total: 240 + 135 + 80 = Rs 455\n" +
         "What Ravi bought:\n- 1 kg mangoes: Rs 120\n- 4 kg papaya: 4 × 45 = Rs 180\n- 1 kg 500 g apples: 140 + 70 = Rs 210\n- Total: 120 + 180 + 210 = Rs 510\n" +
         "Difference: 510 − 455 = Rs 55, and Ravi's total is bigger.\nSo, Ravi spent Rs 55 more.",
@@ -1449,7 +1449,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "25 bottles stand in a row. The 1st bottle from the left has 1 litre of water, the 2nd has 2 litres, and so on up to the 25th.\n- First, the 4th bottle from the left is swapped with the 7th bottle from the right.\n- Then, the 10th bottle from the right is swapped with the 2nd bottle from the left.\n\nHow much water is there now in the first 5 bottles from the left, together?",
-      options: ["44 litres", "15 litres", "40 litres", "47 litres"], answer: 0,
+      options: ["15 litres", "40 litres", "47 litres", "44 litres"], answer: 3,
       solution: "Change \"from the right\" into \"from the left\": with 25 bottles, the nth bottle from the right is bottle 25 − n + 1 from the left.\n" +
         "- 7th from the right = 25 − 7 + 1 = 19th from the left (19 litres). After the first swap, place 4 has 19 litres.\n" +
         "- 10th from the right = 25 − 10 + 1 = 16th from the left (16 litres). After the second swap, place 2 has 16 litres.\n" +
@@ -1458,7 +1458,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: "extra", skill: "ABSTRACT",
       stem: "5 apples weigh the same as 3 oranges. One orange weighs 150 g more than one apple. All apples weigh the same and all oranges weigh the same.\n\nHow much does one apple weigh?",
-      options: ["225 g", "150 g", "375 g", "450 g"], answer: 0,
+      options: ["150 g", "375 g", "225 g", "450 g"], answer: 2,
       solution: "Replace each orange with \"an apple + 150 g\".\n- 3 oranges = 3 apples + 3 × 150 g = 3 apples + 450 g.\n- 5 apples = 3 apples + 450 g.\n- Take 3 apples from both sides: 2 apples = 450 g.\n" +
         "- 1 apple = 450 ÷ 2 = 225 g. (An orange is 375 g.)\nCheck: 5 × 225 = 1125 g and 3 × 375 = 1125 g ✓\nSo, one apple weighs 225 g.",
     },
@@ -1472,7 +1472,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: "P", skill: "ABSTRACT",
       stem: "A dice has the numbers 1 to 6 on its faces, one number on each face.\n- The number opposite 2 is greater than every number next to 2.\n- The number opposite 1 is less than 4.\n\nWhich statement is DEFINITELY true?",
-      options: ["4 is opposite 5", "3 is next to 1", "6 is next to 2", "1 is opposite 4"], answer: 0,
+      options: ["3 is next to 1", "4 is opposite 5", "6 is next to 2", "1 is opposite 4"], answer: 1,
       solution: "Each face has 1 opposite face and 4 faces next to it.\n- Clue 1: the number opposite 2 is bigger than all four numbers next to 2, so it is the biggest of the other five numbers: 6 is opposite 2.\n" +
         "- Left: 1, 3, 4 and 5 make two opposite pairs.\n- Clue 2: the number opposite 1 is 3, 4 or 5, and less than 4, so it is 3. So, 3 is opposite 1.\n- The last pair: 4 is opposite 5.\n" +
         "- b is false (3 is opposite 1), c is false (6 is opposite 2) and d is false (4 is opposite 5).\nSo, \"4 is opposite 5\" is definitely true.",
@@ -1482,7 +1482,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 1, skill: "DECOMPOSITION",
       stem: "When 36 is added to a number, the answer is 5 times the number.\n\nWhat is 7 times the number?",
-      options: ["63", "45", "54", "72"], answer: 0,
+      options: ["45", "54", "63", "72"], answer: 2,
       solution: "Going from 1 time the number to 5 times the number adds 4 times the number.\n- So, 4 times the number = 36.\n- The number = 36 ÷ 4 = 9.\n- Check: 9 + 36 = 45 = 5 × 9 ✓\n" +
         "- 7 times the number = 7 × 9 = 63.\n(45 is 5 times the number, not 7 times.)\nSo, the answer is 63.",
     },
@@ -1498,28 +1498,28 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 3, skill: "DECOMPOSITION",
       stem: "60 children stand in a row. Deepak and Mayank both stand at places that are multiples of 12 from the left. Mayank's place is 3 times Deepak's place. Riya stands exactly halfway between them.\n\nWhat is Riya's place from the RIGHT end?",
-      options: ["37th", "36th", "24th", "25th"], answer: 0,
+      options: ["36th", "37th", "24th", "25th"], answer: 1,
       solution: "- Deepak can be at 12, 24, 36 or 48 from the left.\n- Mayank = 3 × Deepak must be 60 or less: 3 × 12 = 36 ✓, but 3 × 24 = 72 ✗. So, Deepak is 12th and Mayank is 36th.\n" +
         "- Halfway between 12 and 36: (12 + 36) ÷ 2 = 24th from the left.\n- From the right: 60 − 24 + 1 = 37th.\n(24th is her place from the LEFT; 25th forgets to count Riya herself.)\nSo, Riya is 37th from the right.",
     },
     {
       for: 4, skill: "PATTERN",
       stem: "Look at this sequence: 3, 6, 18, 72, 360, ...\n\nWhat comes next?",
-      options: ["2160", "1800", "720", "2520"], answer: 0,
+      options: ["1800", "720", "2520", "2160"], answer: 3,
       solution: "Find how each term is made from the one before it.\n- 3 × 2 = 6\n- 6 × 3 = 18\n- 18 × 4 = 72\n- 72 × 5 = 360\nThe number we multiply by goes up by 1 each time, so next is × 6.\n" +
         "- 360 × 6 = 2160\n(720 doubles 360, and 1800 multiplies by 5 again.)\nSo, the next term is 2160.",
     },
     {
       for: 5, skill: "DECOMPOSITION",
       stem: "Radha has 18 coins. Some are 5-rupee coins and the rest are 2-rupee coins. Together they make Rs 60.\n\nHow many 5-rupee coins does she have?",
-      options: ["8", "10", "6", "12"], answer: 0,
+      options: ["10", "8", "6", "12"], answer: 1,
       solution: "Suppose all 18 coins were 2-rupee coins: 18 × 2 = Rs 36.\n- Missing money: 60 − 36 = Rs 24.\n- Changing one 2-rupee coin into a 5-rupee coin adds Rs 3.\n- Coins to change: 24 ÷ 3 = 8.\n" +
         "Check: 8 × 5 + 10 × 2 = 40 + 20 = Rs 60 ✓, and 8 + 10 = 18 coins ✓\nSo, Radha has 8 five-rupee coins.",
     },
     {
       for: 6, skill: "DECOMPOSITION",
       stem: "A water lily in a pond becomes 3 times as big every day. After exactly 12 days it covers the whole pond.\n\nOn which day did it cover ONE-NINTH of the pond?",
-      options: ["Day 10", "Day 4", "Day 9", "Day 11"], answer: 0,
+      options: ["Day 4", "Day 9", "Day 10", "Day 11"], answer: 2,
       solution: "Work backwards from day 12, dividing by 3 for each day.\n- Day 12: the whole pond\n- Day 11: 1/3 of the pond\n- Day 10: 1/9 of the pond\n" +
         "(Day 4 comes from 12 ÷ 3, which is not how growing works.)\nSo, it covered one-ninth of the pond on Day 10.",
     },
@@ -1534,7 +1534,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 8, skill: "DECOMPOSITION",
       stem: "Raj has twice as many sisters as brothers. His sister Priya has as many brothers as sisters.\n\nHow many children are there in the family?",
-      options: ["7", "6", "8", "5"], answer: 0,
+      options: ["6", "8", "5", "7"], answer: 3,
       solution: "Try the number of girls in the family. Priya does not count herself, and Raj does not count himself.\n- Priya: brothers = sisters = girls − 1. So, boys = girls − 1.\n- Raj: sisters = girls, brothers = boys − 1, and girls = 2 × (boys − 1).\n" +
         "- Try 4 girls: boys = 3. Raj has 4 sisters and 2 brothers → 4 = 2 × 2 ✓\n- Try 3 girls: boys = 2. Raj has 3 sisters and 1 brother → 3 ≠ 2 ✗\n- Try 5 girls: boys = 4. Raj has 5 sisters and 3 brothers → 5 ≠ 6 ✗\n" +
         "Children: 4 girls + 3 boys = 7.\nSo, there are 7 children in the family.",
@@ -1557,14 +1557,14 @@ export const C4: Record<number, HQ[]> = {
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "I think of a number. I multiply it by 4, add 12, and then divide by 4. The answer is 15.\n\nWhat was my number?",
-      options: ["12", "15", "3", "48"], answer: 0,
+      options: ["15", "3", "12", "48"], answer: 2,
       solution: "Undo the steps in the reverse order.\n- Last step was \"divide by 4\": 15 × 4 = 60\n- Before that, \"add 12\": 60 − 12 = 48\n- First step was \"multiply by 4\": 48 ÷ 4 = 12\n" +
         "Check: 12 × 4 = 48, 48 + 12 = 60, 60 ÷ 4 = 15 ✓\nSo, the number was 12.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Three DIFFERENT whole numbers multiply to give 36 and add up to 11.\n\nWhat is the largest of the three numbers?",
-      options: ["6", "9", "4", "12"], answer: 0,
+      options: ["9", "6", "4", "12"], answer: 1,
       solution: "List groups of three different numbers that multiply to 36, and add them.\n- 1, 2, 18 → 21\n- 1, 3, 12 → 16\n- 1, 4, 9 → 14\n- 2, 3, 6 → 11 ✓\n" +
         "(Groups like 3, 3, 4 or 1, 6, 6 repeat a number.)\nOnly 2, 3 and 6 add up to 11.\nSo, the largest number is 6.",
     },
@@ -1593,7 +1593,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 2, skill: "DECOMPOSITION",
       stem: "Chris buys four things:\n- a notebook for Rs 120\n- a compass box for Rs 20 less than the notebook\n- a water bottle for Rs 45 less than the notebook and compass box together\n- a school bag for twice the price of the water bottle\n\nWhat is the total cost?",
-      options: ["Rs 745", "Rs 645", "Rs 570", "Rs 795"], answer: 0,
+      options: ["Rs 645", "Rs 570", "Rs 745", "Rs 795"], answer: 2,
       solution: "Find each price in order.\n- Notebook: Rs 120\n- Compass box: 120 − 20 = Rs 100\n- Water bottle: (120 + 100) − 45 = 220 − 45 = Rs 175\n- School bag: 2 × 175 = Rs 350\n" +
         "Total: 120 + 100 + 175 + 350 = Rs 745\nSo, the total cost is Rs 745.",
     },
@@ -1609,7 +1609,7 @@ export const C4: Record<number, HQ[]> = {
       for: 4, skill: "PATTERN",
       stem: "A, B, C and D are four different digits in this subtraction.\n\nWhat are the values of A and C?",
       fig: cellTable([["", "8", "A", "3", "B"], ["−", "B", "5", "C", "7"], ["", "D", "C", "9", "A"]], 40, (r) => (r === 2 ? "#eef0ff" : "#fff")),
-      options: ["A = 9, C = 3", "A = 9, C = 6", "A = 6, C = 3", "A = 8, C = 2"], answer: 0,
+      options: ["A = 9, C = 6", "A = 9, C = 3", "A = 6, C = 3", "A = 8, C = 2"], answer: 1,
       solution: "Start with the tens column: 3 − C must give 9, so the tens column must borrow.\n- If the ones column did not borrow from the tens: 13 − C = 9, so C = 4.\n- If the ones column borrowed from the tens (leaving 2): 12 − C = 9, so C = 3.\n" +
         "Hundreds: the hundreds lent 1 to the tens, so (A − 1) − 5 = C, which means A = C + 6.\n- C = 4 would make A = 10, which is not a digit ✗\n- C = 3 makes A = 9 ✓ (so the ones column did borrow)\n" +
         "Ones: (10 + B) − 7 = A = 9, so B = 6.\n- Thousands: 8 − 6 = D = 2.\nCheck: 8936 − 6537 = 2399 ✓ (D C 9 A = 2 3 9 9)\nSo, A = 9 and C = 3.",
@@ -1633,7 +1633,7 @@ export const C4: Record<number, HQ[]> = {
       for: 7, skill: "PATTERN",
       stem: "Each row follows the same rule.\n\nWhat will come in place of \"?\"",
       fig: cellTable([["53", "28", "52"], ["91", "46", "54"], ["82", "39", "?"]], 50),
-      options: ["34", "43", "121", "44"], answer: 0,
+      options: ["43", "121", "44", "34"], answer: 3,
       solution: "Find the rule from the first two rows.\n- Row 1: 53 − 28 = 25, and the digits of 25 are reversed: 52 ✓\n- Row 2: 91 − 46 = 45, reversed: 54 ✓\n" +
         "Row 3: 82 − 39 = 43, reversed: 34.\n(43 forgets to reverse; 121 adds instead of subtracting.)\nSo, the answer is 34.",
     },
@@ -1657,21 +1657,21 @@ export const C4: Record<number, HQ[]> = {
       for: 10, skill: "ALGORITHMIC",
       stem: "In each row, every number is made by MULTIPLYING the digits of the number before it.\n\nWhat number comes at the end of the last row?",
       fig: cellTable([["39", "27", "14", "4"], ["68", "48", "32", "6"], ["96", "", "", "?"]], 50),
-      options: ["0", "2", "8", "9"], answer: 0,
+      options: ["2", "0", "8", "9"], answer: 1,
       solution: "Check the rule on row 1: 3 × 9 = 27, 2 × 7 = 14, 1 × 4 = 4 ✓\nRow 2: 6 × 8 = 48, 4 × 8 = 32, 3 × 2 = 6 ✓\n" +
         "Row 3:\n- 9 × 6 = 54\n- 5 × 4 = 20\n- 2 × 0 = 0\n(Adding the digits instead would give 9.)\nSo, the last number is 0.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Arun writes all the numbers from 1 to 20 and adds up every digit he wrote.\n\nWhat total does he get?",
-      options: ["102", "210", "100", "147"], answer: 0,
+      options: ["210", "100", "102", "147"], answer: 2,
       solution: "Split the numbers into groups.\n- 1 to 9: 1 + 2 + ... + 9 = 45\n- 10 to 19: ten tens digits of 1 make 10, and the ones digits 0 to 9 make 45 → 55\n- 20: 2 + 0 = 2\n" +
         "Total: 45 + 55 + 2 = 102\n(210 adds the numbers themselves, not their digits.)\nSo, the total is 102.",
     },
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "I add 2 to a number and then take the answer away from 50. The result is twice the number.\n\nWhat is the number?",
-      options: ["16", "24", "12", "18"], answer: 0,
+      options: ["24", "12", "18", "16"], answer: 3,
       solution: "50 − (number + 2) = 2 × number.\n- So, 48 − number = 2 × number.\n- Adding the number to both sides: 48 = 3 × number.\n- Number = 48 ÷ 3 = 16.\nCheck: 16 + 2 = 18, 50 − 18 = 32 = 2 × 16 ✓\nSo, the number is 16.",
     },
     {
@@ -1749,7 +1749,7 @@ export const C4: Record<number, HQ[]> = {
     {
       for: 8, skill: "ABSTRACT",
       stem: "These capital letters are written on the board: A, B, C, D, E, H, K, M, O, W, X, Y.\n\nWhat fraction of them have ONLY a horizontal line of symmetry?",
-      options: ["5/12", "1/3", "1/2", "7/12"], answer: 0,
+      options: ["1/3", "1/2", "5/12", "7/12"], answer: 2,
       solution: "Sort the 12 letters.\n- Only horizontal: B, C, D, E, K → 5 letters\n- Only vertical: A, M, W, Y → 4 letters\n- Both: H, O, X → 3 letters\n" +
         "Letters with ONLY a horizontal line: 5 out of 12.\nSo, the fraction is 5/12.",
     },
@@ -1765,14 +1765,14 @@ export const C4: Record<number, HQ[]> = {
       for: 10, skill: "ABSTRACT",
       stem: "Picture A is the mirror image of picture B in a VERTICAL mirror PQ. Picture D is the mirror image of picture A in a HORIZONTAL mirror ST.\n\nHow is picture D related to picture B?",
       fig: `<div style="display:flex;align-items:center;gap:8px"><div style="text-align:center">${glyph("F", true, false, 46)}<div style="font-size:12px;font-weight:800">A</div></div><div style="display:flex;flex-direction:column;align-items:center;font-weight:800"><span>P</span><span style="width:3px;height:56px;background:#dc2626"></span><span>Q</span></div><div style="text-align:center">${glyph("F", false, false, 46)}<div style="font-size:12px;font-weight:800">B</div></div></div>`,
-      options: ["D is B turned half-way round (upside down)", "D is B turned a quarter turn", "D is exactly the same as B", "D is exactly the same as A"], answer: 0,
+      options: ["D is B turned a quarter turn", "D is B turned half-way round (upside down)", "D is exactly the same as B", "D is exactly the same as A"], answer: 1,
       solution: "Follow the letter F.\n- B to A (vertical mirror): left and right swap, so the F faces left.\n- A to D (horizontal mirror): top and bottom swap, so the backward F is now also upside down.\n" +
         "Swapping left-right AND top-bottom is the same as turning the picture half-way round (180°).\nSo, D is B turned half-way round.",
     },
     {
       for: "extra", skill: "ABSTRACT",
       stem: "A clock is seen in a mirror. The mirror shows the time as 3:40.\n\nWhat is the real time?",
-      options: ["8:20", "9:20", "3:20", "8:40"], answer: 0,
+      options: ["9:20", "3:20", "8:40", "8:20"], answer: 3,
       solution: "A mirror swaps left and right, so a hand pointing to the 4 (right side) really points to the 8 (left side), and so on.\n" +
         "For a mirror clock, the real time = 12:00 − the time in the mirror.\n- 12:00 − 3:40 = 8:20\nCheck: in the mirror the minute hand points at 8 (40 minutes); really it points at 4 (20 minutes). ✓\nSo, the real time is 8:20.",
     },
@@ -1788,6 +1788,107 @@ export const C4: Record<number, HQ[]> = {
       options: ["54", "57", "60", "63"], answer: 1,
       solution: "Split the times by the number of hour digits.\n- Hours 1 to 9 (h:mm): the time reads h, m, h backwards and forwards, so the last digit must equal the hour. The middle digit (tens of minutes) can be 0 to 5: 6 times for each hour → 9 × 6 = 54. For example, 1:01, 1:11, ..., 1:51.\n" +
         "- Hours 10 to 12 (hh:mm): the minutes must be the hour digits reversed: 10:01, 11:11, 12:21 → 3 times.\nTotal: 54 + 3 = 57\nSo, there are 57 such times.",
+    },
+  ],
+  12: [
+    {
+      for: 1, skill: "PATTERN",
+      stem: "These are times on a 24-hour clock. Each time is the same amount later than the one before it.\n\nWhat will come in place of \"?\"",
+      fig: cellTable([["21:40", "→", "23:15", "→", "00:50", "→", "02:25", "→", "?"]], 46),
+      options: ["03:60", "03:50", "04:00", "04:10"], answer: 2,
+      solution: "Find the gap between two times.\n- 21:40 → 23:15 is 1 hour 35 minutes.\n- 23:15 + 1 hour 35 minutes = 00:50 (just after midnight) ✓\n- 00:50 + 1 hour 35 minutes = 02:25 ✓\n" +
+        "- 02:25 + 1 hour 35 minutes = 03:60, which is written as 04:00.\nSo, the answer is 04:00.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Two candles are 40 cm long. The thick one burns completely in 8 hours and the thin one in 4 hours. Both are lit at the same time and blown out together. At that moment the thick candle is 3 times as long as the thin one.\n\nFor how long did they burn?",
+      options: ["3 hours", "3 hours 12 minutes", "2 hours 40 minutes", "3 hours 30 minutes"], answer: 1,
+      solution: "- Thick candle: 40 cm in 8 hours → 5 cm every hour.\n- Thin candle: 40 cm in 4 hours → 10 cm every hour.\nTry some times:\n" +
+        "- After 3 hours: thick 40 − 15 = 25 cm, thin 40 − 30 = 10 cm → 25 is not 3 × 10 ✗\n- After 3 hours 30 minutes: thick 22.5 cm, thin 5 cm ✗\n" +
+        "- Every 12 minutes (1/5 of an hour), the thick candle loses 1 cm and the thin one 2 cm. After 3 hours 12 minutes: thick 40 − 16 = 24 cm, thin 40 − 32 = 8 cm → 24 = 3 × 8 ✓\n" +
+        "So, the candles burned for 3 hours 12 minutes.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "A guard works for 6 days in a row and then rests for 2 days, again and again. He starts work on a Monday.\n\nOn which day of the week does his 10th rest period BEGIN?",
+      options: ["Monday", "Wednesday", "Sunday", "Tuesday"], answer: 3,
+      solution: "One cycle is 6 work days + 2 rest days = 8 days. Each rest period begins on the 7th day of its cycle.\n" +
+        "- Before the 10th rest period there are 9 full cycles: 9 × 8 = 72 days.\n- The 10th rest begins on day 72 + 7 = 79 (day 1 is the first Monday).\n" +
+        "- Days 1, 8, 15, ..., 78 are Mondays (they are 1 more than a multiple of 7: 78 = 77 + 1).\n- So, day 79 is a Tuesday.\nSo, his 10th rest period begins on a Tuesday.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "Paul runs rounds of a park, 6 minutes for each round. After every 2 rounds he rests: 3 minutes the first time, 5 minutes the second time, 7 minutes the third time, and so on. He has just finished his 8th round at 5:10 PM.\n\nAt what time did he start?",
+      options: ["3:58 PM", "4:07 PM", "4:22 PM", "4:10 PM"], answer: 1,
+      solution: "- Running: 8 rounds × 6 minutes = 48 minutes.\n- Rests: after rounds 2, 4 and 6 → 3 + 5 + 7 = 15 minutes. (He has JUST finished round 8, so the rest after it has not happened yet.)\n" +
+        "- Total: 48 + 15 = 63 minutes = 1 hour 3 minutes.\n- Start: 5:10 PM − 1 hour 3 minutes = 4:07 PM.\n(3:58 PM wrongly adds a 9-minute rest after round 8.)\nSo, Paul started at 4:07 PM.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "Alex takes 18 minutes to walk to school. Tim leaves home 7 minutes after Alex but reaches school 4 minutes before Alex. Tim reaches school at 8:05 AM.\n\nAt what time did Alex leave home?",
+      options: ["7:47 AM", "7:58 AM", "7:51 AM", "7:55 AM"], answer: 2,
+      solution: "- Alex reaches 4 minutes after Tim: 8:05 + 4 minutes = 8:09 AM.\n- Alex walks for 18 minutes, so he left at 8:09 − 18 minutes = 7:51 AM.\n" +
+        "Check: Tim left 7 minutes later, at 7:58 AM, and took 7 minutes to reach at 8:05 AM ✓\n(7:47 AM subtracts the 4 minutes instead of adding them.)\nSo, Alex left at 7:51 AM.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "In a year, 1st March is a Sunday. Raj leaves for Pune on the THIRD Saturday of March and comes back 17 days later.\n\nOn which date and day does he come back?",
+      options: ["8th April, Wednesday", "7th April, Saturday", "6th April, Monday", "7th April, Tuesday"], answer: 3,
+      solution: "- 1st March is Sunday, so the Saturdays of March are 7th, 14th, 21st and 28th. The third Saturday is 21st March.\n" +
+        "- 17 days later: March has 31 days, so 21 + 17 = 38 → 38 − 31 = 7th April.\n- Day: 17 days = 2 weeks + 3 days. Saturday + 3 days = Tuesday.\nSo, he comes back on 7th April, a Tuesday.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "At a fair, five events A, B, C, D and E each last 30 minutes and are held twice (start times below). You attend each event exactly once, one at a time. You must start at 10:00 AM, and A must come before C.\n\nWhich order is possible?",
+      fig: dataTable([["Event", "First show", "Second show"], ["A", "10:30", "12:00"], ["B", "10:00", "11:30"], ["C", "11:00", "12:30"], ["D", "10:00", "11:00"], ["E", "11:30", "12:00"]]),
+      options: ["D-A-E-B-C", "B-A-C-D-E", "D-A-C-B-E", "D-B-A-E-C"], answer: 2,
+      solution: "Each event must start at or after the end of the one before it.\n- a: D 10:00, A 10:30, E 11:30, then B must start at 12:00 or later, but its shows are at 10:00 and 11:30 ✗\n" +
+        "- b: B 10:00, A 10:30, C 11:00, then D must start at 11:30 or later, but its shows are at 10:00 and 11:00 ✗\n" +
+        "- c: D 10:00, A 10:30, C 11:00, B 11:30, E 12:00 ✓ (A is before C)\n" +
+        "- d: D 10:00, B 11:30, A 12:00, then E must start at 12:30 or later, but its last show is at 12:00 ✗\nSo, option c is possible.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "A clock shows the correct time at 8:00 AM. After that, it LOSES 5 minutes every hour (it moves only 55 minutes in each real hour).\n\nWhat is the real time when the clock shows 2:25 PM?",
+      options: ["2:55 PM", "3:00 PM", "2:00 PM", "3:05 PM"], answer: 1,
+      solution: "- From 8:00 AM to 2:25 PM, the clock has moved 6 hours 25 minutes = 385 minutes.\n- The clock moves 55 minutes in every real hour: 385 ÷ 55 = 7 real hours.\n" +
+        "- Real time: 8:00 AM + 7 hours = 3:00 PM.\n(2:55 PM counts the 5-minute loss for only 6 hours, but 7 real hours have passed.)\nSo, the real time is 3:00 PM.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "A month has 30 days. The THIRD Monday of the month is the 17th.\n\nOn which day of the week is the last day of the month?",
+      options: ["Saturday", "Monday", "Tuesday", "Sunday"], answer: 3,
+      solution: "- The Mondays are 3rd, 10th, 17th, 24th (17 is the third, since 3 is the first).\n- The last day is the 30th: 30 − 24 = 6 days after Monday the 24th.\n" +
+        "- Monday + 6 days = Sunday.\nSo, the last day of the month is a Sunday.",
+    },
+    {
+      for: 10, skill: "PATTERN",
+      stem: "Look at these time periods:\n9:15 AM to 10:05 AM, 11:40 AM to 1:05 PM, 2:50 PM to 4:50 PM, 6:25 PM to ?\n\nWhat time comes in place of \"?\"",
+      options: ["8:55 PM", "8:25 PM", "9:00 PM", "9:10 PM"], answer: 2,
+      solution: "Find the length of each period.\n- 9:15 to 10:05 = 50 minutes\n- 11:40 to 1:05 = 1 hour 25 minutes = 85 minutes\n- 2:50 to 4:50 = 2 hours = 120 minutes\n" +
+        "The periods grow by 35 minutes each time, so the next lasts 120 + 35 = 155 minutes = 2 hours 35 minutes.\n- 6:25 PM + 2 hours 35 minutes = 9:00 PM.\nSo, the answer is 9:00 PM.",
+    },
+    {
+      for: 11, skill: "EVALUATION",
+      stem: "Statement: Every month has at least 28 days and at most 31 days.\n\nWhich of these MUST be true from the statement alone?",
+      options: ["Any 5 months together have at least 140 days", "A year has at least 360 days", "Any 2 months together have at most 60 days", "Some month has exactly 30 days"], answer: 0,
+      solution: "Use only the smallest (28) and largest (31) number of days.\n- a: 5 months have at least 5 × 28 = 140 days ✓\n- b: 12 months have at least 12 × 28 = 336 days, not 360 ✗\n" +
+        "- c: 2 months can have up to 31 + 31 = 62 days ✗\n- d: the statement does not say any month has exactly 30 days ✗\nSo, only option a must be true.",
+    },
+    {
+      for: 12, skill: "DECOMPOSITION",
+      stem: "Use the clues to find Meera's birthday.\n- Her birth month has 30 days.\n- The name of the month does not end in \"ber\".\n- The name of the month has the letter \"n\" in it.\n- Her date is odd, a multiple of 7, and after the 15th.\n\nWhen is Meera's birthday?",
+      options: ["21st April", "14th June", "28th June", "21st June"], answer: 3,
+      solution: "- Months with 30 days: April, June, September, November.\n- Not ending in \"ber\": April, June.\n- Has the letter \"n\": June (April has no \"n\").\n" +
+        "- Multiples of 7 after the 15th: 21 and 28. The odd one is 21.\nSo, Meera's birthday is 21st June.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "Five boxes stand in a row. They hold 2 circles, 2 squares and 1 triangle, one shape in each box.\n- The two circles are in boxes next to each other.\n- The two squares are NOT next to each other.\n- The triangle is NOT in an end box.\n\nAt the LEAST, how many boxes must you open to be sure what is in every box?",
+      options: ["0", "1", "2", "3"], answer: 2,
+      solution: "First list every arrangement that fits the clues (box 1 to box 5):\n- Circle, Circle, Square, Triangle, Square\n- Square, Circle, Circle, Triangle, Square\n- Square, Triangle, Circle, Circle, Square\n- Square, Triangle, Square, Circle, Circle\n" +
+        "One box is not enough: a box shows only one of 3 shapes, so it cannot pick out 1 arrangement from 4.\n" +
+        "Two boxes are enough: open box 3.\n- If it is a square, the arrangement is the 1st or the 4th: box 1 (circle or square) tells which.\n- If it is a circle, it is the 2nd or the 3rd: box 2 (circle or triangle) tells which.\nSo, you must open at least 2 boxes.",
     },
   ],
 };
