@@ -307,6 +307,22 @@ function antWalk(pts: [number, number][], label: string, n = 6, s = 18) {
 const maze = (rows: string[], s = 34) => svg(rows[0].length * s + 6, rows.length * s + 6, rows.map((r, i) => [...r].map((k, j) =>
   `<rect x="${3 + j * s}" y="${3 + i * s}" width="${s}" height="${s}" fill="${k === "#" ? "#57534e" : k === "S" ? "#bbf7d0" : k === "E" ? "#fde68a" : "#fff"}" stroke="${INK}" stroke-width="1.2"/>${k !== "#" && k !== "." ? txt(3 + j * s + s / 2, 3 + i * s + s / 2 + 5, k, 'font-size="15"') : ""}`).join("")).join(""));
 
+// ---------- Chapter 8 helpers ----------
+type Sh = Parameters<typeof shape>[0];
+const SHC: Partial<Record<Sh, string>> = { triangle: "#ef4444", circle: "#f97316", square: "#2563eb", star: "#ca8a04", diamond: "#16a34a", pentagon: "#7c3aed" };
+const wshape = (k: Sh | "?", size = 28) => k === "?" ? `<span class="hsq" style="width:${size}px;height:${size}px">?</span>` : shape(k, { fill: true, colour: SHC[k], size });
+/** A balanced scale: shapes on the left pan and on the right pan. */
+const balance = (left: (Sh | "?")[], right: (Sh | "?")[], label = "") => {
+  const pan = (xs: (Sh | "?")[]) => `<div style="display:flex;gap:2px;justify-content:center;min-width:110px;border-bottom:3px solid ${INK};padding:0 4px 2px">${xs.map((k) => wshape(k)).join("")}</div>`;
+  return `<div style="text-align:center"><div style="display:flex;align-items:flex-end;gap:0">${pan(left)}<div style="width:16px"></div>${pan(right)}</div>` +
+    svg(250, 34, `<line x1="10" y1="2" x2="240" y2="2" stroke="${INK}" stroke-width="4"/><polygon points="125,2 110,32 140,32" fill="#94a3b8" stroke="${INK}" stroke-width="2"/>`) +
+    (label ? `<div style="font-weight:800;font-size:12px">${label}</div>` : "") + `</div>`;
+};
+/** A plain table: the first row is the header. */
+const dataTable = (rows: string[][]) => `<table class="htab" style="font-size:13px"><tr>${rows[0].map((c) => `<th>${c}</th>`).join("")}</tr>${rows.slice(1).map((r) => `<tr>${r.map((c, j) => `<td${j === 0 ? ' class="b"' : ""}>${c}</td>`).join("")}</tr>`).join("")}</table>`;
+/** A shape equation such as triangle = circle + square. */
+const shapeEq = (left: Sh[], right: Sh[]) => `<div style="display:flex;align-items:center;gap:6px;font-weight:800;font-size:20px">${left.map((k) => wshape(k)).join("<span>+</span>")}<span>=</span>${right.map((k) => wshape(k)).join("<span>+</span>")}</div>`;
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -1288,6 +1304,114 @@ export const C4: Record<number, HQ[]> = {
       solution: "Check every shape that has a neighbour on both sides (counting from the left).\n- Shape 2 (square): triangle and circle ✓\n- Shape 4 (pentagon): circle and triangle ✓\n- Shape 7 (square): circle and triangle ✓\n" +
         "- Shape 9 (diamond): triangle and circle ✓\n- Shape 12 (pentagon): triangle and circle ✓\n- Shape 14 (square): circle and triangle ✓\n- Shape 17 (diamond): circle and triangle ✓\n" +
         "Totals: square 3 times, pentagon 2 times, diamond 2 times. A circle is never between a triangle and a circle.\nSo, the square is coloured the most times.",
+    },
+  ],
+  8: [
+    {
+      for: 1, skill: "ABSTRACT",
+      stem: "The shapes are weighing stones. Shapes of the same kind weigh the same.\n\nWhich statement is DEFINITELY true?",
+      fig: `<div style="display:flex;flex-direction:column;gap:6px;align-items:center">${shapeEq(["triangle"], ["circle", "square"])}${shapeEq(["circle", "circle"], ["star"])}${shapeEq(["star", "circle"], ["square", "square"])}</div>`,
+      options: ["The triangle is heavier than the star.", "The square is heavier than the star.", "The triangle weighs the same as the star and the circle together.", "Two squares weigh the same as the triangle and the circle together."], answer: 0,
+      solution: "Write every stone in terms of circles.\n- Clue 2: star = 2 circles.\n- Clue 3: 2 squares = star + circle = 3 circles, so 1 square = 1½ circles.\n- Clue 1: triangle = circle + square = 1 + 1½ = 2½ circles.\n" +
+        "Now check the options.\n- a: triangle (2½) is heavier than star (2) ✓\n- b: square (1½) is lighter than star (2) ✗\n- c: star + circle = 3, but triangle = 2½ ✗\n- d: 2 squares = 3, but triangle + circle = 3½ ✗\nSo, option a is definitely true.",
+    },
+    {
+      for: 2, skill: "ABSTRACT",
+      stem: "Scale A is balanced. Each kind of shape has a different weight.\n\nWhat must go in place of \"?\" so that scale B is ALSO balanced?",
+      fig: row([balance(["triangle", "square", "circle"], ["square", "diamond", "diamond"], "Scale A"), balance(["triangle", "circle", "circle", "diamond"], ["diamond", "diamond", "?"], "Scale B")], 26),
+      options: ["A diamond and a circle", "A triangle", "A triangle and a circle", "Two diamonds"], answer: 0,
+      solution: "Scale A: a square is on both pans, so take it away from both sides. Then triangle + circle = 2 diamonds.\n" +
+        "Scale B, left pan: (triangle + circle) + circle + diamond = 2 diamonds + circle + diamond = 3 diamonds + circle.\n" +
+        "Right pan: 2 diamonds + ?. For balance, ? = 3 diamonds + circle − 2 diamonds = 1 diamond + 1 circle.\n" +
+        "- A triangle alone is only sure to balance if a triangle equals a diamond + a circle, which we do not know.\n- A triangle and a circle = 2 diamonds, which is one circle short.\n- Two diamonds = triangle + circle, again one circle short.\nSo, a diamond and a circle must go in place of \"?\".",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "The table shows what we measure, its unit, and the tool used to measure it.\n\nWhich pair fills the two \"?\" correctly?",
+      fig: dataTable([["We measure", "Unit", "Tool"], ["Weight", "kilogram", "weighing balance"], ["Length", "metre", "?"], ["Time", "?", "clock"], ["Volume", "litre", "measuring jug"]]),
+      options: ["measuring tape, second", "thermometer, second", "measuring tape, kilogram", "measuring jug, litre"], answer: 0,
+      solution: "Each row matches a thing we measure with its unit and its tool.\n- Length is measured in metres with a measuring tape (or a ruler).\n- Time is measured with a clock in seconds (or minutes, hours).\n" +
+        "- A thermometer measures temperature, not length.\n- Kilogram is the unit of weight, not time.\n- A measuring jug and litres are for volume.\nSo, the pair is measuring tape and second.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "A water tank has 47 litres of water. There are three bags of empty bottles:\n- Bag 1: 6 bottles of 4 litres each\n- Bag 2: 7 bottles of 5 litres each\n- Bag 3: 3 bottles of 2 litres each\nThe tank must be emptied. Each bottle used must be filled completely, and at least one bottle from EACH bag must be used.\n\nWhat is the MOST number of bottles that can be left empty?",
+      options: ["3", "4", "5", "6"], answer: 2,
+      solution: "There are 6 + 7 + 3 = 16 bottles. To leave the most bottles empty, fill as FEW bottles as possible, so use big bottles first.\n" +
+        "- All 7 bottles of 5 litres: 35 litres. 47 − 35 = 12 litres are left.\n- 12 litres must use at least one 4-litre and one 2-litre bottle: 4 + 4 + 2 + 2 = 12 → 4 more bottles.\n" +
+        "- Filled: 7 + 2 + 2 = 11 bottles. (Another way: 5 × 5-litre + 5 × 4-litre + 1 × 2-litre = 25 + 20 + 2 = 47, also 11 bottles.)\n" +
+        "- 10 bottles cannot hold 47 litres with at least one 2-litre bottle: the most they can hold is 7 × 5 + 2 × 4 + 1 × 2 = 45 litres.\n" +
+        "Empty bottles: 16 − 11 = 5\nSo, at most 5 bottles can be left empty.",
+    },
+    {
+      for: 5, skill: "DECOMPOSITION",
+      stem: "You have buckets of 7 litres, 4 litres and 2 litres. Each bucket used must be filled completely, and each size must be used at least once. A size can be used many times.\n\nWhat is the LEAST number of buckets needed to hold EXACTLY 37 litres?",
+      options: ["6", "7", "8", "9"], answer: 2,
+      solution: "Use as many 7-litre buckets as possible, but check that the rest can be made with 4-litre AND 2-litre buckets.\n" +
+        "- 5 buckets of 7 litres = 35, leaving 2 litres: no room for a 4-litre bucket ✗\n- 4 buckets of 7 litres = 28, leaving 9 litres: 9 is odd, but 4s and 2s always make an even number ✗\n" +
+        "- 3 buckets of 7 litres = 21, leaving 16 litres: 4 + 4 + 4 + 2 + 2 = 16 → 3 + 3 + 2 = 8 buckets ✓\n- Fewer 7-litre buckets need more buckets in total.\nSo, the least number of buckets is 8.",
+    },
+    {
+      for: 6, skill: "DECOMPOSITION",
+      stem: "An airline allows 25 kg of luggage in total. Johny has two bags: bag A weighs 9 kg and bag B weighs 7 kg. He wants to add the SAME weight to each bag.\n\nWhat is the most he can add to EACH bag?",
+      options: ["4 kg 500 g", "9 kg", "4 kg", "5 kg"], answer: 0,
+      solution: "- The bags already weigh 9 + 7 = 16 kg.\n- Extra weight allowed: 25 − 16 = 9 kg.\n- This is shared equally between two bags: 9 kg ÷ 2 = 4½ kg = 4 kg 500 g.\n" +
+        "(9 kg is the total for both bags, not for each bag.)\nSo, he can add at most 4 kg 500 g to each bag.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Rheya's mother and father together weigh 140 kg. Her father is 10 kg heavier than her mother. Rheya and her brother together weigh 18 kg less than their mother. Her brother is 7 kg heavier than Rheya.\n\nHow much does Rheya weigh?",
+      options: ["20 kg", "27 kg", "23 kg", "47 kg"], answer: 0,
+      solution: "- Father + mother = 140 kg, and the father has 10 kg extra. Take away the extra: 140 − 10 = 130, and 130 ÷ 2 = 65. So, the mother weighs 65 kg (and the father 75 kg).\n" +
+        "- Rheya + brother = 65 − 18 = 47 kg.\n- The brother has 7 kg extra. Take away the extra: 47 − 7 = 40, and 40 ÷ 2 = 20. So, Rheya weighs 20 kg (and her brother 27 kg).\n" +
+        "Check: 20 + 27 = 47 = 65 − 18 ✓\nSo, Rheya weighs 20 kg.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "Ravi's mother asked him to buy 2 kg of mangoes, 3 kg of papaya and 500 g of strawberries. Ravi bought 1 kg of mangoes, 4 kg of papaya and 1 kg 500 g of apples instead.\n\nCompared with his mother's list, how much did Ravi spend?",
+      fig: dataTable([["Fruit", "Mango", "Papaya", "Strawberry", "Apple"], ["Price for 1 kg", "Rs 120", "Rs 45", "Rs 160", "Rs 140"]]),
+      options: ["Rs 55 more", "Rs 55 less", "Rs 45 more", "Rs 135 more"], answer: 0,
+      solution: "Mother's list:\n- 2 kg mangoes: 2 × 120 = Rs 240\n- 3 kg papaya: 3 × 45 = Rs 135\n- 500 g strawberries = half a kg: 160 ÷ 2 = Rs 80\n- Total: 240 + 135 + 80 = Rs 455\n" +
+        "What Ravi bought:\n- 1 kg mangoes: Rs 120\n- 4 kg papaya: 4 × 45 = Rs 180\n- 1 kg 500 g apples: 140 + 70 = Rs 210\n- Total: 120 + 180 + 210 = Rs 510\n" +
+        "Difference: 510 − 455 = Rs 55, and Ravi's total is bigger.\nSo, Ravi spent Rs 55 more.",
+    },
+    {
+      for: 9, skill: "EVALUATION",
+      stem: "In a group, a heavier person is ALWAYS taller (but a taller person need not be heavier).\n- A is heavier than B.\n- C is taller than A.\n- D is heavier than C.\n- E is taller than D.\n- B is heavier than F.\n\nWho is DEFINITELY the tallest?",
+      options: ["A", "D", "E", "It cannot be found"], answer: 2,
+      solution: "Turn every clue into a clue about height.\n- A heavier than B → A taller than B.\n- C taller than A.\n- D heavier than C → D taller than C.\n- E taller than D.\n- B heavier than F → B taller than F.\n" +
+        "Join them: E > D > C > A > B > F (in height).\nEveryone is in one chain, so E is taller than all the others.\nSo, E is definitely the tallest.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "25 bottles stand in a row. The 1st bottle from the left has 1 litre of water, the 2nd has 2 litres, and so on up to the 25th.\n- First, the 4th bottle from the left is swapped with the 7th bottle from the right.\n- Then, the 10th bottle from the right is swapped with the 2nd bottle from the left.\n\nHow much water is there now in the first 5 bottles from the left, together?",
+      options: ["44 litres", "15 litres", "40 litres", "47 litres"], answer: 0,
+      solution: "Change \"from the right\" into \"from the left\": with 25 bottles, the nth bottle from the right is bottle 25 − n + 1 from the left.\n" +
+        "- 7th from the right = 25 − 7 + 1 = 19th from the left (19 litres). After the first swap, place 4 has 19 litres.\n" +
+        "- 10th from the right = 25 − 10 + 1 = 16th from the left (16 litres). After the second swap, place 2 has 16 litres.\n" +
+        "- First 5 bottles now: 1 + 16 + 3 + 19 + 5 = 44 litres.\n(Before the swaps they held 1 + 2 + 3 + 4 + 5 = 15 litres.)\nSo, the first 5 bottles hold 44 litres.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "5 apples weigh the same as 3 oranges. One orange weighs 150 g more than one apple. All apples weigh the same and all oranges weigh the same.\n\nHow much does one apple weigh?",
+      options: ["225 g", "150 g", "375 g", "450 g"], answer: 0,
+      solution: "Replace each orange with \"an apple + 150 g\".\n- 3 oranges = 3 apples + 3 × 150 g = 3 apples + 450 g.\n- 5 apples = 3 apples + 450 g.\n- Take 3 apples from both sides: 2 apples = 450 g.\n" +
+        "- 1 apple = 450 ÷ 2 = 225 g. (An orange is 375 g.)\nCheck: 5 × 225 = 1125 g and 3 × 375 = 1125 g ✓\nSo, one apple weighs 225 g.",
+    },
+    {
+      for: "extra", skill: "EVALUATION",
+      stem: "A shopkeeper has three stones of 1 kg, 3 kg and 9 kg. He may put the stones only on ONE pan of the balance, and the thing to be weighed on the other pan.\n\nWhich of these weights can he NOT measure?",
+      options: ["4 kg", "7 kg", "10 kg", "12 kg"], answer: 1,
+      solution: "With the stones on one pan, he can measure only sums of the stones.\n- 4 = 1 + 3 ✓\n- 10 = 1 + 9 ✓\n- 12 = 3 + 9 ✓\n" +
+        "- All the sums he can make: 1, 3, 4, 9, 10, 12, 13. 7 is not one of them ✗\n(7 kg could be measured only by putting the 3 kg stone on the same pan as the thing and the 1 kg and 9 kg stones on the other pan, which is not allowed here.)\nSo, he cannot measure 7 kg.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "A dice has the numbers 1 to 6 on its faces, one number on each face.\n- The number opposite 2 is greater than every number next to 2.\n- The number opposite 1 is less than 4.\n\nWhich statement is DEFINITELY true?",
+      options: ["4 is opposite 5", "3 is next to 1", "6 is next to 2", "1 is opposite 4"], answer: 0,
+      solution: "Each face has 1 opposite face and 4 faces next to it.\n- Clue 1: the number opposite 2 is bigger than all four numbers next to 2, so it is the biggest of the other five numbers: 6 is opposite 2.\n" +
+        "- Left: 1, 3, 4 and 5 make two opposite pairs.\n- Clue 2: the number opposite 1 is 3, 4 or 5, and less than 4, so it is 3. So, 3 is opposite 1.\n- The last pair: 4 is opposite 5.\n" +
+        "- b is false (3 is opposite 1), c is false (6 is opposite 2) and d is false (4 is opposite 5).\nSo, \"4 is opposite 5\" is definitely true.",
     },
   ],
 };
