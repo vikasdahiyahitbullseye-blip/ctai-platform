@@ -1985,4 +1985,105 @@ export const C4: Record<number, HQ[]> = {
         "To line up ♥ in column 4: move strip 1 one step left, keep strip 2, and move strips 3 and 4 one step right.\nSo, ♥ can be lined up.",
     },
   ],
+  14: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "In a test, a CORRECT answer gets 4 marks, a WRONG answer loses 2 marks, and a question left out gets 0. The table shows John's results, with some values missing.\n\nHow many questions did John answer CORRECTLY in the three tests altogether?",
+      fig: dataTable([["Test", "Correct", "Wrong", "Attempted", "Score"], ["Maths", "9", "?", "?", "26"], ["Science", "?", "3", "?", "42"], ["English", "?", "?", "20", "50"]]),
+      options: ["33", "39", "36", "49"], answer: 2,
+      solution: "Find the missing numbers in each row.\n- Maths: 9 correct = 36 marks. The score is 26, so 10 marks were lost: 10 ÷ 2 = 5 wrong.\n- Science: 3 wrong lose 6 marks, so correct answers gave 42 + 6 = 48 marks: 48 ÷ 4 = 12 correct.\n" +
+        "- English: 20 attempted. If all were correct: 80 marks. Each wrong answer changes +4 into −2, a loss of 6. 80 − 50 = 30, and 30 ÷ 6 = 5 wrong, so 15 correct. Check: 15 × 4 − 5 × 2 = 60 − 10 = 50 ✓\n" +
+        "Total correct: 9 + 12 + 15 = 36\n(49 is the number of questions attempted: 14 + 15 + 20.)\nSo, John answered 36 questions correctly.",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "The table shows the marks of A, B and C in six subjects.\n\nIn how many subjects is C's mark strictly BETWEEN A's and B's marks (in either order)?",
+      fig: dataTable([["Subject", "A", "B", "C"], ["English", "72", "65", "70"], ["Maths", "80", "88", "84"], ["Science", "55", "60", "66"], ["Hindi", "90", "78", "78"], ["EVS", "64", "70", "58"], ["Art", "85", "75", "80"]]),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Check each subject: C must be more than the smaller mark and less than the bigger mark.\n- English: 65 < 70 < 72 ✓\n- Maths: 80 < 84 < 88 ✓ (here B is higher than A)\n- Science: C (66) is the highest ✗\n" +
+        "- Hindi: C (78) is EQUAL to B, not strictly between ✗\n- EVS: C (58) is the lowest ✗\n- Art: 75 < 80 < 85 ✓\nSo, C is between the other two in 3 subjects.",
+    },
+    {
+      for: 3, skill: "DECOMPOSITION",
+      stem: "Each shop sells three of these five fruits: apples, bananas, mangoes, grapes and pears. Each shop DISPLAYS the two fruits it does NOT sell.\n- Shop A displays apples and grapes.\n- Shop B displays mangoes and apples.\n- Shop C displays bananas and grapes.\n\nWhich fruit can be bought ONLY in shop C?",
+      options: ["Mangoes", "Pears", "Apples", "Grapes"], answer: 2,
+      solution: "A shop sells the three fruits it does NOT display.\n- Shop A sells bananas, mangoes and pears.\n- Shop B sells bananas, grapes and pears.\n- Shop C sells apples, mangoes and pears.\n" +
+        "- Apples: sold only in C ✓\n- Mangoes: A and C\n- Pears: all three shops\n- Grapes: only in B, not in C\n(Apples are on show in shops A and B, which is exactly why they cannot be bought there.)\nSo, apples can be bought only in shop C.",
+    },
+    {
+      for: 4, skill: "PATTERN",
+      stem: "A shop's sales for the first five months are shown. The same pattern continues.\n\nHow many units are sold in the first 8 months altogether?",
+      fig: dataTable([["Month", "1", "2", "3", "4", "5"], ["Units sold", "12", "15", "21", "30", "42"]]),
+      options: ["252", "348", "396", "330"], answer: 1,
+      solution: "Look at how much the sales grow each month: 15 − 12 = 3, 21 − 15 = 6, 30 − 21 = 9, 42 − 30 = 12. The growth goes up by 3 each time.\n" +
+        "- Month 6: 42 + 15 = 57\n- Month 7: 57 + 18 = 75\n- Month 8: 75 + 21 = 96\n" +
+        "Total: 12 + 15 + 21 + 30 + 42 + 57 + 75 + 96 = 348\n(252 adds only the first 7 months.)\nSo, 348 units are sold in 8 months.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "Pranav has 12 pencils, Sheetal 15, Tarun 9, Sanjay 20 and Meenakshi 16. Two of them put their pencils together.\n\nHow many DIFFERENT pairs can share their pencils equally among 7 children, with none left over?",
+      options: ["1", "2", "3", "4"], answer: 2,
+      solution: "The pair's total must be a multiple of 7 (7, 14, 21, 28, 35, ...). Check all 10 pairs:\n" +
+        "- Pranav + Tarun = 21 ✓\n- Pranav + Meenakshi = 28 ✓\n- Sheetal + Sanjay = 35 ✓\n" +
+        "- The others: 27, 32, 24, 31, 29, 25, 36 are not multiples of 7.\nSo, 3 different pairs can share their pencils equally among 7 children.",
+    },
+    {
+      for: 6, skill: "EVALUATION",
+      stem: "The table shows the marks of five friends in four subjects.\n\nWho has the LOWEST total marks?",
+      fig: dataTable([["Friend", "English", "Maths", "Science", "Hindi"], ["A", "70", "65", "75", "67"], ["B", "72", "80", "88", "62"], ["C", "80", "73", "60", "85"], ["D", "90", "57", "85", "82"], ["E", "68", "91", "79", "70"]]),
+      options: ["B", "C", "D", "A"], answer: 3,
+      solution: "Add each friend's marks.\n- A: 70 + 65 + 75 + 67 = 277\n- B: 72 + 80 + 88 + 62 = 302\n- C: 80 + 73 + 60 + 85 = 298\n- D: 90 + 57 + 85 + 82 = 314\n- E: 68 + 91 + 79 + 70 = 308\n" +
+        "A has the lowest total, even though A is NOT the lowest in any single subject (the lowest marks are E 68, D 57, C 60 and B 62).\nSo, A has the lowest total.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Asha was NOT born on a Tuesday, Thursday or Saturday. Bilal was NOT born on a Monday, Wednesday or Sunday. Asha and Bilal were born on the same day of the week. Chetan was born 3 days of the week after them.\n\nOn which day was Chetan born?",
+      options: ["Tuesday", "Monday", "Sunday", "Thursday"], answer: 1,
+      solution: "- Asha could be born on Sunday, Monday, Wednesday or Friday.\n- Bilal could be born on Tuesday, Thursday, Friday or Saturday.\n- The only day in both lists is Friday.\n" +
+        "- 3 days after Friday: Saturday, Sunday, Monday.\nSo, Chetan was born on a Monday.",
+    },
+    {
+      for: 8, skill: "DECOMPOSITION",
+      stem: "In a survey, people said whether they like cricket, chess, both or neither.\n\nHow many people (men and women together) like ONLY chess?",
+      fig: dataTable([["Group", "People asked", "Like cricket", "Like chess", "Like neither"], ["Men", "50", "32", "20", "8"], ["Women", "45", "25", "22", "6"]]),
+      options: ["42", "24", "18", "14"], answer: 1,
+      solution: "First find how many like BOTH games in each group.\n- Men: 50 − 8 = 42 like at least one game. Cricket + chess = 32 + 20 = 52, so 52 − 42 = 10 men like both.\n- Women: 45 − 6 = 39 like at least one. 25 + 22 = 47, so 47 − 39 = 8 women like both.\n" +
+        "Only chess = chess − both:\n- Men: 20 − 10 = 10\n- Women: 22 − 8 = 14\nTotal: 10 + 14 = 24\n(42 adds everyone who likes chess, including those who also like cricket.)\nSo, 24 people like only chess.",
+    },
+    {
+      for: 9, skill: "DECOMPOSITION",
+      stem: "Five buildings are shown, with their floors.\n- The tallest building does not allow dogs.\n- The second tallest does not allow cats.\n- The shortest does not allow rabbits.\n- The second shortest does not allow birds.\nSam has a cat and a rabbit.\n\nIn how many buildings can Sam live?",
+      fig: stepBars([["A", 0, 6], ["B", 0, 9], ["C", 0, 5], ["D", 0, 10], ["E", 0, 7]], 14, "#a5b4fc"),
+      options: ["2", "3", "1", "4"], answer: 1,
+      solution: "Count the floors: A 6, B 9, C 5, D 10, E 7.\n- Tallest: D → no dogs\n- Second tallest: B → no cats ✗ for Sam\n- Shortest: C → no rabbits ✗ for Sam\n- Second shortest: A → no birds\n- E has no rule.\n" +
+        "Sam has no dog or bird, so D, A and E are fine for him.\nSo, Sam can live in 3 buildings.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "A rabbit, a snake, a monkey and a frog are named Jack, John, Joe and Jude (one name each).\n- Joe is neither the frog nor the monkey.\n- Jack is either the snake or the frog.\n- John is neither the snake nor the monkey.\n- Jude is not the rabbit.\n\nWhich animal's name can be found for SURE, and what is it?",
+      options: ["The rabbit is John", "The monkey is Jude", "The snake is Jack", "The frog is John"], answer: 1,
+      solution: "Find who can be the monkey.\n- Joe is not the monkey.\n- Jack is the snake or the frog, so not the monkey.\n- John is not the monkey.\n- So, the monkey must be Jude ✓\n" +
+        "The rest is not fixed: (rabbit John, snake Joe, frog Jack) and (rabbit Joe, snake Jack, frog John) both fit all the clues, so options a, c and d are not sure.\nSo, the monkey is Jude.",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "Riya's total marks in 5 tests are 80. After her 6th test, her marks could be shared equally as 17 marks for each test.\n\nHow many marks did she get in the 6th test?",
+      options: ["17", "22", "18", "21"], answer: 1,
+      solution: "- After 6 tests, 17 marks for each test means a total of 6 × 17 = 102 marks.\n- Before the 6th test the total was 80.\n- 6th test: 102 − 80 = 22 marks.\nSo, she got 22 marks in the 6th test.",
+    },
+    {
+      for: "extra", skill: "ABSTRACT",
+      stem: "In a pictograph, one ★ stands for 4 children. Half a ★ stands for 2 children. The \"Cricket\" row shows 6 whole stars and a half star.\n\nHow many children chose cricket?",
+      options: ["24", "6", "26", "28"], answer: 2,
+      solution: "- 6 whole stars: 6 × 4 = 24 children\n- Half a star: 2 children\n- Total: 24 + 2 = 26\nSo, 26 children chose cricket.",
+    },
+    {
+      for: "P", skill: "ABSTRACT",
+      stem: "In this 4 × 4 grid, every ROW and every COLUMN must have exactly 2 circles. A cross (×) means that square has no circle.\n\nWhich option correctly completes rows 3 and 4?",
+      fig: cellTable([["●", "●", "", ""], ["", "●", "", "●"], ["×", "", "", ""], ["", "", "", ""]], 34, (r) => (r >= 2 ? "#eef0ff" : "#fff")),
+      options: [cellTable([["", "", "●", "●"], ["●", "", "●", ""]], 26), cellTable([["●", "", "●", ""], ["", "", "●", "●"]], 26), cellTable([["", "●", "●", ""], ["●", "", "", "●"]], 26), cellTable([["", "", "●", "●"], ["", "", "●", "●"]], 26)], optHtml: true, answer: 0,
+      solution: "Count the circles still needed in each column.\n- Column 1: has 1 → needs 1 more\n- Column 2: has 2 → needs 0\n- Column 3: has 0 → needs 2, so BOTH rows 3 and 4 have a circle in column 3\n- Column 4: has 1 → needs 1 more\n" +
+        "Row 3 has a cross in column 1, so its second circle must be in column 4. Then row 4's second circle is in column 1.\n- Option b puts a circle on the cross, option c adds a third circle to column 2, and option d gives column 4 three circles.\nSo, option a completes the grid.",
+    },
+  ],
 };
