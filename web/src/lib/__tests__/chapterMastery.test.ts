@@ -56,24 +56,32 @@ describe("suggested chapter", () => {
     expect(suggestChapter([ch("a"), ch("b")], [])).toMatchObject({ chapter: { id: "a" }, reason: "start" });
   });
 
-  it("keeps the student in the chapter they are working on until it is mastered", () => {
+  it("keeps the student in the first unmastered chapter until it is mastered", () => {
     const s = suggestChapter([ch("a", mastered), ch("b", learning), ch("c")], [{ chapterId: "b" }, { chapterId: "b" }]);
     expect(s).toMatchObject({ chapter: { id: "b" }, reason: "continue" });
   });
 
-  it("suggests the next chapter once the current one is mastered, skipping mastered and empty ones", () => {
+  it("moves to the next chapter once the one before is mastered, skipping mastered and empty ones", () => {
     const s = suggestChapter([ch("a", mastered), ch("b", mastered), ch("c", fresh, false), ch("d")], [{ chapterId: "a" }, { chapterId: "a" }]);
-    expect(s).toMatchObject({ chapter: { id: "d" }, reason: "advance", mastered: { id: "a" } });
+    expect(s).toMatchObject({ chapter: { id: "d" }, reason: "advance", mastered: { id: "b" } });
   });
 
-  it("goes back to an earlier unmastered chapter after the last one, and stops when all are mastered", () => {
-    expect(suggestChapter([ch("a"), ch("b", mastered)], [{ chapterId: "b" }])).toMatchObject({ chapter: { id: "a" }, reason: "advance" });
+  it("never suggests a later island while earlier ones are not done", () => {
+    // Answers in Chapter 4 (e.g. from a test) do not move the suggestion past Chapters 1–3.
+    const recent = Array.from({ length: 10 }, () => ({ chapterId: "d" }));
+    expect(suggestChapter([ch("a"), ch("b"), ch("c"), ch("d", learning)], recent)).toMatchObject({ chapter: { id: "a" }, reason: "start" });
+    expect(suggestChapter([ch("a", mastered), ch("b", learning), ch("c"), ch("d", learning)], recent)).toMatchObject({ chapter: { id: "b" }, reason: "continue" });
+    expect(suggestChapter([ch("a"), ch("b", mastered)], [{ chapterId: "b" }])).toMatchObject({ chapter: { id: "a" }, reason: "start" });
     expect(suggestChapter([ch("a", mastered), ch("b", mastered)], [{ chapterId: "b" }])).toBeNull();
   });
 
-  it("uses where most recent answers are, so one stray answer elsewhere does not move the suggestion", () => {
-    const recent = [{ chapterId: "c" }, { chapterId: "b" }, { chapterId: "b" }, { chapterId: "b" }];
-    expect(suggestChapter([ch("a"), ch("b", learning), ch("c")], recent)?.chapter.id).toBe("b");
+  it("keeps each world (CT, AI) in its own order", () => {
+    const w = (id: string, part: string, state = fresh) => ({ id, part, state, available: true });
+    const book = [w("ct1", "CT", mastered), w("ct2", "CT"), w("ai1", "AI"), w("ai2", "AI", learning)];
+    expect(suggestChapter(book, [])?.chapter.id).toBe("ct2");
+    expect(suggestChapter(book, [{ chapterId: "ai2" }, { chapterId: "ai2" }])).toMatchObject({ chapter: { id: "ai1" }, reason: "start" });
+    const ctDone = [w("ct1", "CT", mastered), w("ai1", "AI")];
+    expect(suggestChapter(ctDone, [{ chapterId: "ct1" }])?.chapter.id).toBe("ai1");
   });
 });
 

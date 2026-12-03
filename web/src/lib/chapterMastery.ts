@@ -2,7 +2,7 @@
 //
 // Level in a chapter (where the next practice round starts): Easy → Medium → Hard, from the student's recent answers there.
 // Mastered: enough recent work, a high weighted score, and Hard questions answered right.
-// Suggestion: keep going in the chapter the student is working on until it is mastered, then the next chapter not yet mastered.
+// Suggestion: the first chapter in book order that is not mastered (islands are done in order).
 import { weighted, type Evidence } from "./mastery";
 
 export type ChapterEvidence = Evidence & { chapterId: string };
@@ -60,21 +60,26 @@ export function masteryNeeds(s: ChapterState): string[] {
 export type Suggestion<T> = { chapter: T; reason: "start" | "continue" | "advance"; mastered?: T } | null;
 
 /**
- * The chapter to suggest. `ordered` is the book order (CT chapters, then AI); `recent` the student's latest answers, newest first.
- * The chapter the student is working on is where most of their last 15 answers are.
+ * The chapter to suggest: the first chapter in book order that is not mastered, so islands are done in order and a
+ * student is never sent ahead while earlier islands are untouched. `ordered` is the book order (CT chapters, then AI);
+ * `recent` the student's latest answers, newest first. Each world (CT, AI) keeps its own order: the suggestion stays in
+ * the world where most of the last 15 answers are (CT for a new student), and moves to the other world only when every
+ * island of this one is mastered.
  */
-export function suggestChapter<T extends { id: string; state: ChapterState; available: boolean }>(ordered: T[], recent: { chapterId: string }[]): Suggestion<T> {
+export function suggestChapter<T extends { id: string; state: ChapterState; available: boolean; part?: string }>(ordered: T[], recent: { chapterId: string }[]): Suggestion<T> {
   const open = ordered.filter((c) => c.available);
   const counts = new Map<string, number>();
-  for (const r of recent.slice(0, 15)) counts.set(r.chapterId, (counts.get(r.chapterId) ?? 0) + 1);
-  const current = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const cur = open.find((c) => c.id === current);
-  const firstOpen = open.find((c) => !c.state.mastered);
-  if (!cur) return firstOpen ? { chapter: firstOpen, reason: "start" } : null;
-  if (!cur.state.mastered) return { chapter: cur, reason: "continue" };
-  const i = open.indexOf(cur);
-  const after = open.slice(i + 1).find((c) => !c.state.mastered) ?? firstOpen;
-  return after ? { chapter: after, reason: "advance", mastered: cur } : null;
+  for (const r of recent.slice(0, 15)) {
+    const part = open.find((c) => c.id === r.chapterId)?.part;
+    if (part !== undefined) counts.set(part, (counts.get(part) ?? 0) + 1);
+  }
+  const world = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? open[0]?.part;
+  const inWorld = open.filter((c) => c.part === world);
+  const chapter = inWorld.find((c) => !c.state.mastered) ?? open.find((c) => !c.state.mastered);
+  if (!chapter) return null;
+  if (chapter.state.answered > 0) return { chapter, reason: "continue" };
+  const prev = open.slice(0, open.indexOf(chapter)).reverse().find((c) => c.part === chapter.part);
+  return prev?.state.mastered ? { chapter, reason: "advance", mastered: prev } : { chapter, reason: "start" };
 }
 
 /** The difficulty a new practice round starts at, from the student's recent answers to the questions it draws on. */
