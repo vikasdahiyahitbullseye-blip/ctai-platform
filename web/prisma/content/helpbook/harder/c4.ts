@@ -168,6 +168,30 @@ const GN14: [number, number][] = [[130, 112], [130, 30], [214, 62], [222, 150], 
 const graphFig = (mark: number) => svg(262, 240, [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 6], [1, 2], [2, 3], [3, 4], [4, 5]].map(([a, b]) => ln(GN14[a][0], GN14[a][1], GN14[b][0], GN14[b][1])).join("") +
   GN14.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="16" fill="#fff" stroke="${INK}" stroke-width="2"/>${i === mark ? txt(x, y + 5, "?", 'font-size="16"') : ""}`).join(""));
 
+// ---------- Chapter 4 helpers ----------
+/** A sorting network: 4 wires (top to bottom) with comparison boxes; in each box the SMALLER number goes up. */
+const sortNet = (inputs: (number | string)[]) => {
+  const Y = (i: number) => 30 + i * 46, comps: [number, number, number][] = [[120, 0, 1], [120, 2, 3], [205, 0, 2], [235, 1, 3], [320, 1, 2]];
+  let out = inputs.map((n, i) => `<line x1="70" y1="${Y(i)}" x2="390" y2="${Y(i)}" stroke="${INK}" stroke-width="2"/>${txt(36, Y(i) + 5, n)}<circle cx="408" cy="${Y(i)}" r="13" fill="#fff" stroke="#15803d" stroke-width="2"/>`).join("");
+  out += comps.map(([x, a, b]) => `<line x1="${x}" y1="${Y(a)}" x2="${x}" y2="${Y(b)}" stroke="#4f46e5" stroke-width="3"/><circle cx="${x}" cy="${Y(a)}" r="5" fill="#4f46e5"/><circle cx="${x}" cy="${Y(b)}" r="5" fill="#4f46e5"/>`).join("");
+  out += [["Level 1", 120], ["Level 2", 220], ["Level 3", 320]].map(([t, x]) => txt(Number(x), 8, t, 'font-size="11" fill="#4f46e5"')).join("") + txt(36, 8, "Input", 'font-size="11"') + txt(408, 8, "Output", 'font-size="11"');
+  return svg(430, 190, out);
+};
+const meetGrid = (R: number, C: number, who: Record<string, [number, number]>) => {
+  const s = 44, g = 16;
+  let out = "";
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const x = 4 + c * (s + g), y = 4 + r * (s + g);
+    if (c < C - 1) out += ln(x + s, y + s / 2, x + s + g, y + s / 2);
+    if (r < R - 1) out += ln(x + s / 2, y + s, x + s / 2, y + s + g);
+    const k = Object.entries(who).find(([, [a, b]]) => a === r && b === c)?.[0] ?? "";
+    out += `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="#fff" stroke="${INK}" stroke-width="2"/>${k ? txt(x + s / 2, y + s / 2 + 7, k, 'font-size="20"') : ""}`;
+  }
+  return svg(8 + C * s + (C - 1) * g, 8 + R * s + (R - 1) * g, out);
+};
+const digitCircles = (d: [number, boolean][]) => row(d.map(([n, b]) => `<span class="hcirc${b ? " dark" : ""}" style="width:34px;height:34px;font-size:18px">${n}</span>`), 4);
+const numCards = (ns: string[], label = "Number") => row(ns.map((n, i) => `<div style="text-align:center"><div style="border:2px solid ${INK};border-radius:6px;padding:6px 12px;font-weight:800">${n}</div><div style="font-size:11px">${label} ${i + 1}</div></div>`), 12);
+
 export const C4: Record<number, HQ[]> = {
   1: [
     {
@@ -644,6 +668,138 @@ export const C4: Record<number, HQ[]> = {
       solution: "Watch the number of lamps that are ON. Each step switches two lamps, so this number changes by +2, 0 or −2.\n" +
         "It starts at 0 (even), so it is ALWAYS even. 5 and 3 are odd, so options a and b are impossible.\n" +
         "- After 1 step, only 2 lamps can be on. So, option c is impossible.\n- After 2 steps: switch on lamps 1 and 2, then lamps 3 and 4. Now 4 lamps are on. Option d is possible.",
+    },
+  ],
+  4: [
+    {
+      for: 1, skill: "DECOMPOSITION",
+      stem: "In this sorting network, each blue line is a comparison box. The two numbers meeting at a box are compared: the SMALLER number goes on along the upper line and the BIGGER number along the lower line.\n\nWhat are the numbers on the four lines (top to bottom) after LEVEL 2?",
+      fig: sortNet([4705, 4075, 4570, 4507]),
+      options: ["4075, 4570, 4507, 4705", "4075, 4507, 4570, 4705", "4075, 4507, 4705, 4570", "4075, 4705, 4507, 4570"], answer: 0,
+      solution: "Level 1:\n- Lines 1 and 2: 4705 and 4075. The smaller, 4075, goes up → 4075, 4705\n- Lines 3 and 4: 4570 and 4507 → 4507, 4570\nAfter level 1: 4075, 4705, 4507, 4570.\n" +
+        "Level 2:\n- Lines 1 and 3: 4075 and 4507 → 4075 stays on top, 4507 on line 3\n- Lines 2 and 4: 4705 and 4570 → 4570 on line 2, 4705 on line 4\n" +
+        "After level 2: 4075, 4570, 4507, 4705. (The middle two are not in order yet; level 3 fixes them.)",
+    },
+    {
+      for: 2, skill: "DECOMPOSITION",
+      stem: "Use the same network and the same inputs. Now the rule of ONLY the box in LEVEL 3 is reversed: there, the BIGGER number goes up. All other boxes work as before.\n\nWhat is the output from top to bottom?",
+      fig: sortNet([4705, 4075, 4570, 4507]),
+      options: ["4075, 4507, 4570, 4705", "4075, 4570, 4507, 4705", "4705, 4570, 4507, 4075", "4570, 4075, 4705, 4507"], answer: 1,
+      solution: "Levels 1 and 2 do not change, so after level 2 the lines hold 4075, 4570, 4507, 4705.\n" +
+        "Level 3 compares lines 2 and 3: 4570 and 4507. With the reversed rule, the bigger number, 4570, goes up, so it stays on line 2.\n" +
+        "Output: 4075, 4570, 4507, 4705. The two middle numbers are now NOT in ascending order, so the list is not sorted.",
+    },
+    {
+      for: 3, skill: "ALGORITHMIC",
+      stem: "Four numbers are fed into the same network (normal rule: smaller number goes up) in DESCENDING order, with the biggest number on top.\n\nIn how many of the 5 comparison boxes do the two numbers swap lines?",
+      fig: `<div style="display:flex;flex-direction:column;align-items:center">${sortNet(["D", "C", "B", "A"])}<div style="font-size:12px">(A &lt; B &lt; C &lt; D)</div></div>`,
+      options: ["3", "4", "5", "2"], answer: 1,
+      solution: "Follow the letters (A is the smallest, D the biggest).\n- Level 1: lines 1–2 have D, C → swap (C up). Lines 3–4 have B, A → swap (A up). Now: C, D, A, B. (2 swaps)\n" +
+        "- Level 2: lines 1–3 have C, A → swap (A up). Lines 2–4 have D, B → swap (B up). Now: A, B, C, D. (2 swaps)\n" +
+        "- Level 3: lines 2–3 have B, C → already in order, no swap.\nTotal swaps = 2 + 2 + 0 = 4.",
+    },
+    {
+      for: 4, skill: "DECOMPOSITION",
+      stem: "3A72 and 37A5 are two 4-digit numbers, where A is the same digit in both.\n\nFor how many values of A is 3A72 GREATER than 37A5?",
+      options: ["1", "2", "3", "4"], answer: 1,
+      solution: "Both numbers have 3 in the thousands place, so compare the hundreds digits: A (in 3A72) and 7 (in 37A5).\n" +
+        "- If A is more than 7 (A = 8 or 9), then 3A72 is bigger. For example, 3872 > 3785.\n- If A = 7: 3772 and 3775. The tens are equal (7 and 7), and the ones are 2 < 5, so 3772 is SMALLER.\n- If A is less than 7, 3A72 is smaller.\n" +
+        "So, only A = 8 and A = 9 work: 2 values.",
+    },
+    {
+      for: 5, skill: "ABSTRACT",
+      stem: "What is the LARGEST 4-digit ODD number that can be formed using 4 different circles from the grid below, such that the number of white circles used is EQUAL to the number of black circles used?",
+      fig: digitCircles([[5, true], [0, false], [7, true], [2, false], [9, false], [1, true], [4, false], [3, true]]),
+      options: ["9754", "9753", "9745", "9574"], answer: 2,
+      solution: "Equal numbers of white and black circles means 2 white and 2 black.\n- White circles: 0, 2, 9, 4. Black circles: 5, 7, 1, 3.\n" +
+        "To make the number large, take the biggest of each: white 9 and 4, black 7 and 5.\nThe number must be odd, so it must end in 5, 7 or 9.\n- The largest arrangement is 9754, but it ends in 4 (even).\n- Ending in 5 and keeping the biggest digits in front: 9745.\n" +
+        "Option a is even, option b uses three black circles (7, 5, 3), and option d (9574) is smaller than 9745.\nSo, the answer is 9745.",
+    },
+    {
+      for: 6, skill: "ALGORITHMIC",
+      stem: "7B4B and 74B8 are two 4-digit numbers, where B is the same digit everywhere.\n\nHow many values of B from SET B = {2, 3, 4, 5, 8, 9} make 7B4B > 74B8 true?",
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Compare place by place.\n- Thousands: 7 and 7, equal.\n- Hundreds: B and 4.\n  - If B > 4 (B = 5, 8, 9), the first number is bigger. ✓\n  - If B < 4 (B = 2, 3), it is smaller. ✗\n" +
+        "  - If B = 4: the numbers are 7444 and 7448. Tens 4 and 4 are equal; ones 4 < 8, so 7444 is smaller. ✗\nSo, B can be 5, 8 or 9: 3 values.",
+    },
+    {
+      for: 7, skill: "DECOMPOSITION",
+      stem: "Using the digits 0, 3, 5, 6, 8, 9 and 2, form the LARGEST 4-digit EVEN number and the SMALLEST 4-digit ODD number. No digit repeats within a number.\n\nWhich digit is common to both numbers?",
+      options: ["0", "2", "5", "6"], answer: 1,
+      solution: "Largest even number: put the biggest digits in front, and end with an even digit.\n- 9, 8 and 6 in front, then the biggest even digit left: 2 (0 is smaller) → 9862.\n- (9865 is odd, and 9856 < 9862.)\n" +
+        "Smallest odd number: the first digit cannot be 0, so start with 2, then 0, then 3, and end with the smallest odd digit left, 5 → 2035.\n- (2053 is bigger, and 2035 is the smallest choice.)\n" +
+        "9862 and 2035 have the digit 2 in common.",
+    },
+    {
+      for: 8, skill: "ALGORITHMIC",
+      stem: "Remove EVERY copy of the digit that is common to all four numbers below. (Some numbers have it more than once.)\n\nWhich number becomes the LARGEST? Note: You cannot rearrange the digits.",
+      fig: numCards(["732315", "836430", "793832", "386413"]),
+      options: ["Number 1", "Number 2", "Number 3", "Number 4"], answer: 3,
+      solution: "Find the digit that is in all four numbers.\n- 732315: 7, 3, 2, 1, 5\n- 836430: 8, 3, 6, 4, 0\n- 793832: 7, 9, 3, 8, 2\n- 386413: 3, 8, 6, 4, 1\nOnly 3 is in all of them (8 is not in Number 1).\n" +
+        "Remove every 3:\n- Number 1: 732315 → 7215\n- Number 2: 836430 → 8640\n- Number 3: 793832 → 7982\n- Number 4: 386413 → 8641\n" +
+        "All are now 4-digit numbers. The largest is 8641 (Number 4), just more than 8640.\n(If you removed only one 3 from Number 3, you would get 79832, a 5-digit number, which is wrong.)",
+    },
+    {
+      for: 9, skill: "ALGORITHMIC",
+      stem: "The number # follows ALL of these rules:\n- 7305 > #\n- # > 6890\n- # is an even number\n- The hundreds digit of # is greater than its tens digit\n\nWhich number can come in place of #?",
+      options: ["7298", "6954", "6981", "7310"], answer: 1,
+      solution: "Check each option against every rule.\n- 7298: between 6890 and 7305 ✓, even ✓, but hundreds digit 2 < tens digit 9 ✗\n- 6954: between 6890 and 7305 ✓, even ✓, hundreds 9 > tens 5 ✓\n" +
+        "- 6981: it is odd ✗\n- 7310: it is more than 7305 ✗\nSo, only 6954 follows all the rules.",
+    },
+    {
+      for: 10, skill: "DECOMPOSITION",
+      stem: "Two DIFFERENT digits from SET A = {2, 3, 8, 9} are placed in the blanks of 7 _ _ 5.\n\nHow many of the numbers formed are greater than 7385?",
+      options: ["5", "6", "7", "8"], answer: 2,
+      solution: "Compare the hundreds digit (first blank) with 3.\n- First blank 8 or 9: the number is bigger than 7385 whatever the second digit is. Each has 3 choices for the second blank → 3 + 3 = 6 numbers.\n" +
+        "- First blank 3: the tens digit must be more than 8 → only 9 → 7395. 1 number. (7385 itself is not greater.)\n- First blank 2: always smaller.\nTotal = 6 + 1 = 7 numbers.",
+    },
+    {
+      for: 11, skill: "DECOMPOSITION",
+      stem: "Add all the digits in the HUNDREDS place of the numbers below. Then subtract the sum of all the digits in the ONES place.\n\nWhat is the result?",
+      fig: numCards(["5432", "2879", "1945", "6718"]),
+      options: ["2", "4", "6", "8"], answer: 1,
+      solution: "Hundreds digits: 5432 → 4, 2879 → 8, 1945 → 9, 6718 → 7. Sum = 4 + 8 + 9 + 7 = 28.\nOnes digits: 2, 9, 5, 8. Sum = 2 + 9 + 5 + 8 = 24.\nResult = 28 − 24 = 4.",
+    },
+    {
+      for: 12, skill: "DECOMPOSITION",
+      stem: "Swap the THOUSANDS digit and the ONES digit of each number in Box A.\n\nHow many numbers become LARGER than before AND are odd?",
+      fig: `<div style="text-align:center"><b>Box A</b>${cellTable([["3425", "5647", "7423"], ["8851", "2196", "4308"]], 54)}</div>`,
+      options: ["1", "2", "3", "4"], answer: 1,
+      solution: "Swap the first and last digits:\n- 3425 → 5423: larger ✓, odd ✓\n- 5647 → 7645: larger ✓, odd ✓\n- 7423 → 3427: smaller ✗\n- 8851 → 1858: smaller ✗\n- 2196 → 6192: larger ✓, but even ✗\n- 4308 → 8304: larger ✓, but even ✗\n" +
+        "Only 5423 and 7645 are larger and odd: 2 numbers.",
+    },
+    {
+      for: 13, skill: "ABSTRACT",
+      stem: "A number can go into a box only if it follows the rule on the box.\n\nHow many numbers from Image A can be placed in ALL THREE boxes?",
+      fig: row([`<div style="text-align:center"><b>Image A</b><div style="border:2px solid ${INK};padding:6px 10px;max-width:250px">4856, 4674, 4775, 4326, 4436, 4563, 4653, 4589, 4797, 4951</div></div>`,
+        ...["Numbers greater than 4550", "Odd numbers only", "Sum of digits more than 20"].map((t) => `<div style="border:2px solid ${INK};border-radius:6px;padding:8px;width:96px;text-align:center;font-weight:700;font-size:12px;background:#f1f5f9">${t}</div>`)], 10),
+      options: ["2", "3", "4", "5"], answer: 1,
+      solution: "Apply the rules one after another.\n- Greater than 4550: 4856, 4674, 4775, 4563, 4653, 4589, 4797, 4951\n- Of these, odd: 4775, 4563, 4653, 4589, 4797, 4951\n" +
+        "- Sum of digits: 4775 → 23 ✓, 4563 → 18 ✗, 4653 → 18 ✗, 4589 → 26 ✓, 4797 → 27 ✓, 4951 → 19 ✗\nSo, 3 numbers (4775, 4589 and 4797) can go into all three boxes.",
+    },
+    {
+      for: "P", skill: "DECOMPOSITION",
+      stem: "A, B, C and D want to meet in one box. They cannot meet in a box where any of them is standing, or in a box that is directly joined to any of their boxes.\n\nIn how many boxes can they meet?",
+      fig: meetGrid(4, 5, { A: [0, 0], B: [3, 1], C: [0, 4], D: [2, 3] }),
+      options: ["3", "4", "5", "6"], answer: 2,
+      solution: "There are 20 boxes. Cross out each person's box and the boxes joined to it (left, right, up, down).\n" +
+        "- A (row 1, column 1): crosses out A, (1, 2) and (2, 1)\n- B (row 4, column 2): B, (4, 1), (4, 3) and (3, 2)\n- C (row 1, column 5): C, (1, 4) and (2, 5)\n- D (row 3, column 4): D, (3, 3), (3, 5), (2, 4) and (4, 4)\n" +
+        "That is 3 + 4 + 3 + 5 = 15 boxes (no box is crossed out twice).\nBoxes left: 20 − 15 = 5. They are (1, 3), (2, 2), (2, 3), (3, 1) and (4, 5).",
+    },
+    {
+      for: "extra", skill: "DECOMPOSITION",
+      stem: "How many 4-digit numbers between 3000 and 4000 have digits that INCREASE from left to right? (For example, 3478.)",
+      options: ["15", "20", "24", "35"], answer: 1,
+      solution: "The first digit is 3. The other three digits must be bigger than 3 and increasing, so they are chosen from 4, 5, 6, 7, 8, 9. Once three digits are chosen, there is only one way to write them in increasing order.\n" +
+        "Count the choices by the second digit:\n- Second digit 4: the last two come from 5–9 → 4 + 3 + 2 + 1 = 10\n- Second digit 5: from 6–9 → 3 + 2 + 1 = 6\n- Second digit 6: from 7–9 → 2 + 1 = 3\n- Second digit 7: 789 → 1\n" +
+        "Total = 10 + 6 + 3 + 1 = 20.",
+    },
+    {
+      for: "extra", skill: "GENERALISATION",
+      stem: "A number rounded to the nearest HUNDRED is 4,800, and the same number rounded to the nearest THOUSAND is 5,000.\n\nWhich of these could be the number?",
+      options: ["4,749", "4,762", "4,851", "4,495"], answer: 1,
+      solution: "Rounded to the nearest hundred is 4,800: the number is from 4,750 to 4,849.\nRounded to the nearest thousand is 5,000: the number is from 4,500 to 5,499.\nBoth together: from 4,750 to 4,849.\n" +
+        "- 4,749 rounds to 4,700 ✗\n- 4,762 rounds to 4,800 and to 5,000 ✓\n- 4,851 rounds to 4,900 ✗\n- 4,495 rounds to 4,500 and to 4,000 ✗",
     },
   ],
 };
