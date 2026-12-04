@@ -44,6 +44,26 @@ describe("Coding Lab course", () => {
     expect(n).toBeGreaterThan(50);
   });
 
+  it("every chapter has theory with real Scratch 3 blocks", () => {
+    for (const c of SCRATCH_COURSE) for (const ch of c.chapters) {
+      const where = `Class ${c.cls} ch ${ch.n}`;
+      const t = ch.theory;
+      expect(t, where).toBeTruthy();
+      if (!t) continue;
+      expect(t.ideas.length, where).toBeGreaterThanOrEqual(2);
+      expect(t.steps.length, where).toBeGreaterThanOrEqual(5);
+      expect(t.palette.length, where).toBeGreaterThanOrEqual(2);
+      expect(t.mistakes.length, where).toBeGreaterThanOrEqual(2);
+      const scripts = [...t.ideas.map((s) => s.blocks), ...t.steps.map((s) => s.blocks), ...t.palette.map((p) => p.block)].filter(Boolean) as string[];
+      for (const code of scripts) {
+        const blocks = blocksOf(parse(code, { languages: ["en"] }));
+        expect(blocks.length, `${where}: ${code}`).toBeGreaterThan(0);
+        const bad = blocks.filter((b) => b.info?.category === "obsolete" || !b.info?.category).map((b) => JSON.stringify(b.info));
+        expect(bad, `${where}: ${code}`).toEqual([]);
+      }
+    }
+  });
+
   it("finds chapters with neighbours", () => {
     const r = chapterFor(5, 1)!;
     expect(r.prev).toBeNull();

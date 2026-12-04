@@ -8,7 +8,8 @@ import { Card, Pill } from "./ui";
 
 /** **bold** and *italic* only. */
 function rich(text: string) {
-  return text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) =>
+  // Prose may quote block syntax like [words v]; hide the menu marker.
+  return text.replace(/ v([\])])/g, "$1").split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) =>
     p.startsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : <React.Fragment key={i}>{p}</React.Fragment>);
 }
 
@@ -37,6 +38,7 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
       <Card title="📘 Learn it">
         <div className="space-y-3 text-[15px] leading-relaxed">{ch.learn.map((p, i) => <p key={i}>{rich(p)}</p>)}</div>
       </Card>
+      {ch.theory && <ChapterTheory theory={ch.theory} />}
       {ch.code?.length ? (
         <Card title="🧩 See it in blocks">
           <div className="grid gap-6 lg:grid-cols-2">{ch.code.map((c, i) => <ScratchBlocks key={i} code={c.blocks} caption={c.caption} />)}</div>
@@ -74,6 +76,60 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
         {prev ? <Link href={`${base}/${prev.n}`} className="text-brand underline">← {prev.n}. {prev.title}</Link> : <span />}
         {next ? <Link href={`${base}/${next.n}`} className="text-brand underline">{next.n}. {next.title} →</Link> : <span />}
       </nav>
+    </div>
+  );
+}
+
+/** The chapter theory: the idea in depth, how to build it in Scratch, the blocks used and common mistakes. */
+function ChapterTheory({ theory }: { theory: NonNullable<ScratchChapter["theory"]> }) {
+  return (
+    <div className="space-y-6" data-testid="chapter-theory">
+      <Card title="💡 Understand the idea">
+        <div className="space-y-5">
+          {theory.ideas.map((s, i) => (
+            <section key={i} className="space-y-2">
+              <h3 className="font-display text-lg font-bold">{s.h}</h3>
+              <div className="space-y-2 text-[15px] leading-relaxed">{s.body.map((p, j) => <p key={j}>{rich(p)}</p>)}</div>
+              {s.blocks && <ScratchBlocks code={s.blocks} caption={s.caption} />}
+            </section>
+          ))}
+        </div>
+      </Card>
+      <Card title="🛠️ How to do it in Scratch">
+        <ol className="space-y-4" data-testid="theory-steps">
+          {theory.steps.map((s, i) => (
+            <li key={i} className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">{i + 1}</span>
+              <div className="min-w-0 flex-1 space-y-2">
+                <p className="text-[15px] leading-relaxed">{rich(s.text)}</p>
+                {s.blocks && <ScratchBlocks code={s.blocks} />}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Card>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="🧱 Blocks you will use">
+          <ul className="space-y-3">
+            {theory.palette.map((b, i) => (
+              <li key={i} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line pb-3 last:border-0 last:pb-0">
+                <div className="shrink-0"><ScratchBlocks code={b.block} compact /></div>
+                <span className="min-w-[10rem] flex-1 text-sm text-ink-2">{rich(b.use)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+        <Card title="⚠️ Common mistakes">
+          <ul className="space-y-3">
+            {theory.mistakes.map(([m, fix], i) => (
+              <li key={i}>
+                <div className="font-semibold">{rich(m)}</div>
+                <div className="text-sm text-ink-2"><strong>Fix:</strong> {rich(fix)}</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
     </div>
   );
 }
