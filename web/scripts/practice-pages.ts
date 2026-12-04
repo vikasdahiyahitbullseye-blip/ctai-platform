@@ -23,9 +23,12 @@ fs.mkdirSync(out, { recursive: true });
 const db = new PrismaClient();
 
 const KICKER = "CBSE Handbook questions";
-const INTRO = (part: "CT" | "AI") => part === "AI"
-  ? "The Exercise of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27). Worked answers from the CBSE Teacher Handbook follow."
-  : "Every question of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27), including the Thinking Spot. Worked solutions from the CBSE Teacher Handbook follow.";
+// HB_KEYS_ONLY=1: pages for the printed book without worked solutions (the answers are in the answer key at the end).
+const KEYS_ONLY = process.env.HB_KEYS_ONLY === "1";
+const INTRO = (part: "CT" | "AI") => (part === "AI"
+  ? "The Exercise of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27). "
+  : "Every question of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27), including the Thinking Spot. ")
+  + (KEYS_ONLY ? "The answers are in the Answer Key at the end of the book." : part === "AI" ? "Worked answers from the CBSE Teacher Handbook follow." : "Worked solutions from the CBSE Teacher Handbook follow.");
 
 /** A question card; short-answer questions get lines to write on. */
 function cardHtml(q: Q, n: string) {
@@ -97,7 +100,7 @@ function bookKeyHtml(cls: number, n: number, title: string) {
       .list { max-width: 440px; margin: 0 auto; text-align: left; } .row { display: flex; gap: 14px; align-items: center; padding: 10px 14px; border-radius: 12px; background: #eef0ff; margin-bottom: 10px; font-weight: 700; }
       .row .chip { min-width: 58px; padding: 6px 8px; } .row .chip b { font-size: 20px; }
     </style></head><body><div class="part"><div class="kicker">Part 2</div><h1>Artificial Intelligence</h1>
-      <p>Learn how machines learn from data, where AI is used, and how to use it fairly and safely. Each chapter has a Learn it section, the CBSE Handbook questions and their worked answers.</p>
+      <p>Learn how machines learn from data, where AI is used, and how to use it fairly and safely. Each chapter has a Learn it section and the CBSE Handbook questions${KEYS_ONLY ? "; the answers are in the Answer Key at the end of the book" : " with their worked answers"}.</p>
       <div class="list">${ai.map((t, i) => `<div class="row"><div class="chip"><small>AI CHAPTER</small><b>${i + 1}</b></div><div>${esc(t)}</div></div>`).join("")}</div></div></body></html>`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
     await page.pdf({ path: path.join(out, `c${cls}-ai-part.pdf`), format: "A4", printBackground: true, preferCSSPageSize: true });

@@ -140,3 +140,24 @@ NODE_PATH=$(npm root -g) npx tsx scripts/harder-pages.ts ../out/harder 3
 cd ..
 python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/theory out/CT_AI_Class3_HelpBook_New_Edition.pdf Inter-Regular.ttf Inter-Bold.ttf out/practice --harder out/harder
 ```
+
+### Final books: with solutions and with answer key only
+
+Each class has two final books with the same Hitbullseye cover (puzzle-tile design) and a new "How to use this
+book" page with the contents and question counts. These front pages replace all the original front pages.
+
+- **with Solutions**: the worked solutions follow each chapter's questions.
+- **with Answer Key** (for printing): no worked solutions. The question pages say the answers are at the end, and a
+  short answer key for every chapter (Practice Questions and CBSE Handbook questions) closes the book.
+
+The logo is `docs/helpbooks/assets/hitbullseye-logo.png`.
+
+```bash
+cd web
+NODE_PATH=$(npm root -g) npx tsx scripts/front-pages.ts ../out/front 3        # cover + How to use (both editions)
+NODE_PATH=$(npm root -g) npx tsx scripts/answer-key-pages.ts ../out/key 3     # the answer key
+HB_KEYS_ONLY=1 NODE_PATH=$(npm root -g) npx tsx scripts/practice-pages.ts ../out/practice-key 3
+cd ..
+python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/theory out/CT_AI_Class3_HelpBook_with_Solutions.pdf Inter-Regular.ttf Inter-Bold.ttf out/practice --harder out/harder --front out/front/c3-cover.pdf,out/front/c3-howto-solutions.pdf
+python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/theory out/CT_AI_Class3_HelpBook_with_Answer_Key.pdf Inter-Regular.ttf Inter-Bold.ttf out/practice-key --harder out/harder --front out/front/c3-cover.pdf,out/front/c3-howto-key.pdf --answer-key out/key/c3-answer-key.pdf
+```

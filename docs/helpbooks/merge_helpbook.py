@@ -16,8 +16,14 @@ answer key are replaced by: the "Learn it" theory (unchanged), the Challenge que
 Handbook questions, one for each CBSE question of the same kind plus two of other kinds), the CBSE Handbook questions,
 the worked solutions of the Challenge questions and the CBSE Teacher Handbook solutions. Needs the practice folder too.
 
+Printed book options (Challenge edition):
+  --front <cover.pdf>,<howto.pdf>  (made by web/scripts/front-pages.ts) replace all the original front pages: the cover
+                                  goes in as it is (no footer), the "How to use this book" page gets the footer.
+  --answer-key <key.pdf>          (made by web/scripts/answer-key-pages.ts) leaves out every worked-solution page and puts
+                                  this answer key at the end of the book instead.
+
 Usage:
-  python3 merge_helpbook.py <class> <original.pdf> <theoryDir> <out.pdf> <InterRegular.ttf> <InterBold.ttf> [practiceDir] [--cbse <cbseDir> | --harder <harderDir>]
+  python3 merge_helpbook.py <class> <original.pdf> <theoryDir> <out.pdf> <InterRegular.ttf> <InterBold.ttf> [practiceDir] [--cbse <cbseDir> | --harder <harderDir>] [--front <cover.pdf>,<howto.pdf>] [--answer-key <key.pdf>]
 """
 import html
 import io
@@ -42,6 +48,16 @@ harder_dir = None
 if "--harder" in args:
     k = args.index("--harder")
     harder_dir = args[k + 1]
+    del args[k:k + 2]
+front = None
+if "--front" in args:
+    k = args.index("--front")
+    front = args[k + 1].split(",")
+    del args[k:k + 2]
+answer_key = None
+if "--answer-key" in args:
+    k = args.index("--answer-key")
+    answer_key = args[k + 1]
     del args[k:k + 2]
 cls, src, theory_dir, out, font_reg, font_bold = args[:6]
 practice_dir = args[6] if len(args) > 6 else None
@@ -318,7 +334,7 @@ if practice_dir and not cbse_dir and not harder_dir:
 ends = {ch: (starts[ch + 1] - 1 if ch + 1 in starts else n) for ch in starts}
 writer = PdfWriter()
 page_no = 0
-inserted = {"theory": 0, "practice": 0, "keys": 0, "answers": 0, "corrections": 0, "ai": 0}
+inserted = {"theory": 0, "practice": 0, "keys": 0, "answers": 0, "corrections": 0, "ai": 0, "front": 0}
 replaced = 0
 
 
@@ -344,10 +360,21 @@ for i, page in enumerate(orig.pages, start=1):
         if chapter:
             add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb.pdf", "practice")
             add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-practice.pdf", "practice")
-            add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb-key.pdf", "keys")
-            add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf", "answers")
+            if not answer_key:
+                add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb-key.pdf", "keys")
+                add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf", "answers")
         if any(starts[ch] <= i <= ends[ch] for ch in starts):
             replaced += 1
+            continue
+        if front:
+            # New front pages replace every original page outside the chapters (old cover, How to use, leftovers).
+            replaced += 1
+            if i == 1:
+                cover, howto = front
+                for tp in PdfReader(cover).pages:
+                    page_no += 1
+                    writer.add_page(tp)
+                add_new(howto, "front")
             continue
         page_no += 1
         w, h = float(page.mediabox.width), float(page.mediabox.height)
@@ -406,15 +433,22 @@ if practice_dir and cls >= 6:
     for k in range(1, 5):
         add_new(f"{theory_dir}/c{cls}-ai{k:02d}.pdf", "ai", ai_footer)
         add_new(f"{practice_dir}/c{cls}-ai{k:02d}-practice.pdf", "ai", ai_footer)
-        add_new(f"{practice_dir}/c{cls}-ai{k:02d}-answers.pdf", "ai", ai_footer)
+        if not answer_key:
+            add_new(f"{practice_dir}/c{cls}-ai{k:02d}-answers.pdf", "ai", ai_footer)
+if answer_key:
+    add_new(answer_key, "keys")
 
 # Merging page overlays copies shared fonts and images onto each page; de-duplicate them again.
 for pg in writer.pages:
     pg.compress_content_streams()
 writer.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-writer.add_metadata({"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({'new edition: Learn it theory, Challenge questions and the CBSE Handbook questions' if harder_dir else 'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and the CBSE Handbook questions' if practice_dir else 'with Learn it theory'})"})
+writer.add_metadata({"/Title": f"Computational Thinking & AI Help Book · Class {cls} · {'with answer key' if answer_key else 'with worked solutions'} · Hitbullseye"} if harder_dir and front else {"/Title": f"Think, Play & Solve · Help Book · Class {cls} ({('new edition with answer key' if answer_key else 'new edition with worked solutions') if harder_dir and front else 'new edition: Learn it theory, Challenge questions and the CBSE Handbook questions' if harder_dir else 'CBSE edition: CBSE handbook questions and matching help-book questions' if cbse_dir else 'new edition: Learn it theory and the CBSE Handbook questions' if practice_dir else 'with Learn it theory'})"})
 with open(out, "wb") as f:
     writer.write(f)
+if harder_dir and front:
+    sol = f"answer key {inserted['keys']} pages" if answer_key else f"{inserted['keys']} Challenge solution pages + {inserted['answers']} CBSE solution pages"
+    print(f"Class {cls}: cover + {inserted['front']} How to use + {inserted['theory']} theory + {inserted['practice']} question pages + {sol} + {inserted['ai']} AI-part pages = {page_no} pages -> {out}")
+    sys.exit(0)
 if harder_dir:
     print(f"Class {cls}: {n - replaced} front pages + {inserted['theory']} theory + {inserted['practice']} question pages (Challenge + CBSE) + {inserted['keys']} Challenge solution pages + {inserted['answers']} CBSE solution pages + {inserted['ai']} AI-part pages = {page_no} pages -> {out}")
     sys.exit(0)
