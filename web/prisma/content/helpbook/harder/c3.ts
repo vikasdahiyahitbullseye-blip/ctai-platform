@@ -315,7 +315,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 3, skill: "ALGORITHMIC",
       stem: "In a Caesar cipher, the word MONKEY is encoded as WYXUOI.\n\nUsing the same shift, what is the code for ZEBRA?",
-      options: ["PURHQ", "JOLBK", "IOLBK", "JOLBJ"], answer: 1,
+      options: ["JOLBK", "PURHQ", "IOLBK", "JOLBJ"], answer: 0,
       solution: "First find the shift. M → W: counting forward from M (N, O, P, Q, R, S, T, U, V, W) is 10 places.\nCheck with another letter: Y → I is also 10 places (Z, A, B, C, D, E, F, G, H, I). So, the shift is 10.\nNow move each letter of ZEBRA 10 places forward:\n- Z → J, E → O, B → L, R → B, A → K\nSo, ZEBRA → JOLBK.",
     },
     {
@@ -328,7 +328,7 @@ export const C3: Record<number, HQ[]> = {
       for: 1, skill: "PATTERN",
       stem: "Find the **largest** number whose name is hidden in the series below.\n\nNote: the letters of the number name must appear together, one after another, and be spelt correctly.",
       fig: strip("KTWENTYLNINETEENSEVNTYSIXTYQFORTEENTHREEX"),
-      options: ["70", "60", "20", "14"], answer: 1,
+      options: ["60", "70", "20", "14"], answer: 0,
       solution: "Look for number names, letter by letter:\n- K**TWENTY**L → TWENTY (20)\n- L**NINETEEN** → NINETEEN (19), which also hides NINE (9)\n- SEVNTY is not SEVENTY: one E is missing, so 70 is not hidden.\n- **SIXTY** → SIXTY (60), which also hides SIX (6)\n- FORTEEN is not FOURTEEN: the U is missing, so 14 is not hidden.\n- **THREE** → THREE (3)\nThe hidden numbers are 3, 6, 9, 19, 20 and 60. The largest is 60.",
     },
     {
@@ -341,7 +341,7 @@ export const C3: Record<number, HQ[]> = {
       for: 3, skill: "PATTERN",
       stem: "Each box follows the same rule. What will come in place of “?”",
       fig: row([pairBox([5, false], [8, true], "EIGHT5"), pairBox([2, true], [7, false], "7TWO"), pairBox([3, false], [6, true], "SIX3"), pairBox([4, true], [9, false], "?")]),
-      options: ["FOUR9", "NINE4", "4NINE", "9FOUR"], answer: 3,
+      options: ["FOUR9", "NINE4", "9FOUR", "4NINE"], answer: 2,
       solution: "Look at the colour of each circle and at the size of each number.\n- The number in the black circle is written as a number name; the number in the white circle is written as a digit.\n- The bigger number is always written first: 8 before 5, 7 before 2, 6 before 3.\nIn the last box, 4 is in the black circle (FOUR) and 9 is in the white circle (9). 9 is bigger, so it comes first.\nSo, the answer is 9FOUR.",
     },
     {
@@ -371,14 +371,14 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 7, skill: "ALGORITHMIC",
       stem: "The names of the numbers given in the options are arranged in dictionary order.\n\nWhich number will come **third**?",
-      options: ["40", "19", "14", "4"], answer: 2,
+      options: ["14", "40", "19", "4"], answer: 0,
       solution: "Write the number names: 40 – FORTY, 19 – NINETEEN, 14 – FOURTEEN, 4 – FOUR.\n- FORTY, FOURTEEN and FOUR start with F, so they come before NINETEEN.\n- Compare the F words letter by letter: F-O-R and F-O-U. R comes before U, so FORTY is first.\n- FOUR and FOURTEEN start with the same four letters; FOUR is shorter, so FOUR comes before FOURTEEN.\nDictionary order: FORTY, FOUR, FOURTEEN, NINETEEN.\nSo, 14 (FOURTEEN) comes third.",
     },
     {
       for: 8, skill: "ABSTRACT",
       stem: "Each shape has a letter in it. Each letter can be used **only once**.\n\nThe name of which number can be formed using the letters in the **circles** only?",
       fig: `<div>${[[circ("E"), "<span class='hsq'>T</span>", circ("V"), circ("N")], [circ("S"), circ("E"), "<span class='hsq'>F</span>", circ("I")], ["<span class='hsq'>O</span>", circ("H"), "<span class='hsq'>X</span>", "<span class='hsq'>W</span>"]].map((r) => `<div>${r.join("")}</div>`).join("")}</div>`,
-      options: ["9", "7", "6", "5"], answer: 1,
+      options: ["9", "6", "5", "7"], answer: 3,
       solution: "Letters in the circles: E, V, N, S, E, I, H. (T, F, O, X and W are in squares.)\n- 9 (NINE) needs two Ns, but there is only one N in a circle.\n- 7 (SEVEN) needs S, E, V, E, N. There are two Es in circles, so SEVEN can be formed.\n- 6 (SIX) needs X, which is in a square.\n- 5 (FIVE) needs F, which is in a square.\nSo, 7 can be formed.",
     },
     {
@@ -392,7 +392,7 @@ export const C3: Record<number, HQ[]> = {
       for: 10, skill: "ABSTRACT",
       stem: "Which of the following numbers **cannot** be spelt using the letters on the tiles below?\n\nNote: a letter on a tile can be used any number of times.",
       fig: tiles("FORTYSIXENV"),
-      options: ["47", "66", "14", "79"], answer: 2,
+      options: ["47", "14", "66", "79"], answer: 1,
       solution: "Letters on the tiles: F, O, R, T, Y, S, I, X, E, N, V.\n- 47: FORTY-SEVEN uses F, O, R, T, Y, S, E, V, N. All are on the tiles.\n- 66: SIXTY-SIX uses S, I, X, T, Y. All are on the tiles.\n- 14: FOURTEEN needs U. There is no U tile.\n- 79: SEVENTY-NINE uses S, E, V, N, T, Y, I. All are on the tiles.\nSo, 14 cannot be spelt.",
     },
     {
@@ -405,13 +405,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 12, skill: "DECOMPOSITION",
       stem: "If you write the numbers below in words, which name has **exactly 2 vowels** and **exactly 4 consonants**?",
-      options: ["7", "3", "30", "12"], answer: 3,
+      options: ["12", "7", "3", "30"], answer: 0,
       solution: "Write each name and count its vowels (A, E, I, O, U) and consonants.\n- 7: SEVEN – vowels E, E (2); consonants S, V, N (3)\n- 3: THREE – vowels E, E (2); consonants T, H, R (3)\n- 30: THIRTY – vowel I (1); consonants T, H, R, T, Y (5)\n- 12: TWELVE – vowels E, E (2); consonants T, W, L, V (4)\nOnly TWELVE has 2 vowels and 4 consonants.",
     },
     {
       for: 13, skill: "DECOMPOSITION",
       stem: "X is a number from 11 to 20. The name of X has exactly 8 letters, and it does **not** start with a vowel.\n\nHow many different values can X have?\n\nNote: count a repeated letter every time it appears (NINE has 4 letters).",
-      options: ["2", "3", "4", "5"], answer: 1,
+      options: ["2", "4", "5", "3"], answer: 3,
       solution: "Count the letters in each name from 11 to 20:\n- ELEVEN 6, TWELVE 6, THIRTEEN 8, FOURTEEN 8, FIFTEEN 7, SIXTEEN 7, SEVENTEEN 9, EIGHTEEN 8, NINETEEN 8, TWENTY 6\nNames with 8 letters: THIRTEEN, FOURTEEN, EIGHTEEN and NINETEEN.\nEIGHTEEN starts with the vowel E, so it is left out.\nSo, X can be 13, 14 or 19: 3 values.",
     },
     {
@@ -424,13 +424,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "In a secret code, A = 1, B = 2, C = 3, … and Z = 26. The code of a word is the **sum** of its letter numbers. For example, BAD = 2 + 1 + 4 = 7.\n\nWhich number name has the code 39?",
-      options: ["ONE", "NINE", "TEN", "SIX"], answer: 2,
+      options: ["ONE", "NINE", "SIX", "TEN"], answer: 3,
       solution: "Find the number of each letter, then add.\n- ONE: O = 15, N = 14, E = 5 → 15 + 14 + 5 = 34\n- NINE: N = 14, I = 9, N = 14, E = 5 → 42\n- TEN: T = 20, E = 5, N = 14 → 20 + 5 + 14 = 39\n- SIX: S = 19, I = 9, X = 24 → 52\nSo, TEN has the code 39.",
     },
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "The names of the numbers from 1 to 10 are written in dictionary order.\n\nWhich number comes **sixth**?",
-      options: ["6", "1", "7", "9"], answer: 2,
+      options: ["7", "6", "1", "9"], answer: 0,
       solution: "Write the ten names: ONE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, TEN.\nSort them by the first letter, then the next letter:\n- E: EIGHT\n- F: FIVE, FOUR (I comes before O)\n- N: NINE\n- O: ONE\n- S: SEVEN, SIX (E comes before I)\n- T: TEN, THREE, TWO (E, H, W)\nOrder: EIGHT, FIVE, FOUR, NINE, ONE, SEVEN, SIX, TEN, THREE, TWO.\nThe sixth name is SEVEN, so the answer is 7.",
     },
   ],
@@ -447,7 +447,7 @@ export const C3: Record<number, HQ[]> = {
       for: 2, skill: "DECOMPOSITION",
       stem: "Count the number of faces (flat surfaces) of the solid below, including the faces you cannot see.",
       fig: stairs(3),
-      options: ["8", "9", "10", "12"], answer: 2,
+      options: ["8", "9", "12", "10"], answer: 3,
       solution: "Count the faces in groups.\n- The front face (shaped like steps) and the back face: 2 faces\n- The top of each step: 3 faces\n- The upright face in front of each step: 3 faces\n- The face on the left side and the bottom face: 2 faces\nTotal = 2 + 3 + 3 + 2 = 10 faces.",
     },
     {
@@ -458,7 +458,7 @@ export const C3: Record<number, HQ[]> = {
         poly("30,4 56,24 46,56 14,56 4,24"), poly("8,4 24,4 24,40 54,40 54,56 8,56"), poly("16,12 44,12 56,50 4,50"), poly("22,4 38,4 38,22 56,22 56,38 38,38 38,56 22,56 22,38 4,38 4,22 22,22"),
         poly("6,6 30,6 54,30 30,54 6,54 30,30"), poly("8,8 52,8 52,52 8,52"), poly("4,22 34,22 34,8 56,30 34,52 34,38 4,38"), poly("18,12 56,12 42,48 4,48"), poly("20,4 40,4 56,20 56,40 40,56 20,56 4,40 4,20"),
       ], 6) + `<div style="text-align:center;margin-top:4px"><span style="display:inline-block;width:44px;height:30px;background:#facc15;border:1.5px solid #1f2340;border-radius:0 0 8px 8px;margin-right:16px"></span><span style="display:inline-block;width:44px;height:30px;background:#fff;border:1.5px solid #1f2340;border-radius:0 0 8px 8px"></span></div>`,
-      options: ["2", "3", "4", "5"], answer: 2,
+      options: ["2", "4", "3", "5"], answer: 1,
       solution: "Count the edges (straight sides) of each shape.\n- More than 5 edges (yellow bucket): star 10, hexagon 6, T shape 8, L shape 6, plus sign 12, arrow head 6, arrow 7, octagon 8 → 8 shapes\n- 5 edges or fewer (white bucket): triangle 3, pentagon 5, trapezium 4, square 4, parallelogram 4\nIn the yellow bucket, the shapes with 8 or more edges are the star (10), the T shape (8), the plus sign (12) and the octagon (8).\nSo, 4 shapes.",
     },
     {
@@ -472,7 +472,7 @@ export const C3: Record<number, HQ[]> = {
       for: 5, skill: "ABSTRACT",
       stem: "Six cubes are joined to make the block below. There is a dot on every corner of every cube. (Where corners meet, there is only one dot.)\n\nHow many dots are hidden?",
       fig: iso([[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 1, 0], [1, 1, 0], [2, 1, 0]], { s: 34, dots: true, colour: "#f8fafc" }),
-      options: ["4", "5", "6", "8"], answer: 2,
+      options: ["4", "5", "8", "6"], answer: 3,
       solution: "First count all the dots. The block is 3 cubes long, 2 cubes deep and 1 cube high.\n- Along the length there are 4 rows of corners, along the depth 3, and along the height 2.\n- Total dots = 4 × 3 × 2 = 24.\nNow count the dots we can see: 12 on the top face, and 6 more on the bottom edges of the front and right faces.\nVisible dots = 12 + 6 = 18.\nHidden dots = 24 − 18 = 6 (they are on the bottom of the block, at the back and on the left).",
     },
     {
@@ -499,7 +499,7 @@ export const C3: Record<number, HQ[]> = {
       for: 9, skill: "DECOMPOSITION",
       stem: "How many edges of the solid below have dots of the **same colour** at both ends?",
       fig: dottedPrism([RD, RD, GN, BL, RD, GN, RD, GN, GN, BL]),
-      options: ["3", "4", "5", "6"], answer: 2,
+      options: ["3", "5", "4", "6"], answer: 1,
       solution: "The solid has 15 edges: 5 on the front face, 5 on the back face and 5 joining the front to the back. Check each group.\n- Front face: red–red (top to right), red–green, green–blue, blue–red, red–red (left to top) → 2 edges\n- Back face: green–red, red–green, green–green, green–blue, blue–green → 1 edge\n- Front to back: red–green, red–red, green–green, blue–green, red–blue → 2 edges\nTotal = 2 + 1 + 2 = 5 edges.",
     },
     {
@@ -512,14 +512,14 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "P", skill: "DECOMPOSITION",
       stem: "A and B play a tennis game of 7 sets. All 7 sets are played, no set ends in a draw, and the player who wins more sets wins the game.\n- A won sets 1 and 2.\n- B won every set whose number is a multiple of 3.\n- A did not win set 4, and set 5 was won by the player who won set 4.\n- A won set 7.\n\nWho won the tennis game?",
-      options: ["A", "B", "The game ended in a tie", "Cannot be determined"], answer: 1,
+      options: ["A", "The game ended in a tie", "B", "Cannot be determined"], answer: 2,
       solution: "Fill in the winner of each set.\n- Sets 1 and 2: A\n- Sets 3 and 6 (multiples of 3): B\n- Set 4: not A, so B. Set 5: the same player as set 4, so B.\n- Set 7: A\nA won sets 1, 2 and 7 = 3 sets. B won sets 3, 4, 5 and 6 = 4 sets.\nSo, B won the game.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Add the number of **edges** of a triangular prism and the number of **corners** of a square pyramid.\n\nWhat is the total?",
       fig: row([solid("prism", "#fcd34d", 64), solid("pyramid", "#fca5a5", 64)], 24),
-      options: ["12", "13", "14", "15"], answer: 2,
+      options: ["12", "13", "15", "14"], answer: 3,
       solution: "- A triangular prism has two triangle faces. Each triangle has 3 edges (3 + 3 = 6), and 3 more edges join the two triangles. Edges = 9.\n- A square pyramid has 4 corners around its square base and 1 corner at the tip. Corners = 5.\nTotal = 9 + 5 = 14.",
     },
     {
@@ -535,7 +535,7 @@ export const C3: Record<number, HQ[]> = {
       for: 1, skill: "DECOMPOSITION",
       stem: "Riya shows a number on the abacus below. She wants to change it to show **529**. She can add beads and take beads away.\n\nWhat is the smallest number of beads she must move (add or take away) in all?",
       fig: abacus([3, 5, 7]),
-      options: ["172", "1", "7", "4"], answer: 2,
+      options: ["7", "172", "1", "4"], answer: 0,
       solution: "The abacus shows 3 hundreds, 5 tens and 7 ones, that is 357.\nCompare each rod with 529:\n- Hundreds: 3 → 5, so add 2 beads.\n- Tens: 5 → 2, so take away 3 beads.\n- Ones: 7 → 9, so add 2 beads.\nBeads moved = 2 + 3 + 2 = 7.\n(172 is the difference 529 − 357, and 1 is only the change in the total number of beads; neither is the number of beads moved.)",
     },
     {
@@ -549,7 +549,7 @@ export const C3: Record<number, HQ[]> = {
       for: 3, skill: "ABSTRACT",
       stem: "Each shape has a digit in it.\n\nWhat is the **largest** 3-digit number that can be made using only the digits in shapes that have **more than 3 corners**? Each digit can be used only once.",
       fig: `<div>${[[`<span class="htri"><svg viewBox="0 0 40 36"><polygon points="20,2 38,34 2,34" fill="#fff" stroke="#1f2340" stroke-width="2.5"/></svg><b>5</b></span>`, pent(2), circ(6)], [pent(8), circ(1), `<span class="htri"><svg viewBox="0 0 40 36"><polygon points="20,2 38,34 2,34" fill="#fff" stroke="#1f2340" stroke-width="2.5"/></svg><b>7</b></span>`], [`<span class="hsq">3</span>`, `<span class="htri"><svg viewBox="0 0 40 36"><polygon points="20,2 38,34 2,34" fill="#fff" stroke="#1f2340" stroke-width="2.5"/></svg><b>9</b></span>`, circ(4)]].map((r) => `<div style="display:flex;gap:10px;margin:3px 0">${r.join("")}</div>`).join("")}</div>`,
-      options: ["964", "823", "832", "873"], answer: 2,
+      options: ["964", "823", "873", "832"], answer: 3,
       solution: "Count the corners of each shape.\n- Triangles have 3 corners and circles have none, so their digits cannot be used.\n- Pentagons have 5 corners and the square has 4 corners. Their digits are 2, 8 (pentagons) and 3 (square).\nThe largest number from 2, 8 and 3 puts the biggest digit first: 8, then 3, then 2.\nSo, the answer is 832.",
     },
     {
@@ -562,14 +562,14 @@ export const C3: Record<number, HQ[]> = {
       for: 5, skill: "PATTERN",
       stem: "Each term follows the same rule. What will come in place of “?”",
       fig: `<div style="display:grid;grid-template-columns:auto auto auto;gap:4px 10px;align-items:center;justify-content:center">${[[[4, 7, 9, 6], 1, "97, 67, 47"], [[1, 3, 2, 5], 0, "51, 31, 21"], [[3, 7, 9, 0], 3, "90, 70, 30"], [[9, 5, 6, 8], 3, "?"]].map(([d, t, o]) => `${cornerBox(d as [number, number, number, number], t as number)}<b>➜</b><span style="border:1.5px solid #1f2340;padding:3px 10px;font-weight:800;min-width:96px;text-align:center">${o}</span>`).join("")}</div>`,
-      options: ["98, 68, 58", "58, 68, 98", "89, 86, 85", "98, 58, 68"], answer: 0,
+      options: ["58, 68, 98", "89, 86, 85", "98, 68, 58", "98, 58, 68"], answer: 2,
       solution: "Look at the first term: the pointer is on 7, and the numbers are 97, 67 and 47.\n- The digit the pointer is on is the **ones** digit of all three numbers.\n- Each of the other three digits is used as a tens digit.\n- The numbers are written from the largest to the smallest.\nCheck: second term 51, 31, 21 (pointer on 1); third term 90, 70, 30 (pointer on 0).\nLast term: the pointer is on 8, and the other digits are 9, 5 and 6. The numbers are 98, 58 and 68, written from largest to smallest: 98, 68, 58.",
     },
     {
       for: 6, skill: "ALGORITHMIC",
       stem: "From row 1 remove all the **even** numbers. From row 2 remove all the numbers **less than 4**. From row 3 remove all the numbers **greater than 5** and also the number 1.\n\nWhich row has the most numbers left?",
       fig: table(["", "", "", "", "", "", "", "", ""], [["Row 1", "8", "4", "1", "7", "2", "6", "9", "3"], ["Row 2", "5", "2", "7", "0", "3", "1", "6", "9"], ["Row 3", "4", "6", "8", "9", "5", "1", "6", "2"]]).replace(/<tr><th>.*?<\/tr>/, ""),
-      options: ["Row 1", "Row 2", "Row 3", "Rows 1 and 2 have the same number left"], answer: 3,
+      options: ["Rows 1 and 2 have the same number left", "Row 1", "Row 2", "Row 3"], answer: 0,
       solution: "Follow the rule for each row.\n- Row 1: remove 8, 4, 2, 6 → left 1, 7, 9, 3 = 4 numbers\n- Row 2: remove 2, 0, 3, 1 → left 5, 7, 6, 9 = 4 numbers\n- Row 3: remove 6, 8, 9, 6 and 1 → left 4, 5, 2 = 3 numbers\nRows 1 and 2 both have 4 numbers left, more than row 3.",
     },
     {
@@ -583,7 +583,7 @@ export const C3: Record<number, HQ[]> = {
       for: 8, skill: "ABSTRACT",
       stem: "In the picture below, what is the greatest number of dots that can be joined by drawing **one** straight line?",
       fig: dotsFig(),
-      options: ["4", "5", "6", "7"], answer: 2,
+      options: ["6", "4", "5", "7"], answer: 0,
       solution: "Check rows, columns and slanting lines.\n- Each row and each column has only 4 dots.\n- The slanting line from the bottom-left corner to the top-right corner passes through 6 dots.\n[fig:1]\n- The slanting line the other way (top-left to bottom-right) passes through only 5 dots, because one dot is missing.\nSo, the greatest number is 6.",
       sfigs: [dotsFig([[0, 0], [5, 5]])],
     },
@@ -598,13 +598,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "36 coins are put in stacks so that each stack has **2 more** coins than the stack before it. The last stack has 11 coins, and no coins are left over.\n\nHow many stacks are there?",
-      options: ["4", "5", "6", "7"], answer: 2,
+      options: ["4", "5", "7", "6"], answer: 3,
       solution: "Work backwards from the last stack: each stack before it has 2 coins fewer.\n- Stacks: 11, 9, 7, 5, 3, 1\n- Add as we go: 11, 20, 27, 32, 35, 36\nWe reach 36 coins with the stack of 1 coin, after 6 stacks.\nSo, there are 6 stacks.",
     },
     {
       for: "P", skill: "ALGORITHMIC",
       stem: "My 4-digit code uses the digits 2, 4, 6 and 8, each exactly once.\n1. The last digit is 2.\n2. 8 and 6 are not next to each other.\n3. The first digit is larger than the second digit.\n4. The first two digits add up to 10.\n\nWhat is my code?",
-      options: ["8462", "6482", "4682", "6842"], answer: 1,
+      options: ["8462", "4682", "6482", "6842"], answer: 2,
       solution: "The code is _ _ _ 2, and the first three digits are 4, 6 and 8 in some order.\nList the orders and check clues 2 and 3:\n- 4 6 8, 4 8 6, 6 8 4, 8 6 4: 8 and 6 are next to each other – not allowed.\n- 6 4 8: 6 > 4 ✓   8 4 6: 8 > 4 ✓\nClue 4: 6 + 4 = 10 ✓, but 8 + 4 = 12 ✗.\nSo, the code is 6482.",
     },
     {
@@ -625,7 +625,7 @@ export const C3: Record<number, HQ[]> = {
       for: 1, skill: "DECOMPOSITION",
       stem: "Jars A, B, C and D together have 16 balls. Each ball has a number from 1 to 4 on it, and **each number appears exactly 4 times**. Jar D is covered.\n\nWhat is the sum of the numbers on the balls in Jar D?",
       fig: row([jar("Jar A", [1, 1, 2, 4]), jar("Jar B", [3, 1, 2]), jar("Jar C", [4, 4, 2]), jar("Jar D", [], true)], 16),
-      options: ["12", "14", "16", "18"], answer: 2,
+      options: ["12", "14", "18", "16"], answer: 3,
       solution: "Step 1: Count the balls in Jar D.\n- Jars A, B and C have 4 + 3 + 3 = 10 balls.\n- So, Jar D has 16 − 10 = 6 balls.\nStep 2: Find the numbers in Jar D. Each number must appear 4 times.\n- 1 appears 3 times (2 in A, 1 in B), so one 1 is in Jar D.\n- 2 appears 3 times (A, B, C), so one 2 is in Jar D.\n- 3 appears once (B), so three 3s are in Jar D.\n- 4 appears 3 times (1 in A, 2 in C), so one 4 is in Jar D.\nCheck: 1 + 1 + 3 + 1 = 6 balls ✓\nStep 3: Sum = 1 + 2 + 3 + 3 + 3 + 4 = 16.",
     },
     {
@@ -645,32 +645,32 @@ export const C3: Record<number, HQ[]> = {
       for: 4, skill: "DECOMPOSITION",
       stem: "Starting from the left end of a row, there are 4 kites, then 3 umbrellas, then 2 balls, then 5 bottles and then 3 caps.\n\nRiya takes away **all the umbrellas** and closes the gap. Which item is now **10th from the right** end?",
       fig: lineLR,
-      options: ["Umbrella", "Kite", "Bottle", "Ball"], answer: 3,
+      options: ["Ball", "Umbrella", "Kite", "Bottle"], answer: 0,
       solution: "After the umbrellas are taken away, the row from left to right is: 4 kites, 2 balls, 5 bottles, 3 caps.\nCount from the right end:\n- Caps: 1st to 3rd\n- Bottles: 4th to 8th\n- Balls: 9th and 10th\nSo, the 10th item from the right is a ball.",
     },
     {
       for: 5, skill: "DECOMPOSITION",
       stem: "Rahul (a boy) has as many brothers as sisters. Each of his sisters has **twice** as many brothers as sisters.\n\nHow many children are there in Rahul's family?",
-      options: ["5", "6", "7", "8"], answer: 2,
+      options: ["5", "6", "8", "7"], answer: 3,
       solution: "Try the choices.\n- Suppose there are 4 boys and 3 girls (7 children).\n- Rahul has 3 brothers and 3 sisters: the same number ✓\n- Each sister has 4 brothers and 2 sisters: 4 is twice 2 ✓\nCheck the others: with 3 boys and 2 girls, a sister has 3 brothers and 1 sister ✗; with 4 boys and 4 girls, Rahul has 3 brothers but 4 sisters ✗.\nSo, there are 7 children.",
     },
     {
       for: 6, skill: "DECOMPOSITION",
       stem: "The boxes below have some candies. Candies can be **moved** from one box to another. No candy is added or taken away.\n\nWhat is the **smallest** number of candies that must be moved so that each box has exactly 3 candies?",
       fig: row([candyBox(5, "Box 1"), candyBox(1, "Box 2"), candyBox(4, "Box 3"), candyBox(2, "Box 4")], 14),
-      options: ["2", "3", "4", "6"], answer: 1,
+      options: ["2", "4", "3", "6"], answer: 2,
       solution: "Total candies = 5 + 1 + 4 + 2 = 12, and 12 = 4 × 3, so each box can have 3.\n- Box 1 has 2 extra and Box 3 has 1 extra: 3 extra candies.\n- Box 2 needs 2 and Box 4 needs 1: 3 candies are needed.\nMove 2 candies from Box 1 to Box 2 and 1 candy from Box 3 to Box 4.\nSo, the smallest number of candies to move is 3.",
     },
     {
       for: 7, skill: "ALGORITHMIC",
       stem: "A frog starts at 0 on a number line. In each jump it moves **5 steps forward** but then slips back **3 steps**.\n\nIn which jump does the frog reach 21 for the first time?",
-      options: ["8", "9", "10", "11"], answer: 1,
+      options: ["9", "8", "10", "11"], answer: 0,
       solution: "After each full jump (5 forward, 3 back) the frog is 2 steps further on.\n- After 8 full jumps it is at 8 × 2 = 16.\n- In the 9th jump it moves 5 steps forward from 16 and reaches 21 before slipping back.\nSo, the frog reaches 21 in the 9th jump. (Dividing 21 by 2 gives the wrong answer, because the frog reaches 21 before it slips.)",
     },
     {
       for: 8, skill: "DECOMPOSITION",
       stem: "X, Y and Z start a game with 100 points each. After each round, the winner takes 10 points from **each** of the other two players. They played 6 rounds. X won 3 rounds, Y won 2 rounds and Z won 1 round. (No round ends in a draw.)\n\nWhat is the difference between the **highest** and the **lowest** final scores?",
-      options: ["30", "40", "50", "60"], answer: 3,
+      options: ["30", "60", "40", "50"], answer: 1,
       solution: "In a round, the winner gets 10 + 10 = 20 points and each of the others loses 10.\n- X: wins 3 rounds (+60), loses 3 rounds (−30) → 100 + 60 − 30 = 130\n- Y: wins 2 rounds (+40), loses 4 rounds (−40) → 100 + 40 − 40 = 100\n- Z: wins 1 round (+20), loses 5 rounds (−50) → 100 + 20 − 50 = 70\nCheck: 130 + 100 + 70 = 300, the same total they started with ✓\nDifference = 130 − 70 = 60.",
     },
     {
@@ -682,7 +682,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "A and B play a game. In each round, the winner gets **3 points** and the loser loses **1 point**. They start with 10 points each and play 6 rounds. (No round ends in a draw.) At the end A has 20 points.\n\nHow many points does B have?",
-      options: ["10", "12", "14", "16"], answer: 1,
+      options: ["10", "14", "16", "12"], answer: 3,
       solution: "Try the number of rounds A won.\n- Each win changes A's score by +3 and each loss by −1.\n- If A won 4 rounds and lost 2: 10 + 12 − 2 = 20 ✓ (3 wins gives 10 + 9 − 3 = 16; 5 wins gives 10 + 15 − 1 = 24.)\nSo, B won 2 rounds and lost 4.\nB's score = 10 + 2 × 3 − 4 × 1 = 10 + 6 − 4 = 12.",
     },
     {
@@ -717,14 +717,14 @@ export const C3: Record<number, HQ[]> = {
       for: 2, skill: "ABSTRACT",
       stem: "How many rectangles are there in the figure below?\n\nNote: count squares as rectangles too.",
       fig: stripFig(),
-      options: ["4", "7", "10", "12"], answer: 2,
+      options: ["4", "7", "12", "10"], answer: 3,
       solution: "Count the rectangles by how many small parts they use.\n- 1 part: 4 rectangles\n- 2 parts side by side: 3 rectangles (parts 1–2, 2–3, 3–4)\n- 3 parts: 2 rectangles (parts 1–3, 2–4)\n- 4 parts: 1 rectangle (the whole figure)\nTotal = 4 + 3 + 2 + 1 = 10.",
     },
     {
       for: 3, skill: "ABSTRACT",
       stem: "The sheet is folded along the red dotted line so that Part A lies on top of Part B.\n\nWhich shape lands exactly on the **same** shape?",
       fig: foldSheet([["circle", "triangle", "star", "square"], ["square", "star", "star", "circle"], ["triangle", "circle", "triangle", "circle"]]),
-      options: ["Circle", "Square", "Star", "Triangle"], answer: 2,
+      options: ["Circle", "Star", "Square", "Triangle"], answer: 1,
       solution: "When the sheet is folded, the first column lands on the last column, and the second column lands on the third column, in the same row.\n- Row 1: circle on square, triangle on star ✗\n- Row 2: square on circle, star on star ✓\n- Row 3: triangle on circle, circle on triangle ✗\nOnly the star lands on a star.",
     },
     {
@@ -737,14 +737,14 @@ export const C3: Record<number, HQ[]> = {
       for: 5, skill: "PATTERN",
       stem: "In each term, 2 more boxes are added in the same way. In which term will the boxes **first** form a complete square?",
       fig: row([1, 2, 3, 4].map((n) => `<div style="text-align:center">${buildTerm(n)}<br><b>Term ${n}</b></div>`), 18),
-      options: ["4", "6", "8", "16"], answer: 2,
+      options: ["4", "6", "16", "8"], answer: 3,
       solution: "Look at how the boxes are added.\n- Each term has 2 more boxes: 2, 4, 6, 8, …, so term n has 2 × n boxes.\n- The boxes fill columns 4 boxes tall: up the first column, down the second column, and so on.\nA column is 4 boxes tall, so the first complete square has 4 columns: 4 × 4 = 16 boxes.\n2 × 8 = 16, so the square is first formed in term 8.\n(Term 2 has 4 boxes, but they are in one tall column, which is not a square.)",
     },
     {
       for: 6, skill: "ABSTRACT",
       stem: "The orange corner pieces must make a square frame with the green bars. A piece can only take **right turns** (a quarter turn clockwise each time).\n\nHow many right turns are needed in **all** to fit the four corner pieces at P, Q, R and S?",
       fig: frameFig,
-      options: ["3", "4", "5", "6"], answer: 2,
+      options: ["5", "3", "4", "6"], answer: 0,
       solution: "In the frame, each corner piece must have its two arms pointing along the frame.\n- P (top left) must point right and down. It points up and right: 1 right turn.\n- Q (top right) must point left and down. It points right and down: 1 right turn.\n- R (bottom right) must point left and up. It points right and up: 3 right turns (right turns move an arm right → down → left → up).\n- S (bottom left) must point right and up. It already does: 0 turns.\nTotal = 1 + 1 + 3 + 0 = 5 right turns.",
     },
     {
@@ -794,14 +794,14 @@ export const C3: Record<number, HQ[]> = {
       for: "extra", skill: "ABSTRACT",
       stem: "How many squares of **any size** are there in the grid below?",
       fig: cg(["ooo", "ooo", "ooo"], 30),
-      options: ["9", "10", "13", "14"], answer: 3,
+      options: ["14", "9", "10", "13"], answer: 0,
       solution: "Count the squares by size.\n- 1 by 1 squares: 9\n- 2 by 2 squares: 4 (top left, top right, bottom left, bottom right)\n- 3 by 3 square: 1 (the whole grid)\nTotal = 9 + 4 + 1 = 14.",
     },
     {
       for: "extra", skill: "ABSTRACT",
       stem: "A square sheet is folded in half from left to right, and then in half again from top to bottom. A hole is punched as shown (not on a fold).\n\nHow many holes will there be when the sheet is opened?",
       fig: punch,
-      options: ["1", "2", "4", "8"], answer: 2,
+      options: ["1", "4", "2", "8"], answer: 1,
       solution: "After two folds, the small square has 4 layers of paper.\n- One punch goes through all 4 layers, so it makes 4 holes.\n- The hole is not on a fold, so the holes do not join together.\nWhen opened, there is one hole in each quarter of the sheet: 4 holes.",
     },
   ],
@@ -809,7 +809,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 1, skill: "DECOMPOSITION",
       stem: "How many 3-digit numbers can you make using only the digits 0, 4 and 5, if **exactly two** of the three digits are the same?",
-      options: ["6", "9", "12", "15"], answer: 2,
+      options: ["6", "12", "9", "15"], answer: 1,
       solution: "The hundreds digit cannot be 0, so it is 4 or 5. List the numbers in order.\n- Starting with 4: 400, 404, 440, 445, 454, 455 (6 numbers)\n- Starting with 5: 500, 505, 544, 545, 550, 554 (6 numbers)\n(444 and 555 are not counted because all three digits are the same, and 450, 405 are not counted because all three are different.)\nTotal = 6 + 6 = 12.",
     },
     {
@@ -821,7 +821,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 3, skill: "DECOMPOSITION",
       stem: "3-digit numbers are made using three of the digits 0, 4, 7 and 2. No digit is repeated within a number.\n\nWhat is the difference between the **second largest** and the **second smallest** of these numbers?",
-      options: ["516", "533", "536", "538"], answer: 1,
+      options: ["516", "536", "538", "533"], answer: 3,
       solution: "Largest numbers: start with the biggest digits.\n- Largest = 742, second largest = 740\nSmallest numbers: the hundreds digit cannot be 0, so start with 2, then use 0.\n- Smallest = 204, second smallest = 207\nDifference = 740 − 207 = 533.",
     },
     {
@@ -833,13 +833,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 5, skill: "DECOMPOSITION",
       stem: "In a 3-digit number:\n- the units digit is **3 times** the hundreds digit, and\n- the tens digit is the **sum** of the hundreds digit and the units digit.\n\nWhat is the **largest** such number?",
-      options: ["143", "268", "286", "396"], answer: 2,
+      options: ["143", "286", "268", "396"], answer: 1,
       solution: "Try the hundreds digit from 1 upwards.\n- Hundreds 1: units = 3, tens = 1 + 3 = 4 → 143\n- Hundreds 2: units = 6, tens = 2 + 6 = 8 → 286\n- Hundreds 3: units = 9, tens = 3 + 9 = 12, which is not a single digit ✗\nSo, the largest such number is 286. (396 does not work: 3 × 3 = 9 is right for the units, but the tens should be 12.)",
     },
     {
       for: 6, skill: "DECOMPOSITION",
       stem: "The hundreds and units digits of a 3-digit number are swapped. The new number is **297 more** than the original number.\n\nWhich of these can be the original number?",
-      options: ["254", "613", "316", "147"], answer: 2,
+      options: ["316", "254", "613", "147"], answer: 0,
       solution: "Swap the first and last digits of each option and compare.\n- 254 → 452: 452 − 254 = 198\n- 613 → 316: the new number is smaller.\n- 316 → 613: 613 − 316 = 297 ✓\n- 147 → 741: 741 − 147 = 594\nSo, the original number can be 316.",
     },
     {
@@ -858,13 +858,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 9, skill: "DECOMPOSITION",
       stem: "In a 3-digit number, the **hundreds** digit tells how many 0s the number has, and the **tens** digit tells how many 1s the number has.\n\nWhat is the number?",
-      options: ["100", "200", "210", "201"], answer: 1,
+      options: ["100", "210", "200", "201"], answer: 2,
       solution: "Check each option.\n- 100: two 0s, but the hundreds digit is 1 ✗\n- 200: two 0s and the hundreds digit is 2 ✓; no 1s and the tens digit is 0 ✓\n- 210: one 0, but the hundreds digit is 2 ✗\n- 201: one 0, but the hundreds digit is 2 ✗\nSo, the number is 200.",
     },
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "P and Q are 3-digit numbers. In each of them, **all three digits are different**.\n\nWhich of these can **never** be the difference P − Q?",
-      options: ["885", "880", "890", "850"], answer: 2,
+      options: ["885", "880", "850", "890"], answer: 3,
       solution: "The difference is greatest when P is as large as possible and Q is as small as possible.\n- Largest P with different digits: 987\n- Smallest Q with different digits: 102\n- Greatest difference = 987 − 102 = 885\n890 is more than 885, so it can never be the difference. (880 = 982 − 102 and 850 = 952 − 102 are possible.)",
     },
     {
@@ -877,13 +877,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "extra", skill: "ALGORITHMIC",
       stem: "All the 3-digit numbers whose digits add up to 5 are written from the smallest to the largest.\n\nWhich number is **4th** in the list?",
-      options: ["122", "131", "140", "203"], answer: 1,
+      options: ["131", "122", "140", "203"], answer: 0,
       solution: "Start with the smallest hundreds digit, 1. The other two digits must add up to 4.\n- Tens 0, units 4: 104 (1st)\n- Tens 1, units 3: 113 (2nd)\n- Tens 2, units 2: 122 (3rd)\n- Tens 3, units 1: 131 (4th)\nSo, the 4th number is 131.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "How many numbers between 300 and 400 have digits that add up to 6?",
-      options: ["3", "4", "5", "6"], answer: 1,
+      options: ["3", "5", "4", "6"], answer: 2,
       solution: "The hundreds digit is 3, so the tens and units digits add up to 6 − 3 = 3.\n- 0 + 3 → 303\n- 1 + 2 → 312\n- 2 + 1 → 321\n- 3 + 0 → 330\nSo, there are 4 such numbers.",
     },
   ],
@@ -891,7 +891,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 1, skill: "DECOMPOSITION",
       stem: "A class at the museum must be split into groups of 6 with no one left over. The same class must **also** be split into groups of 8 with no one left over.\n\nHow many students can be in the class?\n\nNote: the number in the option is the number of students in that class.",
-      options: ["36", "42", "48", "32"], answer: 2,
+      options: ["36", "42", "32", "48"], answer: 3,
       solution: "The number must be in the 6 times table **and** in the 8 times table.\n- 36 = 6 × 6, but 36 ÷ 8 leaves 4 ✗\n- 42 = 6 × 7, but 42 ÷ 8 leaves 2 ✗\n- 48 = 6 × 8 and 48 = 8 × 6 ✓\n- 32 = 8 × 4, but 32 ÷ 6 leaves 2 ✗\nSo, the class can have 48 students.",
     },
     {
@@ -904,46 +904,46 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 3, skill: "DECOMPOSITION",
       stem: "I have some sweets. If I put 3, 4 or 6 sweets in a pack, 2 sweets are left over each time. If I put 5 sweets in a pack, none are left over.\n\nWhat is the **smallest** number of sweets I can have? (I make more than one pack.)",
-      options: ["26", "38", "50", "110"], answer: 2,
+      options: ["26", "50", "38", "110"], answer: 1,
       solution: "With 5 in a pack none are left, so the number is in the 5 times table: 10, 15, 20, 25, 30, 35, 40, 45, 50, …\n2 are left with packs of 3, 4 and 6, so (number − 2) must be in the 3, 4 and 6 times tables. The smallest such numbers are 12, 24, 36, 48, …, so the number is 14, 26, 38, 50, …\nThe smallest number in both lists is 50.\nCheck: 50 = 16 × 3 + 2 = 12 × 4 + 2 = 8 × 6 + 2 = 10 × 5 ✓",
     },
     {
       for: 4, skill: "DECOMPOSITION",
       stem: "Which statements are needed to answer the question below?\n\nQuestion: Which number am I?\nStatement 1: I am a 2-digit number in the 9 times table.\nStatement 2: My two digits are the same.",
-      options: ["Only statement 1 is needed", "Only statement 2 is needed", "Both statements 1 and 2 are needed", "It cannot be answered even with both statements"], answer: 2,
+      options: ["Both statements 1 and 2 are needed", "Only statement 1 is needed", "Only statement 2 is needed", "It cannot be answered even with both statements"], answer: 0,
       solution: "- Statement 1 alone: 18, 27, 36, 45, 54, 63, 72, 81, 90, 99 are all possible. Not enough.\n- Statement 2 alone: 11, 22, 33, …, 99 are all possible. Not enough.\n- Both together: the only number in both lists is 99.\nSo, both statements are needed.",
     },
     {
       for: 5, skill: "DECOMPOSITION",
       stem: "PQ and RS are 2-digit numbers, and **RS is an even number**.\n\nHow many different values can RS have?",
       fig: `<div style="font-size:26px;font-weight:900">RS = 3 × PQ</div>`,
-      options: ["11", "12", "23", "24"], answer: 1,
+      options: ["11", "23", "12", "24"], answer: 2,
       solution: "Step 1: RS must be less than 100.\n- PQ is at least 10, and 3 × 33 = 99 but 3 × 34 = 102, so PQ can be 10 to 33.\nStep 2: RS = 3 × PQ is even only when PQ is even.\n- PQ = 10, 12, 14, …, 32\n- RS = 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96\nSo, RS can have 12 different values.",
     },
     {
       for: 6, skill: "PATTERN",
       stem: "Reema puts 3 × 4 cups in the first stack, 4 × 5 cups in the second stack and 5 × 6 cups in the third stack.\n\nIf the pattern continues, how many cups will she put in the **sixth** stack?",
-      options: ["56", "63", "72", "81"], answer: 2,
+      options: ["56", "63", "81", "72"], answer: 3,
       solution: "Both numbers go up by 1 in each stack.\n- 1st: 3 × 4 = 12\n- 2nd: 4 × 5 = 20\n- 3rd: 5 × 6 = 30\n- 4th: 6 × 7 = 42\n- 5th: 7 × 8 = 56\n- 6th: 8 × 9 = 72\nSo, the sixth stack has 72 cups.",
     },
     {
       for: 7, skill: "DECOMPOSITION",
       stem: "I have some toys. I take 3 times the number of toys and add 6 more. When I divide them equally into groups of 12, I get 5 groups.\n\nHow many toys do I have?",
-      options: ["18", "20", "22", "54"], answer: 0,
+      options: ["20", "18", "22", "54"], answer: 1,
       solution: "Work backwards.\n- 5 groups of 12 = 60 toys.\n- Before adding 6: 60 − 6 = 54.\n- 54 is 3 times my toys, so I have 54 ÷ 3 = 18 toys.\nCheck: 3 × 18 + 6 = 60 = 5 × 12 ✓",
     },
     {
       for: 8, skill: "PATTERN",
       stem: "All the triangles follow the same pattern. What will come in place of “?”",
       fig: `<div style="display:grid;grid-template-columns:auto auto;border:2px solid #1f2340">${[[7, 4, 3, 16], [8, 3, 2, 18], [6, 5, 1, 25], [9, 6, 4, "?"]].map(([a, b, c, m]) => `<div style="border:1px solid #1f2340">${triCell(a as number, b as number, c as number, m)}</div>`).join("")}</div>`,
-      options: ["26", "30", "42", "50"], answer: 1,
+      options: ["30", "26", "42", "50"], answer: 0,
       solution: "Find the rule from the first triangle: 7 − 3 = 4, and 4 × 4 = 16.\nSo, the middle number = (top-left number − bottom number) × top-right number.\nCheck: (8 − 2) × 3 = 18 ✓ and (6 − 1) × 5 = 25 ✓\nLast triangle: (9 − 4) × 6 = 5 × 6 = 30.\n(9 × 6 − 4 = 50 works for none of the other triangles.)",
     },
     {
       for: 9, skill: "PATTERN",
       stem: "What will come in place of “?”",
       fig: wheel(4, [[5, 6, 26], [3, 7, 17], [8, 2, 12], [9, 3, 23], [4, 4, 12], [7, 5, "?"]]),
-      options: ["31", "35", "39", "48"], answer: 0,
+      options: ["35", "39", "48", "31"], answer: 3,
       solution: "In each part, look at the two inner numbers, the outer number and the 4 in the centre.\n- 5 × 6 = 30, and 30 − 4 = 26\n- 3 × 7 = 21, and 21 − 4 = 17\n- 8 × 2 = 16, and 16 − 4 = 12\nSo, outer number = (product of the two inner numbers) − centre number.\nFor the last part: 7 × 5 = 35, and 35 − 4 = 31.",
     },
     {
@@ -957,7 +957,7 @@ export const C3: Record<number, HQ[]> = {
       for: "P", skill: "ALGORITHMIC",
       stem: "Four rods A, B, C and D are placed at different levels as shown.\n- Rod A moves 1 level down.\n- Rod B moves 2 levels down.\n- Rod C moves 2 levels up.\n- Rod D moves 1 level down.\n\nHow many levels are common to **all four** rods now?",
       fig: rods([["A", 2, 5], ["B", 4, 6], ["C", 1, 3], ["D", 3, 6]]),
-      options: ["0", "1", "2", "3"], answer: 2,
+      options: ["0", "2", "1", "3"], answer: 1,
       solution: "Write the levels of each rod before and after it moves.\n- A: levels 2 to 5 → 1 down → levels 1 to 4\n- B: levels 4 to 6 → 2 down → levels 2 to 4\n- C: levels 1 to 3 → 2 up → levels 3 to 5\n- D: levels 3 to 6 → 1 down → levels 2 to 5\nLevels shared by all four: 3 and 4.\nSo, 2 levels are common.",
     },
     {
@@ -984,7 +984,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 2, skill: "DECOMPOSITION",
       stem: "The alphabet is split into two equal halves: A to M and N to Z. The second half is then written **backwards**, from Z to N.\n\nWhich letter of the backwards half is in the same position as J in the first half?",
-      options: ["W", "Q", "V", "P"], answer: 1,
+      options: ["W", "V", "P", "Q"], answer: 3,
       solution: "Step 1: Find the position of J in the first half.\n- A(1), B(2), C(3), D(4), E(5), F(6), G(7), H(8), I(9), J(10). J is 10th.\nStep 2: Write the second half backwards and count to 10.\n- Z(1), Y(2), X(3), W(4), V(5), U(6), T(7), S(8), R(9), Q(10)\nSo, the letter is Q. (W is 10th only if the second half is written forwards.)",
     },
     {
@@ -996,7 +996,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 4, skill: "DECOMPOSITION",
       stem: "Fill in the blank.\n\nHalf of (double of 9) + Double of (half of 10) − Half of 14 = ____",
-      options: ["10", "12", "14", "16"], answer: 1,
+      options: ["10", "14", "12", "16"], answer: 2,
       solution: "Work out the brackets first.\n- Double of 9 = 18, and half of 18 = 9\n- Half of 10 = 5, and double of 5 = 10\n- Half of 14 = 7\nSo, 9 + 10 − 7 = 12.",
     },
     {
@@ -1021,7 +1021,7 @@ export const C3: Record<number, HQ[]> = {
       for: 8, skill: "ABSTRACT",
       stem: "On this cube:\n- the bottom face has the sum of the top and front numbers,\n- the back face has double the number on the right face, and\n- the left face has the sum of the bottom and right numbers.\n\nWhat is the sum of the numbers on the three faces you **cannot** see?",
       fig: cube3("3", "2", "1"),
-      options: ["11", "12", "13", "14"], answer: 2,
+      options: ["11", "12", "14", "13"], answer: 3,
       solution: "From the picture: top = 3, front = 2, right = 1. The faces we cannot see are the bottom, back and left.\n- Bottom = top + front = 3 + 2 = 5\n- Back = double of right = 2 × 1 = 2\n- Left = bottom + right = 5 + 1 = 6\nSum = 5 + 2 + 6 = 13.",
     },
     {
@@ -1042,19 +1042,19 @@ export const C3: Record<number, HQ[]> = {
       for: "P", skill: "ALGORITHMIC",
       stem: "Sam removes **three** digits from SET A so that the sum of the removed digits is equal to the sum of the digits left.\n\nWhich of these 3-digit numbers can **not** be made using the digits left (each digit used once)?",
       fig: setA([1, 2, 3, 4, 5, 7]),
-      options: ["254", "713", "451", "137"], answer: 2,
+      options: ["254", "713", "137", "451"], answer: 3,
       solution: "Step 1: Total = 1 + 2 + 3 + 4 + 5 + 7 = 22. Each group must add up to 22 ÷ 2 = 11.\nStep 2: Find three digits that add up to 11:\n- 1 + 3 + 7 = 11 (the digits left are 2, 4, 5)\n- 2 + 4 + 5 = 11 (the digits left are 1, 3, 7)\nSo the digits left are either 2, 4, 5 or 1, 3, 7.\n- 254 uses 2, 4, 5 ✓; 713 and 137 use 1, 3, 7 ✓\n- 451 uses 4 and 5 from one group and 1 from the other ✗\nSo, 451 cannot be made.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Riya has some stickers. She gives half of them to Tom. Then she gives half of the stickers left to Sara. Now Riya has 6 stickers.\n\nHow many stickers did Riya have at the start?",
-      options: ["12", "18", "24", "36"], answer: 2,
+      options: ["24", "12", "18", "36"], answer: 0,
       solution: "Work backwards.\n- After giving half to Sara, 6 are left. So before that she had 6 × 2 = 12.\n- After giving half to Tom, 12 were left. So at the start she had 12 × 2 = 24.\nCheck: 24 → 12 → 6 ✓",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "A pizza is cut into 8 equal slices. Asha eats a **quarter** of the pizza. Ravi eats **half** of the slices that are left.\n\nHow many slices are left now?",
-      options: ["2", "3", "4", "5"], answer: 1,
+      options: ["2", "4", "5", "3"], answer: 3,
       solution: "- A quarter of 8 slices = 2 slices. Asha eats 2, so 8 − 2 = 6 are left.\n- Ravi eats half of 6 = 3 slices.\n- Slices left = 6 − 3 = 3.",
     },
   ],
@@ -1062,7 +1062,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 1, skill: "DECOMPOSITION",
       stem: "In a 3-digit number:\n- the tens digit is **twice** the hundreds digit, and\n- the units digit is the **difference** between the tens digit and the hundreds digit.\n\nWhat is the **largest** possible sum of the digits?",
-      options: ["12", "16", "18", "21"], answer: 1,
+      options: ["16", "12", "18", "21"], answer: 0,
       solution: "The tens digit is twice the hundreds digit, so (hundreds, tens) can be (1, 2), (2, 4), (3, 6) or (4, 8).\nThe units digit is tens − hundreds:\n- 1, 2 → 1 → 121, sum 4\n- 2, 4 → 2 → 242, sum 8\n- 3, 6 → 3 → 363, sum 12\n- 4, 8 → 4 → 484, sum 16\nSo, the largest possible sum is 16. (21 comes from 489, but there the units digit is not 8 − 4.)",
     },
     {
@@ -1099,25 +1099,25 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 7, skill: "ABSTRACT",
       stem: "Asha, Bina and Chetan take turns, always in the order Asha → Bina → Chetan → Asha …, picking **one** needle each time from a box until it is empty. Who picks the last needle?\n\nStatement 1: There are 301 needles in the box.\nStatement 2: Bina picks the first needle.\n\nWhich statements are enough to answer the question?",
-      options: ["Only statement 1", "Only statement 2", "Both statements 1 and 2 together", "The question cannot be answered even with both statements"], answer: 2,
+      options: ["Only statement 1", "Only statement 2", "The question cannot be answered even with both statements", "Both statements 1 and 2 together"], answer: 3,
       solution: "- Statement 1 alone: 301 = 3 × 100 + 1, so after 100 full rounds 1 needle is left, and the person who started picks it. But we do not know who started.\n- Statement 2 alone: we know who starts, but not how many needles there are.\n- Both together: the order is Bina → Chetan → Asha. After 100 rounds, the last needle goes to the first person, Bina.\nSo, both statements are needed.",
     },
     {
       for: 8, skill: "PATTERN",
       stem: "Find the next term in the series:\n\n205, 216, 238, 271, 282, 304, 337, ____",
-      options: ["346", "348", "359", "370"], answer: 1,
+      options: ["346", "359", "348", "370"], answer: 2,
       solution: "Find the jumps between the terms.\n- 205 → 216: +11\n- 216 → 238: +22\n- 238 → 271: +33\n- 271 → 282: +11, 282 → 304: +22, 304 → 337: +33\nThe jumps repeat +11, +22, +33. The next jump is +11.\n337 + 11 = 348.",
     },
     {
       for: 9, skill: "DECOMPOSITION",
       stem: "Raj's phone password is a 3-digit number.\n- The first digit is not 0.\n- The second digit is 3 times the first digit.\n- The third digit is 1 less than the second digit.\n\nWhat is the **sum** of all the passwords that follow these rules?",
-      options: ["530", "663", "795", "897"], answer: 2,
+      options: ["530", "795", "663", "897"], answer: 1,
       solution: "Try the first digit from 1 upwards.\n- 1: second = 3, third = 2 → 132\n- 2: second = 6, third = 5 → 265\n- 3: second = 9, third = 8 → 398\n- 4: second = 12, not a digit ✗\nSum = 132 + 265 + 398 = 795.",
     },
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "There are 450 students in a school. 210 play cricket, 180 play football and 60 play **both** games.\n\nHow many students play **neither** game?",
-      options: ["60", "120", "180", "240"], answer: 1,
+      options: ["60", "180", "240", "120"], answer: 3,
       solution: "Step 1: Students who play only cricket = 210 − 60 = 150\nStep 2: Students who play only football = 180 − 60 = 120\nStep 3: Students who play at least one game = 150 + 120 + 60 = 330\nStep 4: Students who play neither = 450 − 330 = 120.",
     },
     {
@@ -1130,13 +1130,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "The same digit is missing from both boxes.\n\n4 ☐ 7 + 2 ☐ 6 = 693\n\nWhat is the missing digit?",
-      options: ["2", "3", "4", "5"], answer: 2,
+      options: ["4", "2", "3", "5"], answer: 0,
       solution: "- Units: 7 + 6 = 13. Write 3, carry 1.\n- Hundreds: 4 + 2 = 6 ✓ (so there is no carry from the tens).\n- Tens: ☐ + ☐ + 1 = 9, so ☐ + ☐ = 8 and ☐ = 4.\nCheck: 447 + 246 = 693 ✓",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Mohan reads 128 pages on Monday. On Tuesday he reads 47 pages **more** than on Monday. On Wednesday he reads 39 pages **fewer** than on Tuesday.\n\nHow many pages does he read in the three days?",
-      options: ["400", "425", "439", "478"], answer: 2,
+      options: ["400", "425", "478", "439"], answer: 3,
       solution: "- Monday: 128 pages\n- Tuesday: 128 + 47 = 175 pages\n- Wednesday: 175 − 39 = 136 pages\nTotal = 128 + 175 + 136 = 439 pages.",
     },
   ],
@@ -1145,20 +1145,20 @@ export const C3: Record<number, HQ[]> = {
       for: 1, skill: "DECOMPOSITION",
       stem: "The height bars show the heights of the five children, but not in the same order. Rahul is related to the red bar and Akshay to the blue bar.\n\nWhich colour is Riya related to?",
       fig: row([people([{ h: 62, c: "#a855f7", label: "Riya" }, { h: 48, c: "#64748b", label: "Rahul" }, { h: 80, c: "#ef4444", label: "Akshay" }, { h: 70, c: "#f472b6", label: "Meena" }, { h: 55, c: "#22c55e", label: "Tom" }], 52), bars([["#22c55e", 75], ["#9ca3af", 90], ["#ef4444", 60], ["#0ea5e9", 120], ["#facc15", 105]])], 24),
-      options: ["Grey", "Yellow", "Green", "Red"], answer: 0,
+      options: ["Yellow", "Green", "Red", "Grey"], answer: 3,
       solution: "Rahul (the shortest child) is red, the shortest bar, and Akshay (the tallest) is blue, the tallest bar. So the bars go in the same order as the heights.\n- Children from tallest to shortest: Akshay, Meena, Riya, Tom, Rahul\n- Bars from tallest to shortest: blue, yellow, grey, green, red\nRiya is 3rd tallest, so she is related to the 3rd tallest bar, grey.",
     },
     {
       for: 2, skill: "DECOMPOSITION",
       stem: "The pencil and the eraser are placed under a row of numbered boxes. Each box is 1 unit long.\n\nHow much **longer** is the pencil than the eraser?",
       fig: rulerFig(),
-      options: ["3 units", "4 units", "5 units", "11 units"], answer: 0,
+      options: ["4 units", "5 units", "3 units", "11 units"], answer: 2,
       solution: "Neither object starts at box 1, so count the boxes each one covers.\n- The pencil starts at box 3 and ends at box 9: boxes 3 to 9 = 7 units.\n- The eraser starts at box 2 and ends at box 5: boxes 2 to 5 = 4 units.\nDifference = 7 − 4 = 3 units.\n(Taking 9 − 5 = 4 is wrong, because the two objects start at different boxes.)",
     },
     {
       for: 3, skill: "DECOMPOSITION",
       stem: "A rope is 2 m long, a ribbon is 150 cm long, a thread is 95 cm long and a wire is 1 m 20 cm long.\n\nWhat is the difference between the lengths of the **longest** and the **shortest** of these?",
-      options: ["50 cm", "95 cm", "105 cm", "115 cm"], answer: 2,
+      options: ["105 cm", "50 cm", "95 cm", "115 cm"], answer: 0,
       solution: "Change all the lengths to centimetres (1 m = 100 cm).\n- Rope = 2 m = 200 cm\n- Ribbon = 150 cm\n- Thread = 95 cm\n- Wire = 1 m 20 cm = 120 cm\nLongest = rope (200 cm), shortest = thread (95 cm).\nDifference = 200 − 95 = 105 cm.",
     },
     {
@@ -1172,14 +1172,14 @@ export const C3: Record<number, HQ[]> = {
       for: 5, skill: "DECOMPOSITION",
       stem: "A row of kids is shown below.\n\nHow many kids are taller than **both** of their immediate neighbours?\n\nNote: the kids at the two ends have only one neighbour, so they do not count.",
       fig: people([50, 80, 62, 45, 48, 82, 75, 55, 66, 52].map((h, i) => ({ h, c: ["#f97316", "#38bdf8", "#facc15", "#22c55e", "#a855f7"][i % 5], label: String(i + 1) })), 34),
-      options: ["3", "4", "5", "6"], answer: 0,
+      options: ["4", "5", "3", "6"], answer: 2,
       solution: "Check each kid from 2 to 9 with the kid on each side.\n- Kid 2: taller than kid 1 and kid 3 ✓\n- Kid 3: shorter than kid 2 ✗\n- Kid 4: shorter than kids 3 and 5 ✗\n- Kid 5: shorter than kid 6 ✗\n- Kid 6: taller than kid 5 and kid 7 ✓\n- Kid 7: shorter than kid 6 ✗\n- Kid 8: shorter than kids 7 and 9 ✗\n- Kid 9: taller than kid 8 and kid 10 ✓\nSo, 3 kids (2, 6 and 9).",
     },
     {
       for: 6, skill: "ABSTRACT",
       stem: "A man starts at point X. In each turn he jumps forward and is then dragged backward. Both distances grow by 1 foot every turn, as shown in the table.\n\nIn which turn does he first touch a pole that is **15 feet** away from X?",
       fig: table(["Turn", "Jumps forward", "Dragged backward"], [["1", "4 feet", "2 feet"], ["2", "5 feet", "3 feet"], ["3", "6 feet", "4 feet"], ["4", "7 feet", "5 feet"], ["5", "8 feet", "6 feet"]]),
-      options: ["4", "5", "6", "7"], answer: 1,
+      options: ["5", "4", "6", "7"], answer: 0,
       solution: "Track where he is after each forward jump and each drag.\n- Turn 1: 0 + 4 = 4, back 2 → 2\n- Turn 2: 2 + 5 = 7, back 3 → 4\n- Turn 3: 4 + 6 = 10, back 4 → 6\n- Turn 4: 6 + 7 = 13, back 5 → 8\n- Turn 5: 8 + 8 = 16, which is past 15 feet, so he touches the pole.\nSo, he touches the pole in turn 5.",
     },
     {
@@ -1200,13 +1200,13 @@ export const C3: Record<number, HQ[]> = {
       for: 9, skill: "PATTERN",
       stem: "Four kids stand on blocks so that the tops of their heads are all at the **same level** (the dashed line).\n\nWhich option arranges the kids from the tallest to the shortest?",
       fig: people([{ h: 52, block: 30, c: "#f97316", blockLabel: "A" }, { h: 37, block: 45, c: "#38bdf8", blockLabel: "B" }, { h: 64, block: 18, c: "#22c55e", blockLabel: "C" }, { h: 44, block: 38, c: "#a855f7", blockLabel: "D" }], 56, true),
-      options: ["B > D > A > C", "C > A > D > B", "C > D > A > B", "A > C > D > B"], answer: 1,
+      options: ["B > D > A > C", "C > D > A > B", "A > C > D > B", "C > A > D > B"], answer: 3,
       solution: "All the heads are at the same level, so the kid on the **lowest** block must be the **tallest**, and the kid on the highest block must be the shortest.\n- Blocks from lowest to highest: C, A, D, B\nSo, from tallest to shortest: C > A > D > B.",
     },
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "A tower is (6 + 9) cm taller than a building. A pole is (4 + 8) cm shorter than the building. A flag is 5 cm taller than the pole.\n\nHow much taller is the tallest of the four than the shortest?",
-      options: ["15 cm", "22 cm", "27 cm", "32 cm"], answer: 2,
+      options: ["27 cm", "15 cm", "22 cm", "32 cm"], answer: 0,
       solution: "Compare everything with the pole.\n- Building = pole + 12 (because the pole is 4 + 8 = 12 cm shorter)\n- Tower = building + 15 = pole + 27\n- Flag = pole + 5\nOrder: tower > building > flag > pole.\nTallest − shortest = tower − pole = 27 cm.",
     },
     {
@@ -1226,7 +1226,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "A table is 8 of Riya's handspans long, or 6 of her father's handspans long. Riya's handspan is 12 cm.\n\nHow long is her father's handspan?",
-      options: ["14 cm", "16 cm", "18 cm", "24 cm"], answer: 1,
+      options: ["14 cm", "18 cm", "24 cm", "16 cm"], answer: 3,
       solution: "Step 1: Length of the table = 8 × 12 = 96 cm\nStep 2: The same 96 cm is 6 of the father's handspans.\nFather's handspan = 96 ÷ 6 = 16 cm.",
     },
   ],
@@ -1248,25 +1248,25 @@ export const C3: Record<number, HQ[]> = {
       for: 3, skill: "DECOMPOSITION",
       stem: "The three scales below are balanced using four types of balls A, B, C and D.\n\nWhich option correctly shows how their weights compare?",
       fig: row([scale(ball("A"), ball("B") + ball("C")), scale(ball("C") + ball("D"), ball("B") + ball("D") + ball("D")), scale(ball("D") + ball("D"), ball("C"))], 10),
-      options: ["A > C > B = D", "A > C > D > B", "C > A > B = D", "A > B > C > D"], answer: 0,
+      options: ["A > C > D > B", "C > A > B = D", "A > C > B = D", "A > B > C > D"], answer: 2,
       solution: "Use one scale at a time.\n- Scale 2: take one D off both sides. C balances B + D.\n- Scale 3: C balances D + D. So B + D = D + D, which means B weighs the same as D.\n- Scale 1: A balances B + C, so A is heavier than C.\n- C = D + D, so C is heavier than D (and B).\nSo, A > C > B = D.",
     },
     {
       for: 4, skill: "DECOMPOSITION",
       stem: "A pumpkin weighs 1 kg 250 g. A watermelon weighs 650 g more than the pumpkin. A musk melon weighs **half** as much as the watermelon.\n\nWhat is the total weight of the three fruits?",
-      options: ["3 kg 150 g", "3 kg 950 g", "4 kg 100 g", "4 kg 150 g"], answer: 2,
+      options: ["4 kg 100 g", "3 kg 150 g", "3 kg 950 g", "4 kg 150 g"], answer: 0,
       solution: "Change everything to grams (1 kg = 1000 g).\n- Pumpkin = 1 kg 250 g = 1250 g\n- Watermelon = 1250 + 650 = 1900 g\n- Musk melon = half of 1900 = 950 g\nTotal = 1250 + 1900 + 950 = 4100 g = 4 kg 100 g.",
     },
     {
       for: 5, skill: "ALGORITHMIC",
       stem: "A weighing machine can measure weights from 20 kg to 120 kg. Each group below is put on the machine **together**.\n\nWhich group can the machine **not** weigh?",
-      options: ["Two suitcases of 9 kg each and a bag of 3 kg", "A man of 58 kg carrying a sack of 65 kg", "A boy of 30 kg and his father of 45 kg", "Four boxes of 6 kg each"], answer: 1,
+      options: ["Two suitcases of 9 kg each and a bag of 3 kg", "A boy of 30 kg and his father of 45 kg", "A man of 58 kg carrying a sack of 65 kg", "Four boxes of 6 kg each"], answer: 2,
       solution: "Add the weights in each group and check that the total is from 20 kg to 120 kg.\n- a: 9 + 9 + 3 = 21 kg ✓\n- b: 58 + 65 = 123 kg, more than 120 kg ✗\n- c: 30 + 45 = 75 kg ✓\n- d: 4 × 6 = 24 kg ✓\nSo, the machine cannot weigh group b.",
     },
     {
       for: 6, skill: "DECOMPOSITION",
       stem: "A, B, C, D and E carry bags of different weights.\n- A's bag is heavier than everyone else's bag.\n- C's bag is heavier than B's bag but lighter than D's bag.\n- E's bag is heavier than C's bag but lighter than D's bag.\n\nWhose bag is the **third heaviest**?",
-      options: ["C", "D", "E", "B"], answer: 2,
+      options: ["E", "C", "D", "B"], answer: 0,
       solution: "- A is the heaviest.\n- From clue 2: D > C > B.\n- From clue 3: E is between D and C: D > E > C.\nPutting it together: A > D > E > C > B.\nThe third heaviest bag is E's.",
     },
     {
@@ -1286,33 +1286,33 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 9, skill: "DECOMPOSITION",
       stem: "You have 27 balls. All weigh the same except one, which is a little heavier.\n\nUsing a balance scale, what is the **smallest** number of weighings that will always find the heavier ball?",
-      options: ["3", "4", "5", "6"], answer: 0,
+      options: ["4", "3", "5", "6"], answer: 1,
       solution: "Split the balls into **three** equal groups each time, not two.\n- Weighing 1: 9 balls against 9 balls. If one side goes down, the heavy ball is there; if they balance, it is in the 9 balls left out. Now we have 9 balls.\n- Weighing 2: 3 against 3 in the same way. Now we have 3 balls.\n- Weighing 3: 1 ball against 1 ball. The heavier one goes down; if they balance, it is the third ball.\nSo, 3 weighings are enough. (Splitting into halves, 13 and 13 or 14 and 13, needs more weighings.)",
     },
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "A recipe needs 750 ml of milk. Milk is sold in 1-litre packets. Leena makes the recipe 6 times.\n\nHow many packets must she buy?",
-      options: ["4", "5", "6", "7"], answer: 1,
+      options: ["5", "4", "6", "7"], answer: 0,
       solution: "Step 1: Milk needed = 6 × 750 ml = 4500 ml.\nStep 2: 1 litre = 1000 ml, so 4 packets give only 4000 ml, which is not enough.\nStep 3: 5 packets give 5000 ml, which is enough (500 ml is left over).\nSo, she must buy 5 packets.",
     },
     {
       for: "P", skill: "ABSTRACT",
       stem: "Sam moves from block 1 to block 15, only forward.\n- On a **white** block, he skips the next **two** blocks.\n- On a **black** block, he skips the next **one** block.\n- On a **grey** block, he moves to the next block (no skip).\n\nHow many black and white blocks does he skip in all?",
       fig: blocks11("WBGBWBBGWBGWBBW"),
-      options: ["Black – 5, White – 1", "Black – 4, White – 2", "Black – 5, White – 2", "Black – 4, White – 1"], answer: 0,
+      options: ["Black – 4, White – 2", "Black – 5, White – 2", "Black – 5, White – 1", "Black – 4, White – 1"], answer: 2,
       solution: "Follow Sam's path:\n[fig:1]\n- Block 1 (white): skips 2 (black) and 3 (grey) → lands on 4\n- Block 4 (black): skips 5 (white) → lands on 6\n- Block 6 (black): skips 7 (black) → lands on 8\n- Block 8 (grey): no skip → lands on 9\n- Block 9 (white): skips 10 (black) and 11 (grey) → lands on 12\n- Block 12 (white): skips 13 (black) and 14 (black) → lands on 15\nSkipped: black blocks 2, 7, 10, 13, 14 = 5; white block 5 = 1.",
       sfigs: [blocks11("WBGBWBBGWBGWBBW", [[1, 4], [4, 6], [6, 8], [8, 9], [9, 12], [12, 15]])],
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "A jug holds 2 litres of water. A glass holds 250 ml.\n\nHow many glasses can be filled from 3 full jugs?",
-      options: ["8", "12", "24", "30"], answer: 2,
+      options: ["8", "24", "12", "30"], answer: 1,
       solution: "- One jug = 2 litres = 2000 ml.\n- Glasses from one jug = 2000 ÷ 250 = 8 (because 4 glasses make 1000 ml).\n- Glasses from 3 jugs = 3 × 8 = 24.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Apples cost ₹40 for 1 kg. Riya buys 1 kg 500 g of apples and pays with a ₹100 note.\n\nHow much change does she get?",
-      options: ["₹20", "₹40", "₹50", "₹60"], answer: 1,
+      options: ["₹40", "₹20", "₹50", "₹60"], answer: 0,
       solution: "- 1 kg costs ₹40, so 500 g (half a kilogram) costs ₹20.\n- 1 kg 500 g costs 40 + 20 = ₹60.\n- Change = 100 − 60 = ₹40.",
     },
   ],
@@ -1328,21 +1328,21 @@ export const C3: Record<number, HQ[]> = {
       for: 2, skill: "DECOMPOSITION",
       stem: "Sam has ₹50. He gives half of it to Ram. Then he buys 3 pencils and 1 ruler.\n\nWhich of these can he **not** buy with the money left?",
       fig: table(["Item", "Price"], [["Pencil", "₹3"], ["Chocolate", "₹2"], ["Eraser", "₹1"], ["Ruler", "₹4"], ["Sharpener", "₹5"]]),
-      options: ["2 sharpeners and 1 chocolate", "4 pencils", "3 rulers and 1 eraser", "5 chocolates and 2 erasers"], answer: 2,
+      options: ["2 sharpeners and 1 chocolate", "3 rulers and 1 eraser", "4 pencils", "5 chocolates and 2 erasers"], answer: 1,
       solution: "Step 1: Half of ₹50 = ₹25 goes to Ram, so Sam has ₹25.\nStep 2: 3 pencils = 3 × 3 = ₹9, 1 ruler = ₹4. He spends 9 + 4 = ₹13.\nStep 3: Money left = 25 − 13 = ₹12.\nCheck each option:\n- a: 2 × 5 + 2 = ₹12 ✓\n- b: 4 × 3 = ₹12 ✓\n- c: 3 × 4 + 1 = ₹13, more than ₹12 ✗\n- d: 5 × 2 + 2 × 1 = ₹12 ✓\nSo, he cannot buy 3 rulers and 1 eraser.",
     },
     {
       for: 3, skill: "DECOMPOSITION",
       stem: "Sam shoots **three** of the six balloons below. The balloons he shoots are **not all the same colour**.\n\nWhich of these **cannot** be the sum of the numbers on the balloons he shoots?",
       fig: row([balloon(1, true), balloon(3, false), balloon(2, true, 1.2), balloon(5, false, 0.9), balloon(6, true, 1.1), balloon(9, false)], 10),
-      options: ["8", "17", "19", "20"], answer: 2,
+      options: ["19", "8", "17", "20"], answer: 0,
       solution: "Black balloons: 1, 2, 6. White balloons: 3, 5, 9.\nCheck each sum with three balloons that are not all the same colour:\n- 8 = 2 + 1 + 5 ✓ (black, black, white)\n- 17 = 9 + 6 + 2 ✓\n- 20 = 9 + 6 + 5 ✓\n- 19: without the 9 the largest sum is 6 + 5 + 3 = 14. With the 9, the other two must add up to 10, and no two of 1, 2, 3, 5, 6 add up to 10.\nSo, 19 cannot be the sum.",
     },
     {
       for: 4, skill: "DECOMPOSITION",
       stem: "Marbles can be moved **from Box 1** into Box 2 and Box 3. After moving, Box 1 must still have **more** marbles than each of the other two boxes.\n\nWhat is the **greatest** number of marbles that can be moved out of Box 1?",
       fig: row([marbleBox(25, "Box 1"), marbleBox(6, "Box 2"), marbleBox(10, "Box 3")], 14),
-      options: ["8", "9", "10", "12"], answer: 2,
+      options: ["8", "9", "12", "10"], answer: 3,
       solution: "Total marbles = 25 + 6 + 10 = 41. We want Box 1 to keep as few marbles as possible.\n- If Box 1 keeps 14: the other two boxes have 41 − 14 = 27 together, so one of them has at least 14. Box 1 would not have more ✗\n- If Box 1 keeps 15: the other two have 26 together, for example 14 in Box 3 and 12 in Box 2. Both are less than 15 ✓\nSo, Box 1 keeps 15 and the greatest number moved is 25 − 15 = 10 (4 to Box 3 and 6 to Box 2).",
     },
     {
@@ -1367,7 +1367,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 8, skill: "DECOMPOSITION",
       stem: "Four friends have some pairs of shoes.\n- Mary has 8 pairs.\n- Mary and Sam together have 14 pairs.\n- Sam and Tom together have 11 pairs.\n- Tom and Ria together have 9 pairs.\n\nHow many pairs do Ria and Mary have together?",
-      options: ["10", "12", "13", "14"], answer: 1,
+      options: ["12", "10", "13", "14"], answer: 0,
       solution: "Find each person in turn.\n- Sam = 14 − 8 = 6\n- Tom = 11 − 6 = 5\n- Ria = 9 − 5 = 4\nRia and Mary together = 4 + 8 = 12 pairs.",
     },
     {
@@ -1379,25 +1379,25 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "Question: How much money do A and B have together?\n\nStatement 1: A has twice as much as B, and A and B together have ₹30 more than C. C has ₹60.\nStatement 2: A has ₹60.\n\nWhich statement(s) are needed to answer the question?",
-      options: ["Statement 1 alone is enough", "Statement 2 alone is enough", "Both statements are needed", "It cannot be answered even with both statements"], answer: 0,
+      options: ["Statement 2 alone is enough", "Statement 1 alone is enough", "Both statements are needed", "It cannot be answered even with both statements"], answer: 1,
       solution: "- Statement 1 alone: A and B together have ₹30 more than C, and C has ₹60. So A + B = 60 + 30 = ₹90. This answers the question (we do not need to know A and B separately).\n- Statement 2 alone: we know A has ₹60, but not how much B has. Not enough.\nSo, Statement 1 alone is enough.",
     },
     {
       for: "P", skill: "DECOMPOSITION",
       stem: "A parking area has 5 slots. Each slot can hold **either** 1 car, **or** 2 scooters, **or** 3 bicycles (vehicles of different kinds cannot share a slot). There are 4 cars, 5 scooters and 4 bicycles.\n\nWhat is the **greatest** number of vehicles that can be parked?",
-      options: ["8", "9", "10", "11"], answer: 1,
+      options: ["8", "10", "9", "11"], answer: 2,
       solution: "Fill each slot with the vehicles that fit the most in one slot.\n- Slot 1: 3 bicycles (1 bicycle is left)\n- Slot 2: 2 scooters (3 scooters left)\n- Slot 3: 2 scooters (1 scooter left)\n- Slot 4: now every kind fits only 1 in a slot (1 bicycle, 1 scooter or 1 car), so 1 vehicle\n- Slot 5: 1 vehicle\nTotal = 3 + 2 + 2 + 1 + 1 = 9 vehicles.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Four friends must share a bill of ₹180 equally. One friend has only ₹30, so he pays ₹30 and the other three share the rest of the bill equally.\n\nHow much does each of the other three friends pay?",
-      options: ["₹45", "₹50", "₹55", "₹60"], answer: 1,
+      options: ["₹45", "₹55", "₹60", "₹50"], answer: 3,
       solution: "- The friend pays ₹30, so ₹180 − ₹30 = ₹150 is left.\n- The other three share it: 150 ÷ 3 = ₹50 each.\n(₹45 is the equal share when all four pay the same, which does not happen here.)",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "Ria shares 38 stickers among 6 friends as **equally as possible** and gives away all of them.\n\nHow many friends get 7 stickers?",
-      options: ["1", "2", "3", "6"], answer: 1,
+      options: ["1", "3", "2", "6"], answer: 2,
       solution: "- 6 friends × 6 stickers = 36 stickers, so 38 − 36 = 2 stickers are left over.\n- To keep the shares as equal as possible, 2 friends get 1 extra sticker each.\nSo, 2 friends get 7 stickers and 4 friends get 6.",
     },
   ],
@@ -1412,7 +1412,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 2, skill: "DECOMPOSITION",
       stem: "1st July is a Monday. A school event takes place twice in July, only on **Saturdays** that have **even-numbered** dates.\n\nWhich could be the dates of the event?",
-      options: ["6th and 20th July", "6th and 13th July", "13th and 27th July", "7th and 21st July"], answer: 0,
+      options: ["6th and 13th July", "6th and 20th July", "13th and 27th July", "7th and 21st July"], answer: 1,
       solution: "Step 1: Find the Saturdays in July.\n- 1st July is Monday, so 6th July is Saturday.\n- Adding 7 each time: 6th, 13th, 20th, 27th July are Saturdays.\nStep 2: Keep only the even dates: 6th and 20th.\nSo, the event is on 6th and 20th July. (7th and 21st are Sundays.)",
     },
     {
@@ -1424,7 +1424,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 4, skill: "DECOMPOSITION",
       stem: "Cricket matches are held every day from Monday to Saturday.\n- Tim watches on Wednesday and on the 2 days after Wednesday.\n- Sam watches on the day before Thursday and on Saturday.\n- Rita watches every day except Wednesday and Friday.\n\nOn which day do Tim and Sam **both** watch a match, but Rita does **not**?",
-      options: ["Wednesday", "Thursday", "Friday", "Saturday"], answer: 0,
+      options: ["Thursday", "Friday", "Saturday", "Wednesday"], answer: 3,
       solution: "List the days for each person.\n- Tim: Wednesday, Thursday, Friday\n- Sam: Wednesday (the day before Thursday) and Saturday\n- Rita: Monday, Tuesday, Thursday, Saturday\nTim and Sam both watch only on Wednesday, and Rita does not watch on Wednesday.\nSo, the answer is Wednesday.",
     },
     {
@@ -1436,13 +1436,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 6, skill: "ABSTRACT",
       stem: "Anish left for a trip on a Tuesday and came back on the **Friday of the next week**.\n\nFor how many days was he away? (Count the day he left and the day he came back.)",
-      options: ["9", "10", "11", "12"], answer: 2,
+      options: ["9", "10", "12", "11"], answer: 3,
       solution: "Count the days one by one.\n- First week: Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday, Monday = 7 days\n- Next week: Tuesday, Wednesday, Thursday, Friday = 4 days\nTotal = 7 + 4 = 11 days.",
     },
     {
       for: 7, skill: "DECOMPOSITION",
       stem: "The teacher entered the class at 8:30 AM.\n- Tom entered 3 minutes before the teacher.\n- Sam entered 4 minutes after Tom.\n- Riya entered 2 minutes after the teacher.\n- George entered 6 minutes after Riya.\n\nWho entered the class **just before** George?",
-      options: ["Sam", "Tom", "Riya", "The teacher"], answer: 2,
+      options: ["Sam", "Riya", "Tom", "The teacher"], answer: 1,
       solution: "Make a table of times.\n[fig:1]\nIn order: Tom (8:27), teacher (8:30), Sam (8:31), Riya (8:32), George (8:38).\nSo, Riya entered just before George.",
       sfigs: [table(["Person", "Time"], [["Teacher", "8:30 AM"], ["Tom (3 min before the teacher)", "8:27 AM"], ["Sam (4 min after Tom)", "8:31 AM"], ["Riya (2 min after the teacher)", "8:32 AM"], ["George (6 min after Riya)", "8:38 AM"]])],
     },
@@ -1450,20 +1450,20 @@ export const C3: Record<number, HQ[]> = {
       for: 8, skill: "DECOMPOSITION",
       stem: "This clock has letters in place of numbers. It shows 2 o'clock now.\n\nWhich letters will the two hands point to **5 hours later**?",
       fig: clock(12, 2, 150, LET13),
-      options: ["K and D", "B and K", "D and H", "K and T"], answer: 0,
+      options: ["B and K", "D and H", "K and D", "K and T"], answer: 2,
       solution: "- 5 hours after 2 o'clock is 7 o'clock.\n- At 7 o'clock the long hand points at 12 and the short hand points at 7.\n- On this clock, the letter at 12 is K and the letter at 7 is D.\n[fig:1]\nSo, the hands point to K and D. (T is at 5, which is the number of hours, not the time.)",
       sfigs: [clock(12, 7, 150, LET13)],
     },
     {
       for: 9, skill: "DECOMPOSITION",
       stem: "Mariya's swimming class is **3 days after** the day after tomorrow. If yesterday was Friday, on which day is her swimming class?",
-      options: ["Tuesday", "Wednesday", "Thursday", "Friday"], answer: 2,
+      options: ["Thursday", "Tuesday", "Wednesday", "Friday"], answer: 0,
       solution: "- Yesterday was Friday, so today is Saturday.\n- The day after tomorrow is Monday.\n- 3 days after Monday is Thursday.\nSo, the class is on Thursday.",
     },
     {
       for: 10, skill: "DECOMPOSITION",
       stem: "In June (30 days), every Sunday is a holiday and no two holidays are on days next to each other. 1st June is a Sunday.\n\nWhat is the **greatest** number of holidays June can have?",
-      options: ["12", "13", "15", "16"], answer: 1,
+      options: ["12", "15", "16", "13"], answer: 3,
       solution: "Step 1: Sundays: 1st, 8th, 15th, 22nd and 29th = 5 holidays.\nStep 2: The days next to a Sunday cannot be holidays: 2, 7, 9, 14, 16, 21, 23, 28, 30.\nStep 3: Between two Sundays 4 days are left (for example 3, 4, 5, 6). No two may be next to each other, so at most 2 of them (like 3 and 5) can be holidays. There are 4 such groups: 4 × 2 = 8 holidays.\nTotal = 5 + 8 = 13. (Without the Sunday rule, June could have 15 holidays: 1, 3, 5, …, 29.)",
     },
     {
@@ -1476,13 +1476,13 @@ export const C3: Record<number, HQ[]> = {
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "5th March is a Tuesday. Which day of the week is 28th March?",
-      options: ["Tuesday", "Wednesday", "Thursday", "Friday"], answer: 2,
+      options: ["Tuesday", "Thursday", "Wednesday", "Friday"], answer: 1,
       solution: "- Adding 7 days keeps the same day: 12th, 19th and 26th March are also Tuesdays.\n- 26th is Tuesday, 27th is Wednesday, so 28th is Thursday.",
     },
     {
       for: "extra", skill: "DECOMPOSITION",
       stem: "A film starts at 10:45 AM and lasts 1 hour 40 minutes. At what time does it end?",
-      options: ["11:25 AM", "12:05 PM", "12:25 PM", "12:35 PM"], answer: 2,
+      options: ["11:25 AM", "12:05 PM", "12:35 PM", "12:25 PM"], answer: 3,
       solution: "- 10:45 + 1 hour = 11:45\n- 11:45 + 15 minutes = 12:00\n- 40 − 15 = 25 minutes more: 12:00 + 25 minutes = 12:25\nSo, the film ends at 12:25 PM.",
     },
   ],
@@ -1491,7 +1491,7 @@ export const C3: Record<number, HQ[]> = {
       for: 1, skill: "ALGORITHMIC",
       stem: "A rabbit starts in the bottom-left box and must reach the top-right box (END). It can move only **right** or **up**, one box at a time.\n\nWhat is the **greatest** number of carrots it can collect?",
       fig: carrotGrid([".CC..", "C.C..", "...C.", "..C..", ".CCC."]),
-      options: ["3", "4", "5", "6"], answer: 2,
+      options: ["3", "4", "6", "5"], answer: 3,
       solution: "Going for the nearest carrot each time does not give the most carrots. Plan the whole path.\n- Go right along the bottom row: 2 carrots.\n- Go up the middle column: the carrot just above, then 2 more carrots higher up (3 carrots).\n- Go right along the top row to END.\n[fig:1]\nTotal = 2 + 3 = 5 carrots. Other paths give fewer: for example, going straight up the first column and then along the top row collects only 3.",
       sfigs: [carrotGrid([".CC..", "C.C..", "...C.", "..C..", ".CCC."], [[4, 0], [4, 1], [4, 2], [3, 2], [2, 2], [1, 2], [0, 2], [0, 3], [0, 4]])],
     },
@@ -1499,7 +1499,7 @@ export const C3: Record<number, HQ[]> = {
       for: 2, skill: "DECOMPOSITION",
       stem: "The dog moves on the map: **3 boxes right**, then **2 boxes up**, then **2 boxes left**, then **1 box up**.\n\nWhich objects does it pass over or stop on?",
       fig: mapGrid({ "4,0": "Dog", "4,2": "Car", "3,3": "Cat", "2,2": "Tree", "1,1": "Ball", "3,1": "Drum", "4,4": "Kite", "2,4": "Book", "0,3": "Bag" }),
-      options: ["Car, Kite, Book, Tree", "Car, Cat, Tree, Ball", "Car, Drum, Tree, Ball", "Car, Cat, Book, Bag"], answer: 1,
+      options: ["Car, Cat, Tree, Ball", "Car, Kite, Book, Tree", "Car, Drum, Tree, Ball", "Car, Cat, Book, Bag"], answer: 0,
       solution: "Follow the moves box by box from the dog.\n- 3 right: passes the Car and stops 3 boxes along (the Kite is 4 boxes along, so it is not reached).\n- 2 up: passes the Cat.\n- 2 left: passes the Tree.\n- 1 up: stops on the Ball.\n[fig:1]\nSo, the objects are the Car, Cat, Tree and Ball.",
       sfigs: [mapGrid({ "4,0": "Dog", "4,2": "Car", "3,3": "Cat", "2,2": "Tree", "1,1": "Ball", "3,1": "Drum", "4,4": "Kite", "2,4": "Book", "0,3": "Bag" }, [[4, 0], [4, 3], [2, 3], [2, 1], [1, 1]])],
     },
@@ -1513,7 +1513,7 @@ export const C3: Record<number, HQ[]> = {
     {
       for: 4, skill: "ABSTRACT",
       stem: "Which word will **not** look exactly the same when seen in a mirror placed upright next to it?",
-      options: ["WOW", "TOOT", "BOB", "AHA"], answer: 2,
+      options: ["WOW", "TOOT", "AHA", "BOB"], answer: 3,
       solution: "In a mirror, the order of the letters is reversed and each letter is flipped left to right. A word looks the same only if\n- it reads the same backwards, and\n- every letter looks the same when flipped left to right.\nWOW, TOOT and AHA read the same backwards, and W, O, T, A, H all look the same in a mirror.\nBOB reads the same backwards, but B looks different in a mirror (ꓭ). So, BOB will not look the same.",
     },
     {
@@ -1527,7 +1527,7 @@ export const C3: Record<number, HQ[]> = {
       for: 6, skill: "ABSTRACT",
       stem: "The sheet is folded along the line AB so that the top half lies on the bottom half.\n\nHow many pairs of **same-coloured** squares will lie on top of each other?\n\nNote: count two squares on top of each other as 1 pair.",
       fig: foldGrid(["GYYG", "YGYY", "GYGY", "YYGG"]),
-      options: ["1", "2", "3", "4"], answer: 2,
+      options: ["1", "2", "4", "3"], answer: 3,
       solution: "When folded along AB, row 1 lies on row 4 and row 2 lies on row 3, in the same column.\n- Row 1 and row 4: green/yellow, yellow/yellow ✓, yellow/green, green/green ✓ → 2 pairs\n- Row 2 and row 3: yellow/green, green/yellow, yellow/green, yellow/yellow ✓ → 1 pair\nTotal = 3 pairs.",
     },
     {
@@ -1541,7 +1541,7 @@ export const C3: Record<number, HQ[]> = {
       for: 8, skill: "ABSTRACT",
       stem: "The grid on the right is reflected in a mirror placed along the line AB. The reflection falls on the grid on the left.\n\nWhich letters will be reflected on the **blue**, **green** and **red** blocks?",
       fig: `<div style="display:flex;align-items:center;gap:8px">${letterGrid([".....", "....", "....", "....", "...."].map((r) => r.slice(0, 4)), { "2,1": "#60a5fa", "4,3": "#4ade80", "0,0": "#f87171" })}<div style="text-align:center;font-weight:800">A${mirrorV}B</div>${letterGrid(["ABCD", "EFGH", "IJKL", "MNOP", "QRST"])}</div>`,
-      options: ["J, T, A", "K, Q, D", "K, T, D", "J, Q, A"], answer: 1,
+      options: ["J, T, A", "K, T, D", "K, Q, D", "J, Q, A"], answer: 2,
       solution: "In a mirror, the column next to the mirror reflects the column next to the mirror. So column 4 of the left grid shows column 1 of the right grid, column 3 shows column 2, and so on. The row stays the same.\n- Blue: row 3, column 2 of the left grid → row 3, column 3 of the right grid = K\n- Green: row 5, column 4 → row 5, column 1 = Q\n- Red: row 1, column 1 → row 1, column 4 = D\nSo, the letters are K, Q and D.",
     },
     {

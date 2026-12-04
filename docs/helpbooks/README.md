@@ -122,7 +122,15 @@ practice exercises are replaced by:
 3. Worked solutions for the Challenge questions, written like the CBSE Teacher Handbook solutions.
 4. The CBSE Teacher Handbook solutions.
 
-The theory pages stay the same. So far, Classes 3, 4, 5, 6 and 7 are done (`HARDER` in `harder/index.ts`).
+The theory pages stay the same. All six classes (3 to 8) are done (`HARDER` in `harder/index.ts`).
+
+Write each new question with the correct option first (`answer: 0`), then spread the answer letters evenly inside every chapter:
+
+```bash
+python3 docs/helpbooks/rebalance_answers.py web/prisma/content/helpbook/harder/c8.ts
+```
+
+Questions with picture options, or whose solution names an option letter, keep their letter. Options such as "Cannot be determined" stay last.
 
 ```bash
 cd web
