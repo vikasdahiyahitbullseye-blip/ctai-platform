@@ -257,7 +257,7 @@ export const X3A_PLUS: UnitPlus = {
         m("The effect between two slides is a:", ["transition", "animation", "layout", "placeholder"], "Transitions link slides."),
         tf("The Animation Pane lists every effect on the slide.", true, "It shows the order and timing."),
         num("An animation has a 3-second delay and lasts 1 second. After how many seconds does it end?", 4, "3 + 1 = 4."),
-        m("Exit effects are shown in:", ["red", "green", "yellow", "blue"], "Exit is red."),
+        m("Exit effects are shown in:", ["red", "green", "yellow", "blue"], "Exit effects, which take items away, are marked in red."),
         m("Audio and video are added from the:", ["Insert tab", "Review tab", "Design tab", "View tab"], "Insert → Video / Audio."),
         tf("With Previous makes an effect wait for a mouse click.", false, "With Previous runs at the same time as the effect before."),
         m("To make an item spin while it stays on the slide, use an:", ["Emphasis effect", "Exit effect", "Entrance effect", "action button"], "Emphasis acts on an item already there."),
@@ -349,7 +349,7 @@ export const X3B_PLUS: UnitPlus = {
         m("Which formula shows *Hot* when C2 is above 35, otherwise *OK*?", ["=IF(C2>35,\"Hot\",\"OK\")", "=IF(C2<35,\"Hot\",\"OK\")", "=SUM(C2>35)", "=MAX(C2,\"Hot\")"], "The test is C2>35; the true value is Hot and the false value is OK."),
       ],
       quiz: [
-        m("Which function adds a range of numbers?", ["SUM", "COUNT", "MAX", "IF"], "SUM adds."),
+        m("Which function adds a range of numbers?", ["SUM", "COUNT", "MAX", "IF"], "SUM adds all the numbers in a range."),
         m("Which function gives the smallest value?", ["MIN", "MAX", "AVERAGE", "COUNTA"], "MIN is the smallest."),
         num("A1:A4 holds 5, 10, 15 and 20. What does =SUM(A1:A4) give?", 50, "5 + 10 + 15 + 20 = 50."),
         num("For the same cells, what does =AVERAGE(A1:A4) give?", 12.5, "50 ÷ 4 = 12.5."),
@@ -390,7 +390,7 @@ export const X3B_PLUS: UnitPlus = {
       quiz: [
         m("Which chart compares the marks of five students best?", ["Column chart", "Pie chart", "Line chart of one value", "No chart"], "Columns compare amounts."),
         m("Filter arrows appear on the:", ["column headings", "sheet tabs", "status bar", "Name Box"], "Each heading gets an arrow."),
-        m("Sort Z to A puts names in:", ["reverse alphabetical order", "alphabetical order", "random order", "order of marks"], "Z comes first."),
+        m("Sort Z to A puts names in:", ["reverse alphabetical order", "alphabetical order", "random order", "order of marks"], "Z to A starts from Z, the reverse of alphabetical order."),
         tf("Filtered-out rows are deleted.", false, "They are only hidden."),
         m("Charts are inserted from the:", ["Insert tab", "Home tab", "Review tab", "File tab"], "Insert → Charts."),
         num("Marks are 40, 55, 70 and 85. A filter shows marks of 60 or more. How many rows show?", 2, "70 and 85."),

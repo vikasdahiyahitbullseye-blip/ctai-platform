@@ -1,7 +1,7 @@
 // Drawing helpers for the screen pictures (Windows 11 / Office mock-ups).
 import React from "react";
 
-export const C = { line: "var(--line)", ink: "var(--ink)", muted: "var(--muted)", brand: "var(--brand)", brandSoft: "var(--brand-soft)", accent: "var(--accent)", accentSoft: "var(--accent-soft)", good: "var(--good)", goodSoft: "var(--good-soft)", warn: "var(--warn)", warnSoft: "var(--warn-soft)", surface: "var(--surface)", surface2: "var(--surface-2)" };
+export const C = { line: "var(--line)", ink: "var(--ink)", muted: "var(--muted)", brand: "var(--brand)", brandSoft: "var(--brand-soft)", accent: "var(--accent)", accentSoft: "var(--accent-soft)", good: "var(--good)", goodSoft: "var(--good-soft)", warn: "var(--warn)", warnSoft: "var(--warn-soft)", bad: "var(--bad)", badSoft: "var(--bad-soft)", surface: "var(--surface)", surface2: "var(--surface-2)" };
 
 export function Svg({ w, h, label, children }: { w: number; h: number; label: string; children: React.ReactNode }) {
   return (
