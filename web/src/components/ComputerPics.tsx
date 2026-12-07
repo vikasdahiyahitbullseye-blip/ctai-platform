@@ -1,6 +1,7 @@
 // Diagrams for the Computer module lessons, drawn as SVG in the theme's colours (light and dark).
 import React from "react";
 import type { PicKey } from "../../prisma/content/computer";
+import { SCREENS } from "./ComputerScreens";
 
 const C = { line: "var(--line)", ink: "var(--ink)", muted: "var(--muted)", brand: "var(--brand)", brandSoft: "var(--brand-soft)", accent: "var(--accent)", accentSoft: "var(--accent-soft)", good: "var(--good)", goodSoft: "var(--good-soft)", warn: "var(--warn)", warnSoft: "var(--warn-soft)", surface: "var(--surface)" };
 
@@ -57,6 +58,7 @@ function Tree({ w, root, kids, label }: { w: number; root: [string, string?]; ki
 }
 
 const PICS: Record<PicKey, () => React.ReactElement> = {
+  ...SCREENS,
   ipo: () => (
     <Svg w={620} h={210} label="Input goes to Process, which goes to Output; Process also saves to and reads from Storage.">
       <Box x={10} y={20} w={160} h={70} fill={C.brandSoft} stroke={C.brand} label="INPUT" sub="keyboard, mouse" />

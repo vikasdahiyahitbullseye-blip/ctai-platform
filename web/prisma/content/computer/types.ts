@@ -1,5 +1,6 @@
 // Computer modules: six modules, each in six parts (Level 1-A … 3-B). A super-admin grants modules to a school and
 // chooses which part each class studies. Text is original; the topics follow the usual Class 3–8 computer syllabus.
+import type { ScreenKey } from "../../../src/components/ComputerScreens";
 import type { PracticeQ } from "../scratch/practice/types";
 
 export type { PracticeQ };
@@ -13,7 +14,8 @@ export const partLabel = (p: PartKey) => `Level ${p[0]}-${p[1]}`;
 
 /** Names of the diagrams drawn by components/ComputerPics.tsx. */
 export type PicKey = "ipo" | "parts" | "io" | "softwareTree" | "units" | "memoryTree" | "generations" | "cpu" | "binary" | "ports"
-  | "desktop" | "titlebar" | "explorer" | "ribbon" | "sheet" | "url" | "email" | "flowchart" | "topology" | "htmlPage";
+  | "desktop" | "titlebar" | "explorer" | "ribbon" | "sheet" | "url" | "email" | "flowchart" | "topology" | "htmlPage"
+  | ScreenKey;
 
 export type CompLesson = {
   title: string;

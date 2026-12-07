@@ -61,7 +61,7 @@ function order(q: string, n: number) {
   return idx;
 }
 
-const THEME: Record<string, string> = { line: "#dde2ec", ink: "#141a2b", muted: "#6a7489", brand: "#2f5bea", "brand-soft": "#e3eaff", accent: "#ff7a1a", "accent-soft": "#fff0e3", good: "#137a43", "good-soft": "#def5e8", warn: "#9a5b00", "warn-soft": "#fff2d6", surface: "#ffffff" };
+const THEME: Record<string, string> = { line: "#dde2ec", ink: "#141a2b", muted: "#6a7489", brand: "#2f5bea", "brand-soft": "#e3eaff", accent: "#ff7a1a", "accent-soft": "#fff0e3", good: "#137a43", "good-soft": "#def5e8", warn: "#9a5b00", "warn-soft": "#fff2d6", surface: "#ffffff", "surface-2": "#eef1f7", bad: "#b42318", "bad-soft": "#fde6e4" };
 
 /** A lesson diagram as PNG (light theme, colour emoji), with its size in CSS pixels. */
 export async function computerPicPng(name: PicKey, scale = 2) {
@@ -69,7 +69,7 @@ export async function computerPicPng(name: PicKey, scale = 2) {
   const vb = markup.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
   if (!vb) throw new Error(`No viewBox for ${name}`);
   const w = Number(vb[1]), h = Number(vb[2]);
-  let inner = markup.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/var\(--([a-z-]+)\)/g, (_, v: string) => THEME[v] ?? "#141a2b");
+  let inner = markup.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/var\(--([a-z0-9-]+)\)/g, (_, v: string) => THEME[v] ?? "#141a2b");
   // A label that starts with an emoji ("📁 Home"): split it so the emoji is drawn as a colour image.
   inner = inner.replace(/<text([^>]*)>(\p{Extended_Pictographic}️?) ([^<]+)<\/text>/gu, (whole, attrs: string, emo: string, rest: string) => {
     if (/text-anchor="(middle|end)"/.test(attrs)) return whole;
