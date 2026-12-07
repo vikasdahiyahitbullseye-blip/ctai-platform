@@ -4,13 +4,15 @@
 import React from "react";
 
 type BaseKey = "aboutPc" | "storage" | "taskManager" | "calcProgrammer";
-export type ScreenKey = BaseKey | keyof typeof OS_SCREENS;
+export type ScreenKey = BaseKey | keyof typeof OS_SCREENS | keyof typeof OFFICE_SCREENS;
 
 import { Bar, C, SettingsNav, Svg, T, Tag, Win } from "./screenKit";
 import { OS_SCREENS } from "./screensOs";
+import { OFFICE_SCREENS } from "./screensOffice";
 
 export const SCREENS: Record<ScreenKey, () => React.ReactElement> = {
   ...OS_SCREENS,
+  ...OFFICE_SCREENS,
   aboutPc: () => (
     <Svg w={640} h={320} label="Windows 11 Settings, System, About: device specifications show the device name, processor, installed RAM (8.00 GB) and system type (64-bit operating system); below are the Windows specifications with the edition and version.">
       <Win x={10} y={10} w={620} h={300} title="Settings" icon="⚙️">
