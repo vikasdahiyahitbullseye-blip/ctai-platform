@@ -12,20 +12,22 @@ datasource db {
 }
 
 model School {
-  id            String         @id @default(cuid())
-  name          String
-  city          String?
-  session       String         @default("2026-27")
-  code          String?        @unique
-  active        Boolean        @default(true)
-  isHq          Boolean        @default(false) // Hitbullseye staff "school"
-  groupId       String? // set when the school belongs to a group of schools (a chain)
-  group         SchoolGroup?   @relation(fields: [groupId], references: [id])
-  createdAt     DateTime       @default(now())
-  studentGroups StudentGroup[]
-  users         User[]
-  sections      ClassSection[]
-  audit         AuditLog[]
+  id              String                 @id @default(cuid())
+  name            String
+  city            String?
+  session         String                 @default("2026-27")
+  code            String?                @unique
+  active          Boolean                @default(true)
+  isHq            Boolean                @default(false) // Hitbullseye staff "school"
+  groupId         String? // set when the school belongs to a group of schools (a chain)
+  group           SchoolGroup?           @relation(fields: [groupId], references: [id])
+  createdAt       DateTime               @default(now())
+  studentGroups   StudentGroup[]
+  users           User[]
+  sections        ClassSection[]
+  audit           AuditLog[]
+  computerModules SchoolComputerModule[]
+  computerPlan    ComputerClassPlan[]
 }
 
 /**
@@ -50,14 +52,14 @@ model AuditLog {
 }
 
 model User {
-  id                 String                 @id @default(cuid())
+  id                 String                   @id @default(cuid())
   schoolId           String
-  school             School                 @relation(fields: [schoolId], references: [id])
+  school             School                   @relation(fields: [schoolId], references: [id])
   role               String // STUDENT | TEACHER | ADMIN | GROUPADMIN | CONTENT | REVIEWER | SUPERADMIN
   schoolGroupId      String? // GROUPADMIN only: the group of schools this user manages
-  schoolGroup        SchoolGroup?           @relation("groupAdmin", fields: [schoolGroupId], references: [id])
+  schoolGroup        SchoolGroup?             @relation("groupAdmin", fields: [schoolGroupId], references: [id])
   name               String
-  username           String                 @unique
+  username           String                   @unique
   passwordHash       String
   rollNo             String?
   // Optional profile details, edited by the school admin (students and staff) or by staff themselves (contact).
@@ -68,10 +70,10 @@ model User {
   designation        String? // staff, e.g. "Computer teacher", "Vice principal"
   email              String?
   phone              String?
-  active             Boolean                @default(true)
-  mustChangePassword Boolean                @default(false)
-  avatar             String                 @default("{}") // JSON {animal, bg, accessory}
-  createdAt          DateTime               @default(now())
+  active             Boolean                  @default(true)
+  mustChangePassword Boolean                  @default(false)
+  avatar             String                   @default("{}") // JSON {animal, bg, accessory}
+  createdAt          DateTime                 @default(now())
   files              StoredFile[]
   teamMemberships    ProjectTeamMember[]
   missionClaims      MissionClaim[]
@@ -80,17 +82,19 @@ model User {
   attempts           Attempt[]
   xpEvents           XpEvent[]
   badges             UserBadge[]
-  createdAssessments Assessment[]           @relation("createdBy")
-  observationsAbout  Observation[]          @relation("observedStudent")
-  observationsBy     Observation[]          @relation("observer")
+  createdAssessments Assessment[]             @relation("createdBy")
+  observationsAbout  Observation[]            @relation("observedStudent")
+  observationsBy     Observation[]            @relation("observer")
   ownedGroups        StudentGroup[]
   groupMemberships   StudentGroupMember[]
   gamePlays          GamePlay[]
-  codingProjects     CodingProject[]        @relation("codingOwner")
-  codingExercises    CodingExercise[]       @relation("codingAuthor")
-  codingMarked       CodingProject[]        @relation("codingMarker")
+  codingProjects     CodingProject[]          @relation("codingOwner")
+  codingExercises    CodingExercise[]         @relation("codingAuthor")
+  codingMarked       CodingProject[]          @relation("codingMarker")
   codingPractice     CodingPracticeResult[]
   codingTests        CodingTestAttempt[]
+  computerPractice   ComputerPracticeResult[]
+  computerTests      ComputerTestAttempt[]
 }
 
 model ClassSection {
@@ -712,4 +716,60 @@ model SectionUnlock {
   openedAt   DateTime     @default(now())
 
   @@unique([sectionId, kind, ref])
+}
+
+/// Computer modules (prisma/content/computer) a super-admin has granted to a school.
+model SchoolComputerModule {
+  id        String   @id @default(cuid())
+  schoolId  String
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  module    String // a ModuleKey: fundamentals, os, office, internet, citizenship, computing
+  createdAt DateTime @default(now())
+
+  @@unique([schoolId, module])
+}
+
+/// Which part (1A, 1B, 2A, 2B, 3A, 3B) of a granted module a class studies in a school. Set by the super-admin.
+model ComputerClassPlan {
+  id         String @id @default(cuid())
+  schoolId   String
+  school     School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  classLevel Int
+  module     String
+  part       String
+
+  @@unique([schoolId, classLevel, module])
+}
+
+/// A student's best and last score on a Computer lesson's practice questions. unit = "<module>-<part>".
+model ComputerPracticeResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit      String
+  lesson    Int
+  total     Int
+  best      Int
+  last      Int
+  tries     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, unit, lesson])
+}
+
+/// One sitting of a Computer unit test. Answers are saved as the student goes; the first handed-in attempt counts.
+model ComputerTestAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit        String
+  answers     String    @default("[]")
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  score       Int?
+  total       Int
+  late        Boolean   @default(false)
+
+  @@index([userId, unit])
 }

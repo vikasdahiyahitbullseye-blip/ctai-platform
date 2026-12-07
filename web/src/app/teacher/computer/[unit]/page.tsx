@@ -1,0 +1,61 @@
+// Teacher: one Computer unit — lessons to teach from, and each student's practice and first test score.
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
+import { summariseUnit, teacherUnit } from "@/lib/computer";
+import { teacherSections } from "@/lib/teacher";
+import { Card, Empty, PageHeader, Pill } from "@/components/ui";
+import { moduleOf, partLabel } from "../../../../../prisma/content/computer";
+
+export default async function TeacherUnit({ params }: { params: Promise<{ unit: string }> }) {
+  const user = await requireUser("TEACHER", "ADMIN");
+  const { unit: key } = await params;
+  const found = await teacherUnit(user.schoolId, key);
+  if (!found) notFound();
+  const { unit, classes } = found;
+  const mod = moduleOf(unit.module);
+  const sections = (await teacherSections(user.id)).map((s) => s.section).filter((s) => classes.includes(s.classLevel));
+  const enrolled = await prisma.enrollment.findMany({ where: { sectionId: { in: sections.map((s) => s.id) } }, include: { user: true, section: true }, orderBy: { user: { name: "asc" } } });
+  const ids = enrolled.map((e) => e.userId);
+  const [practice, attempts] = await Promise.all([
+    prisma.computerPracticeResult.findMany({ where: { unit: key, userId: { in: ids } } }),
+    prisma.computerTestAttempt.findMany({ where: { unit: key, userId: { in: ids } } }),
+  ]);
+  return (
+    <div className="space-y-6">
+      <PageHeader title={`${mod.icon} ${unit.title}`} subtitle={`${mod.title} · ${partLabel(unit.part)} · studied by ${classes.map((c) => `Class ${c}`).join(", ")} — ${unit.summary}`}
+        action={<Link href="/teacher/computer" className="text-sm font-semibold text-brand">← All units</Link>} />
+      <Card title="Topics"><ul className="flex flex-wrap gap-2">{unit.topics.map((t) => <li key={t}><Pill>{t}</Pill></li>)}</ul></Card>
+      <Card title="📚 Lessons">
+        {unit.lessons.length === 0 ? <Empty>The lessons for this unit are coming soon.</Empty> : (
+          <ol className="space-y-2">{unit.lessons.map((l, i) => (
+            <li key={i}><Link href={`/teacher/computer/${key}/${i + 1}`} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3 hover:border-brand">
+              <span><span className="text-sm text-muted">Lesson {i + 1}</span> <span className="font-semibold">{l.title}</span></span>
+              <span className="text-sm text-muted">{l.practice.length} practice questions</span></Link></li>
+          ))}</ol>
+        )}
+      </Card>
+      <Card title="📊 Students' results">
+        {enrolled.length === 0 ? <Empty>None of your classes studies this unit.</Empty> : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-sm" data-testid="unit-results">
+              <thead><tr className="text-left text-muted"><th className="p-2">Student</th><th className="p-2">Class</th>
+                {unit.lessons.map((_, i) => <th key={i} className="p-2">L{i + 1} best</th>)}<th className="p-2">Unit test (first)</th></tr></thead>
+              <tbody>{enrolled.map((e) => {
+                const t = summariseUnit(attempts.filter((a) => a.userId === e.userId));
+                return (
+                  <tr key={e.id} className="border-t border-line">
+                    <td className="p-2 font-semibold">{e.user.name}</td><td className="p-2">{e.section.classLevel}{e.section.section}</td>
+                    {unit.lessons.map((_, i) => { const r = practice.find((p) => p.userId === e.userId && p.lesson === i + 1); return <td key={i} className="p-2">{r ? `${r.best}/${r.total}` : "—"}</td>; })}
+                    <td className="p-2">{t.first ? <Pill tone="brand">{t.first.score} / {t.first.total}</Pill> : "—"}</td>
+                  </tr>
+                );
+              })}</tbody>
+            </table>
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}

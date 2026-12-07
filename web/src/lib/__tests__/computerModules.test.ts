@@ -1,0 +1,57 @@
+import { describe, it, expect } from "vitest";
+import { MODULES, MODULE_KEYS, PART_KEYS, STANDARD_PART, UNITS, unitByKey, unitKey } from "../../../prisma/content/computer";
+import type { PracticeQ } from "../../../prisma/content/computer/types";
+
+function wellFormed(q: PracticeQ, where: string) {
+  expect(q.q.trim().length, where).toBeGreaterThan(5);
+  expect(q.why.trim().length, `${where}: needs an explanation`).toBeGreaterThan(5);
+  if (q.type === "mcq") {
+    expect(q.options.length, where).toBeGreaterThanOrEqual(3);
+    expect(new Set(q.options).size, `${where}: duplicate options`).toBe(q.options.length);
+    expect(q.answer >= 0 && q.answer < q.options.length, where).toBe(true);
+  }
+  if (q.type === "num") expect(Number.isFinite(q.answer), where).toBe(true);
+}
+
+describe("Computer modules catalogue", () => {
+  it("has 6 modules × 6 parts, each with an outline", () => {
+    expect(MODULES.map((m) => m.key)).toEqual([...MODULE_KEYS]);
+    expect(UNITS.length).toBe(36);
+    for (const u of UNITS) {
+      expect(u.title && u.summary, unitKey(u)).toBeTruthy();
+      expect(u.topics.length, unitKey(u)).toBeGreaterThanOrEqual(3);
+    }
+    expect(new Set(UNITS.map(unitKey)).size).toBe(36);
+    expect(unitByKey("fundamentals-1A")?.title).toBe("Meet the computer");
+    expect(unitByKey("nope-1A")).toBeNull();
+  });
+
+  it("standard plan maps Classes 3–8 to the six parts in order", () => {
+    expect([3, 4, 5, 6, 7, 8].map((c) => STANDARD_PART[c])).toEqual([...PART_KEYS]);
+  });
+
+  it("every written unit has full lessons, practice and a different unit test", () => {
+    const written = UNITS.filter((u) => u.lessons.length);
+    expect(written.map(unitKey)).toEqual(PART_KEYS.map((p) => `fundamentals-${p}`));
+    for (const u of written) {
+      const where = unitKey(u);
+      expect(u.lessons.length, where).toBeGreaterThanOrEqual(3);
+      const practiceTexts = new Set<string>();
+      u.lessons.forEach((l, i) => {
+        const w = `${where} L${i + 1}`;
+        expect(l.ideas.length, w).toBeGreaterThanOrEqual(1);
+        expect(l.words.length, w).toBeGreaterThanOrEqual(3);
+        expect(l.activity.items.length, w).toBeGreaterThanOrEqual(2);
+        expect(l.practice.length, w).toBe(8);
+        expect(new Set(l.practice.map((q) => q.q)).size, `${w}: repeated question`).toBe(8);
+        l.practice.forEach((q, j) => { wellFormed(q, `${w} Q${j + 1}`); practiceTexts.add(q.q); });
+        for (const s of l.ideas) if (s.table) for (const r of s.table) expect(r.length, `${w}: table row width`).toBe(s.table[0].length);
+      });
+      expect(u.test.length, where).toBe(10);
+      u.test.forEach((q, j) => {
+        wellFormed(q, `${where} test Q${j + 1}`);
+        expect(practiceTexts.has(q.q), `${where} test Q${j + 1} repeats a practice question`).toBe(false);
+      });
+    }
+  });
+});

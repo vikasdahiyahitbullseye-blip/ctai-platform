@@ -9,7 +9,8 @@ import { btn } from "./ui";
 
 type Result = { checked: CheckedQ[]; score: number; total: number; best: number; xp: number; saved: boolean };
 
-export function CodingPractice({ cls, n, questions, best }: { cls: number; n: number; questions: PublicQ[]; best?: { best: number; total: number; tries: number } | null }) {
+/** `check` replaces the Coding Lab grader (used by the Computer modules, with their own server action). */
+export function CodingPractice({ cls, n, questions, best, check: checkWith }: { cls?: number; n?: number; questions: PublicQ[]; best?: { best: number; total: number; tries: number } | null; check?: (answers: (string | null)[]) => Promise<Result> }) {
   const [answers, setAnswers] = useState<(string | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export function CodingPractice({ cls, n, questions, best }: { cls: number; n: nu
   const check = () => start(async () => {
     setError(null);
     try {
-      setResult(await checkCodingPractice(cls, n, answers));
+      setResult(await (checkWith ? checkWith(answers) : checkCodingPractice(cls!, n!, answers)));
       requestAnimationFrame(() => document.getElementById("practice-score")?.scrollIntoView({ behavior: "smooth", block: "center" }));
     } catch { setError("Could not check your answers. Please try again."); }
   });

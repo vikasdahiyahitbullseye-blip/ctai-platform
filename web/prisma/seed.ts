@@ -44,7 +44,7 @@ const LAST = ["Sharma", "Verma", "Iyer", "Khan", "Patel", "Reddy", "Singh", "Das
 
 async function main() {
   // Wipe in dependency order.
-  for (const m of ["sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
+  for (const m of ["computerTestAttempt", "computerPracticeResult", "computerClassPlan", "schoolComputerModule", "sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db as any)[m].deleteMany();
   }
@@ -193,6 +193,9 @@ async function main() {
   await db.question.updateMany({ data: { authorId: contentUser.id } });
 
   const school = await db.school.create({ data: { name: "Demo Public School", city: "New Delhi", code: "DPS-DEL" } });
+  // Computer modules: the demo school has Computer fundamentals on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
+  await db.schoolComputerModule.create({ data: { schoolId: school.id, module: "fundamentals" } });
+  await db.computerClassPlan.createMany({ data: [3, 4, 5, 6, 7, 8].map((c, i) => ({ schoolId: school.id, classLevel: c, module: "fundamentals", part: ["1A", "1B", "2A", "2B", "3A", "3B"][i] })) });
   const admin = await db.user.create({ data: { schoolId: school.id, role: "ADMIN", name: "Principal (Demo)", username: "admin", passwordHash: hash } });
   const teacher = await db.user.create({ data: { schoolId: school.id, role: "TEACHER", name: "Ms. Anjali Mehra", username: "teacher", passwordHash: hash } });
   const computerTeacher = await db.user.create({ data: { schoolId: school.id, role: "TEACHER", name: "Mr. Rohan Iyer", username: "rohan", passwordHash: hash } });

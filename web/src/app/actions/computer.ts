@@ -1,0 +1,101 @@
+"use server";
+// Computer modules: the super-admin's grants and class plan for a school, lesson practice, and unit tests.
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
+import { audit, requireUser } from "@/lib/auth";
+import { addXp } from "@/lib/progress";
+import { XP } from "@/lib/gamification";
+import { finishUnitAttempt, gradePractice, isExpired, lessonOf, studentUnit, unitTest } from "@/lib/computer";
+import { parseAnswers } from "@/lib/codingTest";
+import { MODULE_KEYS, PLAN_CLASSES, STANDARD_PART, isPartKey, partLabel, type PartKey } from "../../../prisma/content/computer";
+
+export type PlanResult = { ok?: boolean; error?: string; message?: string };
+
+/**
+ * Saves a school's Computer modules. Form fields: `m_<module>` = "on" for each granted module, and
+ * `p_<class>_<module>` = a part key ("1A" … "3B") or "" for none. With `standard=1`, every granted module gets the
+ * standard part for each class (Class 3 → 1-A … Class 8 → 3-B).
+ */
+export async function saveComputerPlan(schoolId: string, _: PlanResult, form: FormData): Promise<PlanResult> {
+  const hq = await requireUser("SUPERADMIN");
+  const school = await prisma.school.findUnique({ where: { id: schoolId } });
+  if (!school || school.isHq) return { error: "School not found." };
+  const granted = MODULE_KEYS.filter((m) => form.get(`m_${m}`) === "on");
+  const standard = form.get("standard") === "1";
+  const rows: { classLevel: number; module: string; part: PartKey }[] = [];
+  for (const m of granted) for (const c of PLAN_CLASSES) {
+    const v = String(form.get(`p_${c}_${m}`) ?? "");
+    const part = standard ? STANDARD_PART[c] : isPartKey(v) ? v : null;
+    if (part) rows.push({ classLevel: c, module: m, part });
+  }
+  await prisma.$transaction([
+    prisma.schoolComputerModule.deleteMany({ where: { schoolId } }),
+    prisma.computerClassPlan.deleteMany({ where: { schoolId } }),
+    prisma.schoolComputerModule.createMany({ data: granted.map((module) => ({ schoolId, module })) }),
+    prisma.computerClassPlan.createMany({ data: rows.map((r) => ({ schoolId, ...r })) }),
+  ]);
+  const summary = granted.length ? `${granted.join(", ")}; ${rows.map((r) => `C${r.classLevel} ${r.module} ${partLabel(r.part)}`).join(", ") || "no classes mapped"}` : "no modules";
+  await audit(hq, "COMPUTER_PLAN_SAVED", `${school.name}: ${summary}`.slice(0, 900));
+  revalidatePath(`/hq/schools/${schoolId}`);
+  return { ok: true, message: standard ? "Saved with the standard plan." : "Saved." };
+}
+
+/** Checks a lesson's practice answers. Students' best scores are saved and new correct answers earn XP. */
+export async function checkComputerPractice(unit: string, lesson: number, answers: (string | null)[]) {
+  const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  const found = lessonOf(String(unit), Number(lesson));
+  if (!found || !Array.isArray(answers)) throw new Error("Lesson not found");
+  const { checked, score, total } = gradePractice(unit, lesson, answers.slice(0, 50).map((a) => (a == null ? null : String(a).slice(0, 40))));
+  if (user.role !== "STUDENT") return { checked, score, total, best: score, xp: 0, saved: false };
+  if (!(await studentUnit(user, unit))) throw new Error("This unit is not part of your class's plan.");
+  const key = { userId_unit_lesson: { userId: user.id, unit, lesson } };
+  const before = await prisma.computerPracticeResult.findUnique({ where: key });
+  const best = Math.max(before?.best ?? 0, score);
+  await prisma.computerPracticeResult.upsert({
+    where: key,
+    create: { userId: user.id, unit, lesson, total, best, last: score },
+    update: { total, best, last: score, tries: { increment: 1 } },
+  });
+  const xp = (best - (before?.best ?? 0)) * XP.PRACTICE_CORRECT;
+  await addXp(prisma, user.id, xp, `Computer practice: ${unit} lesson ${lesson}`);
+  revalidatePath(`/student/computer/${unit}`);
+  return { checked, score, total, best, xp, saved: true };
+}
+
+const testPage = (a: { unit: string; id: string }) => `/student/computer/${a.unit}/test/${a.id}`;
+
+/** Opens the student's unfinished attempt at a unit test, or starts a new one. */
+export async function startComputerTest(unit: string) {
+  const user = await requireUser("STUDENT");
+  if (!(await studentUnit(user, unit)) || !unitTest(unit).length) redirect("/student/computer");
+  const open = await prisma.computerTestAttempt.findMany({ where: { userId: user.id, unit, submittedAt: null } });
+  for (const a of open) if (isExpired(a)) await finishUnitAttempt(prisma, a, parseAnswers(a.answers, a.total), true);
+  const live = open.find((a) => !isExpired(a)) ?? await prisma.computerTestAttempt.create({ data: { userId: user.id, unit, total: unitTest(unit).length } });
+  redirect(testPage(live));
+}
+
+async function ownAttempt(id: string) {
+  const user = await requireUser("STUDENT");
+  const a = await prisma.computerTestAttempt.findUnique({ where: { id } });
+  if (!a || a.userId !== user.id) throw new Error("Test not found");
+  return a;
+}
+
+export async function saveComputerTestAnswers(id: string, answers: (string | null)[]) {
+  const a = await ownAttempt(id);
+  if (a.submittedAt || isExpired(a) || !Array.isArray(answers)) return { ok: false };
+  await prisma.computerTestAttempt.update({ where: { id }, data: { answers: JSON.stringify(parseAnswers(JSON.stringify(answers), a.total)) } });
+  return { ok: true };
+}
+
+export async function submitComputerTest(id: string, answers: (string | null)[]) {
+  const a = await ownAttempt(id);
+  if (!a.submittedAt) {
+    const late = isExpired(a);
+    const use = late || !Array.isArray(answers) ? parseAnswers(a.answers, a.total) : parseAnswers(JSON.stringify(answers), a.total);
+    await finishUnitAttempt(prisma, a, use, late);
+  }
+  revalidatePath(`/student/computer/${a.unit}`);
+  redirect(testPage(a));
+}

@@ -9,7 +9,11 @@ import { btn } from "./ui";
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
-export function CodingTest({ id, questions, deadline, initial }: { id: string; questions: PublicQ[]; deadline: number; initial: (string | null)[] }) {
+/** `save` and `submit` replace the Coding Lab test actions (the Computer modules pass their own). */
+export function CodingTest({ id, questions, deadline, initial, save = saveTestAnswers, submit = submitCodingTest }: {
+  id: string; questions: PublicQ[]; deadline: number; initial: (string | null)[];
+  save?: (id: string, answers: (string | null)[]) => Promise<{ ok: boolean }>; submit?: (id: string, answers: (string | null)[]) => Promise<void>;
+}) {
   const [answers, setAnswers] = useState<(string | null)[]>(initial);
   const [left, setLeft] = useState(() => deadline - Date.now());
   const [saved, setSaved] = useState<"saved" | "saving" | "error">("saved");
@@ -21,7 +25,7 @@ export function CodingTest({ id, questions, deadline, initial }: { id: string; q
   const handIn = () => {
     if (handedIn.current) return;
     handedIn.current = true;
-    start(async () => { await submitCodingTest(id, latest.current); });
+    start(async () => { await submit(id, latest.current); });
   };
 
   // Countdown; hand in at zero.
@@ -40,10 +44,10 @@ export function CodingTest({ id, questions, deadline, initial }: { id: string; q
     if (answers === initial) return;
     setSaved("saving");
     const t = setTimeout(() => {
-      saveTestAnswers(id, answers).then((r) => setSaved(r.ok ? "saved" : "error")).catch(() => setSaved("error"));
+      save(id, answers).then((r) => setSaved(r.ok ? "saved" : "error")).catch(() => setSaved("error"));
     }, 1200);
     return () => clearTimeout(t);
-  }, [answers, id, initial]);
+  }, [answers, id, initial, save]);
 
   const set = (i: number, v: string) => setAnswers((a) => a.map((x, j) => (j === i ? v : x)));
   const blank = answers.filter((a) => a == null || a === "").length;

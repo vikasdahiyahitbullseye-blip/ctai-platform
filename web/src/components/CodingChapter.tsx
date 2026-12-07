@@ -7,7 +7,7 @@ import { ScratchBlocks } from "./ScratchBlocks";
 import { Card, Pill } from "./ui";
 
 /** **bold** and *italic* only. */
-function rich(text: string) {
+export function rich(text: string) {
   // Prose may quote block syntax like [words v]; hide the menu marker.
   return text.replace(/ v([\])])/g, "$1").split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) =>
     p.startsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p.startsWith("*") && p.length > 2 ? <em key={i}>{p.slice(1, -1)}</em> : <React.Fragment key={i}>{p}</React.Fragment>);

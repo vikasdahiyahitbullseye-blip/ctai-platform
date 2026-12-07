@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { requireSchoolAdmin } from "@/lib/auth";
 import { topStudents } from "@/lib/missions";
 import { Card, PageHeader, Stat } from "@/components/ui";
+import { ComputerPlanTable } from "@/components/ComputerPlanTable";
 
 export default async function AdminHome() {
   const user = await requireSchoolAdmin();
@@ -26,6 +27,7 @@ export default async function AdminHome() {
         <Stat label="Tests created" value={tests} />
         <Stat label="Questions available" value={questions} />
       </div>
+      <ComputerPlanTable schoolId={user.schoolId} className="mt-6" />
       <Card title="Sections" className="mt-6">
         <table className="w-full text-sm">
           <thead><tr className="text-left text-xs text-muted"><th className="py-2 font-medium">Section</th><th className="py-2 font-medium">Teachers</th><th className="py-2 text-right font-medium">Students</th><th className="py-2 text-right font-medium">Active this week</th></tr></thead>
