@@ -196,7 +196,7 @@ export const F3A_PLUS: UnitPlus = {
       ],
       practice: [
         m("Why did first-generation computers break down often?", ["Their vacuum tubes got hot and burned out", "They had no screens", "They used too little power", "They were too small"], "Thousands of hot vacuum tubes failed frequently."),
-        m("Which technology put many transistors on one silicon chip?", ["Integrated circuit", "Vacuum tube", "Punched card", "Gear"], "That is an IC."),
+        m("Which technology put many transistors on one silicon chip?", ["Integrated circuit", "Vacuum tube", "Punched card", "Gear"], "An integrated circuit (IC) puts many transistors and their connections on one small silicon chip."),
         m("Which generation made personal computers possible?", ["Fourth (microprocessors)", "First (vacuum tubes)", "Second (transistors)", "Third (ICs)"], "The microprocessor put a CPU on one chip, so PCs became affordable."),
         m("ENIAC belongs to which generation?", ["First", "Second", "Third", "Fourth"], "ENIAC used vacuum tubes."),
         m("Which trend is TRUE from the first to the fifth generation?", ["Computers became smaller, faster and cheaper", "Computers became larger and hotter", "Computers used more electricity", "Computers became slower"], "Each generation improved size, speed and cost."),
@@ -380,7 +380,7 @@ export const F3B_PLUS: UnitPlus = {
         m("In Windows Calculator, which mode shows HEX, DEC, OCT and BIN?", ["Programmer", "Standard", "Scientific", "Date calculation"], "Programmer mode shows all four bases."),
         m("What happens to a binary number when you add a 0 at the right end (e.g. 101 → 1010)?", ["Its value doubles", "Its value halves", "It does not change", "It becomes odd"], "Every digit moves to a place worth twice as much: 5 → 10."),
         tf("1 + 1 in binary is 10.", true, "1 + 1 = 2, which is 10 in binary."),
-        tf("The binary number 1000 is equal to 1000 in decimal.", false, "1000₂ = 8."),
+        tf("The binary number 1000 is equal to 1000 in decimal.", false, "Binary place values are 8, 4, 2, 1, so 1000₂ = 8, not one thousand."),
         m("Which is the binary for 7?", ["111", "101", "110", "1001"], "4 + 2 + 1 = 7."),
         num("Subtract in decimal and give the binary answer: 1100₂ − 101₂. Type the binary answer.", 111, "12 − 5 = 7 = 111₂."),
       ],
