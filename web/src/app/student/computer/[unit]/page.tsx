@@ -14,8 +14,9 @@ export default async function StudentUnit({ params }: { params: Promise<{ unit: 
   const unit = await studentUnit(user, key);
   if (!unit) notFound();
   const mod = moduleOf(unit.module);
-  const [practice, attempts] = await Promise.all([
+  const [practice, quizzes, attempts] = await Promise.all([
     prisma.computerPracticeResult.findMany({ where: { userId: user.id, unit: key } }),
+    prisma.computerQuizResult.findMany({ where: { userId: user.id, unit: key } }),
     prisma.computerTestAttempt.findMany({ where: { userId: user.id, unit: key } }),
   ]);
   const t = summariseUnit(attempts);
@@ -34,11 +35,15 @@ export default async function StudentUnit({ params }: { params: Promise<{ unit: 
             <ol className="space-y-3" data-testid="unit-lessons">
               {unit.lessons.map((l, i) => {
                 const r = practice.find((p) => p.lesson === i + 1);
+                const qz = quizzes.find((p) => p.lesson === i + 1);
                 return (
                   <li key={i}>
                     <Link href={`/student/computer/${unitKey(unit)}/${i + 1}`} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-line p-4 hover:border-brand">
                       <span><span className="text-sm font-bold text-muted">Lesson {i + 1}</span><span className="block font-display text-lg font-bold">{l.title}</span></span>
-                      {r ? <Pill tone={r.best === r.total ? "good" : "brand"}>Best {r.best} / {r.total}</Pill> : <Pill>Start →</Pill>}
+                      <span className="flex flex-wrap gap-2">
+                        {r ? <Pill tone={r.best === r.total ? "good" : "brand"}>Practice {r.best} / {r.total}</Pill> : <Pill>Start →</Pill>}
+                        {qz && <Pill tone={qz.best === qz.total ? "good" : "brand"}>Test {qz.best} / {qz.total}</Pill>}
+                      </span>
                     </Link>
                   </li>
                 );

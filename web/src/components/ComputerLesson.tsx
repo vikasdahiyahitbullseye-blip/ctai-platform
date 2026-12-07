@@ -74,6 +74,14 @@ export function ComputerLesson({ unit, lesson, n, base, practice }: { unit: Comp
 
       {practice && <Card title="🎯 Practice questions"><div id="practice">{practice}</div></Card>}
 
+      {lesson.quiz && lesson.quiz.length > 0 && (
+        <Link href={`${base}/${n}/quiz`} className="flex items-center gap-4 rounded-2xl border-2 border-brand bg-brand-soft p-5 transition hover:shadow-md" data-testid="quiz-link">
+          <span className="text-4xl">🏁</span>
+          <span><span className="block font-display text-lg font-bold">Practice test: {lesson.quiz.length} questions, one at a time</span>
+            <span className="text-sm text-ink-2">New questions on this lesson. See the answer and explanation after each one.</span></span>
+        </Link>
+      )}
+
       <nav className="flex flex-wrap justify-between gap-3 text-sm font-semibold">
         {prev ? <Link href={`${base}/${prev}`} className="text-brand">← Lesson {prev}: {unit.lessons[prev - 1].title}</Link> : <Link href={base} className="text-brand">← Unit overview</Link>}
         {next ? <Link href={`${base}/${next}`} className="text-brand">Lesson {next}: {unit.lessons[next - 1].title} →</Link> : <Link href={base} className="text-brand">Back to the unit: test →</Link>}

@@ -44,7 +44,7 @@ const LAST = ["Sharma", "Verma", "Iyer", "Khan", "Patel", "Reddy", "Singh", "Das
 
 async function main() {
   // Wipe in dependency order.
-  for (const m of ["computerTestAttempt", "computerPracticeResult", "computerClassPlan", "schoolComputerModule", "sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
+  for (const m of ["computerQuizResult", "computerTestAttempt", "computerPracticeResult", "computerClassPlan", "schoolComputerModule", "sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db as any)[m].deleteMany();
   }

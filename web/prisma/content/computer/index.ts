@@ -7,7 +7,8 @@ import { X1A, X1B, X2A, X2B, X3A, X3B } from "./office";
 import { I1A, I1B, I2A, I2B, I3A, I3B } from "./internet";
 import { D1A, D1B, D2A, D2B, D3A, D3B } from "./citizenship";
 import { C1A, C1B, C2A, C2B, C3A, C3B } from "./computing";
-import { MODULE_KEYS, PART_KEYS, partLabel, type CompLesson, type CompModule, type CompUnit, type ModuleKey, type PartKey, type PicKey } from "./types";
+import { PLUS } from "./plus";
+import { MODULE_KEYS, PART_KEYS, partLabel, type CompLesson, type CompModule, type CompUnit, type LessonPlus, type ModuleKey, type PartKey, type PicKey } from "./types";
 
 export { MODULES, MODULE_KEYS, PART_KEYS, partLabel };
 export type { CompLesson, CompModule, CompUnit, ModuleKey, PartKey, PicKey };
@@ -22,9 +23,23 @@ const WRITTEN: Written = {
   computing: { "1A": C1A, "1B": C1B, "2A": C2A, "2B": C2B, "3A": C3A, "3B": C3B },
 };
 
-export const UNITS: CompUnit[] = MODULE_KEYS.flatMap((m) => PART_KEYS.map((p) => ({
-  module: m, part: p, ...OUTLINE[m][p], lessons: WRITTEN[m]?.[p]?.lessons ?? [], test: WRITTEN[m]?.[p]?.test ?? [],
-})));
+/** A lesson with its second edition applied: extra ideas and steps, the new practice set and the quiz. */
+function withPlus(l: CompLesson, plus?: LessonPlus): CompLesson {
+  if (!plus) return l;
+  const ideas = [...l.ideas];
+  // Insert from the highest position down, so earlier positions still count only the original ideas.
+  const extra = (plus.ideas ?? []).map((x, k) => ({ x, k, at: x.at ?? l.ideas.length }));
+  for (const { x } of extra.sort((a, b) => b.at - a.at || b.k - a.k)) {
+    const { at, ...idea } = x;
+    ideas.splice(Math.min(at ?? l.ideas.length, l.ideas.length), 0, idea);
+  }
+  return { ...l, ideas, steps: [...(l.steps ?? []), ...(plus.steps ?? [])], practice: plus.practice, quiz: plus.quiz };
+}
+
+export const UNITS: CompUnit[] = MODULE_KEYS.flatMap((m) => PART_KEYS.map((p) => {
+  const w = WRITTEN[m]?.[p], plus = PLUS[m]?.[p];
+  return { module: m, part: p, ...OUTLINE[m][p], lessons: (w?.lessons ?? []).map((l, i) => withPlus(l, plus?.lessons[i])), test: plus?.test ?? w?.test ?? [] };
+}));
 
 /** "fundamentals-1A" ⇄ unit. */
 export const unitKey = (u: Pick<CompUnit, "module" | "part">) => `${u.module}-${u.part}`;

@@ -29,9 +29,19 @@ export type CompLesson = {
   mistakes?: [string, string][];
   /** A class or lab activity. */
   activity: { h: string; items: string[] };
-  /** 8 practice questions. */
+  /** Practice questions (15 once a unit has its second edition). */
   practice: PracticeQ[];
+  /** Practice test shown one question at a time with instant feedback (10, different from the practice). */
+  quiz?: PracticeQ[];
 };
+
+export type Idea = CompLesson["ideas"][number];
+/**
+ * Second edition of a lesson: harder questions, a quiz, and extra explanation. Extra ideas are inserted after
+ * the lesson's first `at` ideas (default: at the end); `steps` are added to the lesson's steps.
+ */
+export type LessonPlus = { ideas?: (Idea & { at?: number })[]; steps?: NonNullable<CompLesson["steps"]>; practice: PracticeQ[]; quiz: PracticeQ[] };
+export type UnitPlus = { lessons: LessonPlus[]; test: PracticeQ[] };
 
 export type CompUnit = {
   module: ModuleKey;

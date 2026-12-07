@@ -6,7 +6,8 @@ import { prisma } from "@/lib/db";
 import { audit, requireUser } from "@/lib/auth";
 import { addXp } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
-import { finishUnitAttempt, gradePractice, isExpired, lessonOf, studentUnit, unitTest } from "@/lib/computer";
+import { answerText, finishUnitAttempt, gradePractice, isCorrect, isExpired, lessonOf, lessonQuiz, studentUnit, teacherUnit, unitTest } from "@/lib/computer";
+import { gradeList } from "@/lib/codingPractice";
 import { parseAnswers } from "@/lib/codingTest";
 import { MODULE_KEYS, PLAN_CLASSES, STANDARD_PART, isPartKey, partLabel, type PartKey } from "../../../prisma/content/computer";
 
@@ -61,6 +62,40 @@ export async function checkComputerPractice(unit: string, lesson: number, answer
   await addXp(prisma, user.id, xp, `Computer practice: ${unit} lesson ${lesson}`);
   revalidatePath(`/student/computer/${unit}`);
   return { checked, score, total, best, xp, saved: true };
+}
+
+/** Who may use a lesson's quiz: a student whose class studies the unit, or a teacher/admin of a school that has it. */
+async function quizUser(unit: string, lesson: number) {
+  const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  if (!lessonQuiz(unit, lesson).length) throw new Error("Quiz not found");
+  const ok = user.role === "STUDENT" ? !!(await studentUnit(user, unit)) : !!(await teacherUnit(user.schoolId, unit));
+  if (!ok) throw new Error("This unit is not part of your school's plan.");
+  return user;
+}
+
+/** Quiz: checks one answer and returns the right answer and the explanation. Nothing is saved. */
+export async function checkQuizAnswer(unit: string, lesson: number, i: number, answer: string | null) {
+  await quizUser(String(unit), Number(lesson));
+  const q = lessonQuiz(unit, lesson)[Number(i)];
+  if (!q) throw new Error("Question not found");
+  const given = answer == null ? null : String(answer).slice(0, 40);
+  return { correct: isCorrect(q, given), answerText: answerText(q), why: q.why };
+}
+
+/** Quiz: marks the whole quiz (again, on the server) and saves a student's best and last score. New best marks earn XP. */
+export async function finishComputerQuiz(unit: string, lesson: number, answers: (string | null)[]) {
+  const user = await quizUser(String(unit), Number(lesson));
+  if (!Array.isArray(answers)) throw new Error("Bad answers");
+  const { score, total } = gradeList(lessonQuiz(unit, lesson), answers.slice(0, 50).map((a) => (a == null ? null : String(a).slice(0, 40))));
+  if (user.role !== "STUDENT") return { score, total, best: score, xp: 0, saved: false };
+  const key = { userId_unit_lesson: { userId: user.id, unit, lesson } };
+  const before = await prisma.computerQuizResult.findUnique({ where: key });
+  const best = Math.max(before?.best ?? 0, score);
+  await prisma.computerQuizResult.upsert({ where: key, create: { userId: user.id, unit, lesson, total, best, last: score }, update: { total, best, last: score, tries: { increment: 1 } } });
+  const xp = (best - (before?.best ?? 0)) * XP.PRACTICE_CORRECT;
+  await addXp(prisma, user.id, xp, `Computer practice test: ${unit} lesson ${lesson}`);
+  revalidatePath(`/student/computer/${unit}`);
+  return { score, total, best, xp, saved: true };
 }
 
 const testPage = (a: { unit: string; id: string }) => `/student/computer/${a.unit}/test/${a.id}`;

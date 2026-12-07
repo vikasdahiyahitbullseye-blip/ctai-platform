@@ -3,7 +3,8 @@
 import type { ComputerTestAttempt, PrismaClient } from "@prisma/client";
 import { prisma } from "./db";
 import { studentSection } from "./student";
-import { gradeList, publicOf } from "./codingPractice";
+import { gradeList, publicOf, isCorrect, answerText } from "./codingPractice";
+export { isCorrect, answerText };
 import { TEST_MINUTES } from "./codingTest";
 import { addXp } from "./progress";
 import { XP } from "./gamification";
@@ -70,6 +71,10 @@ export const lessonOf = (key: string, n: number) => {
 
 export const publicPractice = (key: string, n: number) => publicOf(lessonOf(key, n)?.lesson.practice ?? [], `computer.${key}.${n}`);
 export const gradePractice = (key: string, n: number, answers: (string | null)[]) => gradeList(lessonOf(key, n)?.lesson.practice ?? [], answers);
+
+// ---------- Lesson quiz (practice test, one question at a time) ----------
+export const lessonQuiz = (key: string, n: number) => lessonOf(key, n)?.lesson.quiz ?? [];
+export const publicQuiz = (key: string, n: number) => publicOf(lessonQuiz(key, n), `computer-quiz.${key}.${n}`);
 
 // ---------- Unit tests ----------
 export const GRACE_MS = 60_000;

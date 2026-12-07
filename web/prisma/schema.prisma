@@ -95,6 +95,7 @@ model User {
   codingTests        CodingTestAttempt[]
   computerPractice   ComputerPracticeResult[]
   computerTests      ComputerTestAttempt[]
+  computerQuizzes    ComputerQuizResult[]
 }
 
 model ClassSection {
@@ -743,6 +744,23 @@ model ComputerClassPlan {
 
 /// A student's best and last score on a Computer lesson's practice questions. unit = "<module>-<part>".
 model ComputerPracticeResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit      String
+  lesson    Int
+  total     Int
+  best      Int
+  last      Int
+  tries     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, unit, lesson])
+}
+
+/// A student's best and last score on a Computer lesson's practice test (the one-question-at-a-time quiz).
+model ComputerQuizResult {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)

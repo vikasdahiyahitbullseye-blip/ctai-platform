@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { PLUS } from "../../../prisma/content/computer/plus";
 import { MODULES, MODULE_KEYS, PART_KEYS, STANDARD_PART, UNITS, unitByKey, unitKey } from "../../../prisma/content/computer";
 import type { PracticeQ } from "../../../prisma/content/computer/types";
 
@@ -37,21 +38,33 @@ describe("Computer modules catalogue", () => {
     for (const u of written) {
       const where = unitKey(u);
       expect(u.lessons.length, where).toBeGreaterThanOrEqual(3);
+      // Second edition (in PLUS): 15 practice + a 10-question one-at-a-time test per lesson; otherwise the first edition's 8.
+      const second = !!PLUS[u.module]?.[u.part];
+      const perLesson = second ? 15 : 8;
       const practiceTexts = new Set<string>();
       u.lessons.forEach((l, i) => {
         const w = `${where} L${i + 1}`;
         expect(l.ideas.length, w).toBeGreaterThanOrEqual(1);
         expect(l.words.length, w).toBeGreaterThanOrEqual(3);
         expect(l.activity.items.length, w).toBeGreaterThanOrEqual(2);
-        expect(l.practice.length, w).toBe(8);
-        expect(new Set(l.practice.map((q) => q.q)).size, `${w}: repeated question`).toBe(8);
+        expect(l.practice.length, w).toBe(perLesson);
+        expect(new Set(l.practice.map((q) => q.q)).size, `${w}: repeated question`).toBe(perLesson);
         l.practice.forEach((q, j) => { wellFormed(q, `${w} Q${j + 1}`); practiceTexts.add(q.q); });
+        if (second) {
+          expect(l.quiz?.length, `${w}: quiz`).toBe(10);
+          l.quiz!.forEach((q, j) => {
+            wellFormed(q, `${w} quiz Q${j + 1}`);
+            expect(practiceTexts.has(q.q), `${w} quiz Q${j + 1} repeats a practice question`).toBe(false);
+          });
+          expect(new Set(l.quiz!.map((q) => q.q)).size, `${w}: repeated quiz question`).toBe(10);
+        }
         for (const s of l.ideas) if (s.table) for (const r of s.table) expect(r.length, `${w}: table row width`).toBe(s.table[0].length);
       });
       expect(u.test.length, where).toBe(10);
       u.test.forEach((q, j) => {
         wellFormed(q, `${where} test Q${j + 1}`);
         expect(practiceTexts.has(q.q), `${where} test Q${j + 1} repeats a practice question`).toBe(false);
+        for (const l of u.lessons) expect(l.quiz?.some((x) => x.q === q.q) ?? false, `${where} test Q${j + 1} repeats a quiz question`).toBe(false);
       });
     }
   });

@@ -18,8 +18,9 @@ export default async function TeacherUnit({ params }: { params: Promise<{ unit: 
   const sections = (await teacherSections(user.id)).map((s) => s.section).filter((s) => classes.includes(s.classLevel));
   const enrolled = await prisma.enrollment.findMany({ where: { sectionId: { in: sections.map((s) => s.id) } }, include: { user: true, section: true }, orderBy: { user: { name: "asc" } } });
   const ids = enrolled.map((e) => e.userId);
-  const [practice, attempts] = await Promise.all([
+  const [practice, quizzes, attempts] = await Promise.all([
     prisma.computerPracticeResult.findMany({ where: { unit: key, userId: { in: ids } } }),
+    prisma.computerQuizResult.findMany({ where: { unit: key, userId: { in: ids } } }),
     prisma.computerTestAttempt.findMany({ where: { unit: key, userId: { in: ids } } }),
   ]);
   return (
@@ -29,7 +30,9 @@ export default async function TeacherUnit({ params }: { params: Promise<{ unit: 
       {unit.lessons.length > 0 && (
         <div className="flex flex-wrap items-center gap-3">
           <a href={`/api/computer-slides/${key}`} className={btn.primary} data-testid="computer-slides">📊 Class slides (.pptx)</a>
-          <span className="text-sm text-muted">Every lesson&apos;s ideas, diagrams, steps, key words and activity, with quick-check questions and answers.</span>
+          <a href={`/teacher/computer/${key}/worksheet`} className={btn.secondary} data-testid="computer-worksheet">🖨️ Worksheet</a>
+          <a href={`/teacher/computer/${key}/worksheet?key=1`} className={btn.ghost}>Answer key</a>
+          <span className="text-sm text-muted">Slides: every lesson&apos;s ideas, diagrams, steps and key words. Worksheet: printable questions for the whole unit or one lesson.</span>
         </div>
       )}
       <Card title="Topics"><ul className="flex flex-wrap gap-2">{unit.topics.map((t) => <li key={t}><Pill>{t}</Pill></li>)}</ul></Card>
@@ -38,7 +41,7 @@ export default async function TeacherUnit({ params }: { params: Promise<{ unit: 
           <ol className="space-y-2">{unit.lessons.map((l, i) => (
             <li key={i}><Link href={`/teacher/computer/${key}/${i + 1}`} className="flex items-center justify-between gap-3 rounded-xl border border-line p-3 hover:border-brand">
               <span><span className="text-sm text-muted">Lesson {i + 1}</span> <span className="font-semibold">{l.title}</span></span>
-              <span className="text-sm text-muted">{l.practice.length} practice questions</span></Link></li>
+              <span className="text-sm text-muted">{l.practice.length} practice{l.quiz?.length ? ` · ${l.quiz.length}-question test` : ""}</span></Link></li>
           ))}</ol>
         )}
       </Card>
@@ -47,13 +50,14 @@ export default async function TeacherUnit({ params }: { params: Promise<{ unit: 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm" data-testid="unit-results">
               <thead><tr className="text-left text-muted"><th className="p-2">Student</th><th className="p-2">Class</th>
-                {unit.lessons.map((_, i) => <th key={i} className="p-2">L{i + 1} best</th>)}<th className="p-2">Unit test (first)</th></tr></thead>
+                {unit.lessons.map((_, i) => <th key={i} className="p-2" title="Best practice score / best practice-test score">L{i + 1} best</th>)}<th className="p-2">Unit test (first)</th></tr></thead>
               <tbody>{enrolled.map((e) => {
                 const t = summariseUnit(attempts.filter((a) => a.userId === e.userId));
                 return (
                   <tr key={e.id} className="border-t border-line">
                     <td className="p-2 font-semibold">{e.user.name}</td><td className="p-2">{e.section.classLevel}{e.section.section}</td>
-                    {unit.lessons.map((_, i) => { const r = practice.find((p) => p.userId === e.userId && p.lesson === i + 1); return <td key={i} className="p-2">{r ? `${r.best}/${r.total}` : "—"}</td>; })}
+                    {unit.lessons.map((_, i) => { const r = practice.find((p) => p.userId === e.userId && p.lesson === i + 1); const qz = quizzes.find((p) => p.userId === e.userId && p.lesson === i + 1);
+                      return <td key={i} className="p-2">{r ? `${r.best}/${r.total}` : "—"}{qz && <span className="block text-xs text-muted">test {qz.best}/{qz.total}</span>}</td>; })}
                     <td className="p-2">{t.first ? <Pill tone="brand">{t.first.score} / {t.first.total}</Pill> : "—"}</td>
                   </tr>
                 );
