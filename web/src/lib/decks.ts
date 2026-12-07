@@ -10,3 +10,9 @@ export const MAX_DECK = 100 * 1024 * 1024;
 export async function deckOverride(ch: { classLevel: number; part: string; number: number }) {
   return prisma.resource.findUnique({ where: { code: deckCode(ch) }, include: { file: true } });
 }
+
+/** Edited decks for Computer module units (key like "os-2B"). */
+export const compDeckCode = (unit: string) => `DECK-COMP-${unit}`;
+export async function compDeckOverride(unit: string) {
+  return prisma.resource.findUnique({ where: { code: compDeckCode(unit) }, include: { file: true } });
+}

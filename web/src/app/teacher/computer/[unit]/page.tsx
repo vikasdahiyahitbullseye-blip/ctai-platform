@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { summariseUnit, teacherUnit } from "@/lib/computer";
 import { teacherSections } from "@/lib/teacher";
-import { Card, Empty, PageHeader, Pill } from "@/components/ui";
+import { Card, Empty, PageHeader, Pill, btn } from "@/components/ui";
 import { moduleOf, partLabel } from "../../../../../prisma/content/computer";
 
 export default async function TeacherUnit({ params }: { params: Promise<{ unit: string }> }) {
@@ -26,6 +26,12 @@ export default async function TeacherUnit({ params }: { params: Promise<{ unit: 
     <div className="space-y-6">
       <PageHeader title={`${mod.icon} ${unit.title}`} subtitle={`${mod.title} · ${partLabel(unit.part)} · studied by ${classes.map((c) => `Class ${c}`).join(", ")} — ${unit.summary}`}
         action={<Link href="/teacher/computer" className="text-sm font-semibold text-brand">← All units</Link>} />
+      {unit.lessons.length > 0 && (
+        <div className="flex flex-wrap items-center gap-3">
+          <a href={`/api/computer-slides/${key}`} className={btn.primary} data-testid="computer-slides">📊 Class slides (.pptx)</a>
+          <span className="text-sm text-muted">Every lesson&apos;s ideas, diagrams, steps, key words and activity, with quick-check questions and answers.</span>
+        </div>
+      )}
       <Card title="Topics"><ul className="flex flex-wrap gap-2">{unit.topics.map((t) => <li key={t}><Pill>{t}</Pill></li>)}</ul></Card>
       <Card title="📚 Lessons">
         {unit.lessons.length === 0 ? <Empty>The lessons for this unit are coming soon.</Empty> : (

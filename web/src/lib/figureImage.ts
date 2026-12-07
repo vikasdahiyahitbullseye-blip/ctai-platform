@@ -15,7 +15,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 
 /** Minimal React-element → SVG markup serializer for our drawing trees (Next.js disallows react-dom/server here). */
 const KEEP_CASE = new Set(["viewBox", "preserveAspectRatio"]);
-function toMarkup(node: React.ReactNode): string {
+export function toMarkup(node: React.ReactNode): string {
   if (node == null || node === false || node === true) return "";
   if (typeof node === "string" || typeof node === "number") return esc(String(node));
   if (Array.isArray(node)) return node.map(toMarkup).join("");
@@ -61,7 +61,7 @@ function body(fig: Fig): { w: number; h: number; markup: string } {
 }
 
 /** Replaces <text> nodes that contain only an emoji with the bundled colour image. */
-function emojiToImages(svg: string) {
+export function emojiToImages(svg: string) {
   return svg.replace(/<text([^>]*)>([^<]+)<\/text>/g, (whole, attrs: string, content: string) => {
     const key = content.trim();
     const img = EMOJI_MAP[key] ?? EMOJI_MAP[key + "️"] ?? EMOJI_MAP[key.replace(/️/g, "")];

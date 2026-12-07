@@ -1,4 +1,5 @@
 // Diagrams for the Computer module lessons, drawn as SVG in the theme's colours (light and dark).
+import React from "react";
 import type { PicKey } from "../../prisma/content/computer";
 
 const C = { line: "var(--line)", ink: "var(--ink)", muted: "var(--muted)", brand: "var(--brand)", brandSoft: "var(--brand-soft)", accent: "var(--accent)", accentSoft: "var(--accent-soft)", good: "var(--good)", goodSoft: "var(--good-soft)", warn: "var(--warn)", warnSoft: "var(--warn-soft)", surface: "var(--surface)" };
@@ -188,7 +189,7 @@ const PICS: Record<PicKey, () => React.ReactElement> = {
       <rect x={228} y={268} width={24} height={24} rx={4} fill={C.brand} />
       <rect x={260} y={268} width={70} height={24} rx={12} fill={C.line} />
       {[0, 1, 2].map((i) => <rect key={i} x={340 + i * 32} y={268} width={24} height={24} rx={4} fill={C.accentSoft} stroke={C.accent} />)}
-      <text x={590} y={285} textAnchor="end" fontSize={12} fill={C.ink}>📶 🔊 10:30</text>
+      <text x={512} y={286} textAnchor="middle" fontSize={13}>📶</text><text x={536} y={286} textAnchor="middle" fontSize={13}>🔊</text><text x={590} y={285} textAnchor="end" fontSize={12} fill={C.ink}>10:30</text>
       <Arrow x1={240} y1={318} x2={240} y2={296} /><text x={240} y={328} textAnchor="middle" fontSize={12} fill={C.ink}>Start</text>
       <Arrow x1={295} y1={318} x2={295} y2={296} /><text x={295} y={328} textAnchor="middle" fontSize={12} fill={C.ink}>Search</text>
       <Arrow x1={372} y1={318} x2={372} y2={296} /><text x={372} y={328} textAnchor="middle" fontSize={12} fill={C.ink}>Pinned apps</text>
@@ -232,9 +233,10 @@ const PICS: Record<PicKey, () => React.ReactElement> = {
         {n === "Home" && <rect x={18 + i * 70} y={16} width={62} height={24} rx={5} fill={C.brandSoft} stroke={C.brand} />}
         <text x={49 + i * 70} y={33} textAnchor="middle" fontSize={13} fontWeight={n === "Home" ? 700 : 400} fill={C.ink}>{n}</text>
       </g>)}
-      {[["Clipboard", "📋 ✂️"], ["Font", "B I U  A"], ["Paragraph", "≡ • 1."], ["Styles", "Aa Aa"]].map(([g, ic], i) => <g key={g}>
+      {[["Clipboard", ""], ["Font", "B I U  A"], ["Paragraph", "≡ • 1."], ["Styles", "Aa Aa"]].map(([g, ic], i) => <g key={g}>
         <rect x={18 + i * 148} y={46} width={140} height={58} rx={6} fill={C.accentSoft} stroke={C.accent} />
-        <text x={88 + i * 148} y={72} textAnchor="middle" fontSize={15} fill={C.ink}>{ic}</text>
+        {ic ? <text x={88 + i * 148} y={72} textAnchor="middle" fontSize={15} fill={C.ink}>{ic}</text>
+          : <><text x={76 + i * 148} y={73} textAnchor="middle" fontSize={16}>📋</text><text x={100 + i * 148} y={73} textAnchor="middle" fontSize={16}>✂️</text></>}
         <text x={88 + i * 148} y={96} textAnchor="middle" fontSize={12} fill={C.muted}>{g}</text>
       </g>)}
       <rect x={160} y={114} width={300} height={80} fill={C.brandSoft} stroke={C.line} />
@@ -341,6 +343,9 @@ const PICS: Record<PicKey, () => React.ReactElement> = {
     );
   },
 };
+
+/** The bare diagram element, for exports (slides). Colours are the theme's CSS variables. */
+export const computerPicElement = (name: PicKey) => PICS[name]();
 
 export function ComputerPic({ name }: { name: PicKey }) {
   const P = PICS[name];
