@@ -12,7 +12,8 @@ export type PartKey = (typeof PART_KEYS)[number];
 export const partLabel = (p: PartKey) => `Level ${p[0]}-${p[1]}`;
 
 /** Names of the diagrams drawn by components/ComputerPics.tsx. */
-export type PicKey = "ipo" | "parts" | "io" | "softwareTree" | "units" | "memoryTree" | "generations" | "cpu" | "binary" | "ports";
+export type PicKey = "ipo" | "parts" | "io" | "softwareTree" | "units" | "memoryTree" | "generations" | "cpu" | "binary" | "ports"
+  | "desktop" | "titlebar" | "explorer" | "ribbon" | "sheet" | "url" | "email" | "flowchart" | "topology" | "htmlPage";
 
 export type CompLesson = {
   title: string;

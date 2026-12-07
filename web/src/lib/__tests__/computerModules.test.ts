@@ -30,9 +30,10 @@ describe("Computer modules catalogue", () => {
     expect([3, 4, 5, 6, 7, 8].map((c) => STANDARD_PART[c])).toEqual([...PART_KEYS]);
   });
 
-  it("every written unit has full lessons, practice and a different unit test", () => {
+  it("every unit is written and has full lessons, practice and a different unit test", () => {
     const written = UNITS.filter((u) => u.lessons.length);
-    expect(written.map(unitKey)).toEqual(PART_KEYS.map((p) => `fundamentals-${p}`));
+    expect(written.length).toBe(UNITS.length);
+    expect(written.length).toBe(36);
     for (const u of written) {
       const where = unitKey(u);
       expect(u.lessons.length, where).toBeGreaterThanOrEqual(3);

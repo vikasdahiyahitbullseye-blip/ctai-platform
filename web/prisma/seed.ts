@@ -193,9 +193,10 @@ async function main() {
   await db.question.updateMany({ data: { authorId: contentUser.id } });
 
   const school = await db.school.create({ data: { name: "Demo Public School", city: "New Delhi", code: "DPS-DEL" } });
-  // Computer modules: the demo school has Computer fundamentals on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
-  await db.schoolComputerModule.create({ data: { schoolId: school.id, module: "fundamentals" } });
-  await db.computerClassPlan.createMany({ data: [3, 4, 5, 6, 7, 8].map((c, i) => ({ schoolId: school.id, classLevel: c, module: "fundamentals", part: ["1A", "1B", "2A", "2B", "3A", "3B"][i] })) });
+  // Computer modules: the demo school has all six modules on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
+  const computerModules = ["fundamentals", "os", "office", "internet", "citizenship", "computing"];
+  await db.schoolComputerModule.createMany({ data: computerModules.map((module) => ({ schoolId: school.id, module })) });
+  await db.computerClassPlan.createMany({ data: computerModules.flatMap((module) => [3, 4, 5, 6, 7, 8].map((c, i) => ({ schoolId: school.id, classLevel: c, module, part: ["1A", "1B", "2A", "2B", "3A", "3B"][i] }))) });
   const admin = await db.user.create({ data: { schoolId: school.id, role: "ADMIN", name: "Principal (Demo)", username: "admin", passwordHash: hash } });
   const teacher = await db.user.create({ data: { schoolId: school.id, role: "TEACHER", name: "Ms. Anjali Mehra", username: "teacher", passwordHash: hash } });
   const computerTeacher = await db.user.create({ data: { schoolId: school.id, role: "TEACHER", name: "Mr. Rohan Iyer", username: "rohan", passwordHash: hash } });

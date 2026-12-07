@@ -2,6 +2,11 @@
 import { MODULES, OUTLINE } from "./catalogue";
 import { F1A, F1B, F2A } from "./fundamentals-1";
 import { F2B, F3A, F3B } from "./fundamentals-2";
+import { O1A, O1B, O2A, O2B, O3A, O3B } from "./os";
+import { X1A, X1B, X2A, X2B, X3A, X3B } from "./office";
+import { I1A, I1B, I2A, I2B, I3A, I3B } from "./internet";
+import { D1A, D1B, D2A, D2B, D3A, D3B } from "./citizenship";
+import { C1A, C1B, C2A, C2B, C3A, C3B } from "./computing";
 import { MODULE_KEYS, PART_KEYS, partLabel, type CompLesson, type CompModule, type CompUnit, type ModuleKey, type PartKey, type PicKey } from "./types";
 
 export { MODULES, MODULE_KEYS, PART_KEYS, partLabel };
@@ -10,6 +15,11 @@ export type { CompLesson, CompModule, CompUnit, ModuleKey, PartKey, PicKey };
 type Written = Partial<Record<ModuleKey, Partial<Record<PartKey, { lessons: CompLesson[]; test: CompUnit["test"] }>>>>;
 const WRITTEN: Written = {
   fundamentals: { "1A": F1A, "1B": F1B, "2A": F2A, "2B": F2B, "3A": F3A, "3B": F3B },
+  os: { "1A": O1A, "1B": O1B, "2A": O2A, "2B": O2B, "3A": O3A, "3B": O3B },
+  office: { "1A": X1A, "1B": X1B, "2A": X2A, "2B": X2B, "3A": X3A, "3B": X3B },
+  internet: { "1A": I1A, "1B": I1B, "2A": I2A, "2B": I2B, "3A": I3A, "3B": I3B },
+  citizenship: { "1A": D1A, "1B": D1B, "2A": D2A, "2B": D2B, "3A": D3A, "3B": D3B },
+  computing: { "1A": C1A, "1B": C1B, "2A": C2A, "2B": C2B, "3A": C3A, "3B": C3B },
 };
 
 export const UNITS: CompUnit[] = MODULE_KEYS.flatMap((m) => PART_KEYS.map((p) => ({
