@@ -39,3 +39,15 @@ describe("computer practicals", () => {
     expect(doneIds(p, "not json")).toEqual([]);
   });
 });
+
+describe("practical screenshots", () => {
+  it("exist for every practical, with files on disk", async () => {
+    const { SHOTS } = await import("../practicals/shots");
+    const fs = await import("fs");
+    for (const p of PRACTICALS) {
+      const s = SHOTS[`${p.unit}/${p.id}`];
+      expect(s, p.id).toBeTruthy();
+      for (const k of Object.keys(s!)) expect(fs.existsSync(`public/practicals/${p.unit}/${p.id}-${k}.webp`), `${p.id}-${k}`).toBe(true);
+    }
+  });
+});

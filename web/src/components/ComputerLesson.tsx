@@ -5,6 +5,7 @@ import type { CompLesson, CompUnit } from "../../prisma/content/computer";
 import { moduleOf, partLabel, unitKey } from "../../prisma/content/computer";
 import { practicalsForLesson } from "@/lib/practicals";
 import { PracticalLinks } from "./ComputerPracticalPage";
+import { PracticalShots } from "./PracticalShots";
 import { rich } from "./CodingChapter";
 import { ComputerPic } from "./ComputerPics";
 import { Card } from "./ui";
@@ -57,6 +58,13 @@ export function ComputerLesson({ unit, lesson, n, base, practice }: { unit: Comp
           </ol>
         </Card>
       ))}
+
+      {practicalsForLesson(unitKey(unit), n).length > 0 && (
+        <Card title="📸 See it on screen">
+          <p className="mb-4 text-sm text-ink-2">Screenshots from this lesson&apos;s practical, taken in the practice app.</p>
+          <PracticalShots items={practicalsForLesson(unitKey(unit), n)} base={base} />
+        </Card>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card title="🔤 Key words">
