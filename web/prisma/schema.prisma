@@ -96,6 +96,7 @@ model User {
   computerPractice   ComputerPracticeResult[]
   computerTests      ComputerTestAttempt[]
   computerQuizzes    ComputerQuizResult[]
+  computerPracticals ComputerPracticalResult[]
 }
 
 model ClassSection {
@@ -790,4 +791,21 @@ model ComputerTestAttempt {
   late        Boolean   @default(false)
 
   @@index([userId, unit])
+}
+
+/// A student's progress on a Computer practical (a simulated app with auto-checked tasks). unit = "<module>-<part>";
+/// done = JSON list of finished task ids (once done, a task stays done).
+model ComputerPracticalResult {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  unit        String
+  practical   String
+  done        String    @default("[]")
+  total       Int
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([userId, unit, practical])
 }

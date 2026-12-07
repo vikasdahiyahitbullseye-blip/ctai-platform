@@ -2,7 +2,9 @@
 // Shared by the student and teacher pages; `practice` holds the role-specific practice block.
 import Link from "next/link";
 import type { CompLesson, CompUnit } from "../../prisma/content/computer";
-import { moduleOf, partLabel } from "../../prisma/content/computer";
+import { moduleOf, partLabel, unitKey } from "../../prisma/content/computer";
+import { practicalsForLesson } from "@/lib/practicals";
+import { PracticalLinks } from "./ComputerPracticalPage";
 import { rich } from "./CodingChapter";
 import { ComputerPic } from "./ComputerPics";
 import { Card } from "./ui";
@@ -71,6 +73,13 @@ export function ComputerLesson({ unit, lesson, n, base, practice }: { unit: Comp
           </Card>
         </div>
       </div>
+
+      {practicalsForLesson(unitKey(unit), n).length > 0 && (
+        <Card title="🧪 Practical: do it in the app">
+          <p className="mb-3 text-sm text-ink-2">Try it in a practice version of the app. Each task is ticked automatically.</p>
+          <PracticalLinks items={practicalsForLesson(unitKey(unit), n)} base={base} />
+        </Card>
+      )}
 
       {practice && <Card title="🎯 Practice questions"><div id="practice">{practice}</div></Card>}
 

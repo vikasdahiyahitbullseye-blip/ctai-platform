@@ -8,6 +8,7 @@ import { addXp } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
 import { answerText, finishUnitAttempt, gradePractice, isCorrect, isExpired, lessonOf, lessonQuiz, studentUnit, teacherUnit, unitTest } from "@/lib/computer";
 import { gradeList } from "@/lib/codingPractice";
+import { doneIds, practicalOf } from "@/lib/practicals";
 import { parseAnswers } from "@/lib/codingTest";
 import { MODULE_KEYS, PLAN_CLASSES, STANDARD_PART, isPartKey, partLabel, type PartKey } from "../../../prisma/content/computer";
 
@@ -133,4 +134,31 @@ export async function submitComputerTest(id: string, answers: (string | null)[])
   }
   revalidatePath(`/student/computer/${a.unit}`);
   redirect(testPage(a));
+}
+
+/**
+ * Practicals: saves which tasks a student has finished (the union with what was saved before). Each newly
+ * finished task earns XP, and finishing every task for the first time earns a bonus. Teachers just try them.
+ */
+export async function savePractical(unit: string, id: string, done: string[]) {
+  const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  const p = practicalOf(String(unit), String(id));
+  if (!p || !Array.isArray(done)) throw new Error("Practical not found");
+  if (user.role !== "STUDENT") return { xp: 0, saved: false };
+  if (!(await studentUnit(user, unit))) throw new Error("This unit is not part of your class's plan.");
+  const key = { userId_unit_practical: { userId: user.id, unit, practical: id } };
+  const before = await prisma.computerPracticalResult.findUnique({ where: key });
+  const had = doneIds(p, before?.done);
+  const all = [...new Set([...had, ...doneIds(p, JSON.stringify(done.slice(0, 100)))])];
+  const complete = all.length === p.tasks.length;
+  const firstComplete = complete && !before?.completedAt;
+  await prisma.computerPracticalResult.upsert({
+    where: key,
+    create: { userId: user.id, unit, practical: id, done: JSON.stringify(all), total: p.tasks.length, completedAt: complete ? new Date() : null },
+    update: { done: JSON.stringify(all), total: p.tasks.length, ...(firstComplete ? { completedAt: new Date() } : {}) },
+  });
+  const xp = (all.length - had.length) * XP.PRACTICE_CORRECT_WITH_HINT + (firstComplete ? XP.SET_COMPLETED : 0);
+  await addXp(prisma, user.id, xp, `Computer practical: ${unit} ${p.title}`);
+  revalidatePath(`/student/computer/${unit}`);
+  return { xp, saved: true, complete };
 }

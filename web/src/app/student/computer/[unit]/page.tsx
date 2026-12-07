@@ -6,6 +6,8 @@ import { requireUser } from "@/lib/auth";
 import { studentUnit, summariseUnit, TEST_MINUTES } from "@/lib/computer";
 import { startComputerTest } from "@/app/actions/computer";
 import { Card, PageHeader, Pill, btn } from "@/components/ui";
+import { PracticalLinks } from "@/components/ComputerPracticalPage";
+import { doneIds, practicalsFor } from "@/lib/practicals";
 import { moduleOf, partLabel, unitKey } from "../../../../../prisma/content/computer";
 
 export default async function StudentUnit({ params }: { params: Promise<{ unit: string }> }) {
@@ -14,11 +16,14 @@ export default async function StudentUnit({ params }: { params: Promise<{ unit: 
   const unit = await studentUnit(user, key);
   if (!unit) notFound();
   const mod = moduleOf(unit.module);
-  const [practice, quizzes, attempts] = await Promise.all([
+  const pracs = practicalsFor(key);
+  const [practice, quizzes, attempts, pracRows] = await Promise.all([
     prisma.computerPracticeResult.findMany({ where: { userId: user.id, unit: key } }),
     prisma.computerQuizResult.findMany({ where: { userId: user.id, unit: key } }),
     prisma.computerTestAttempt.findMany({ where: { userId: user.id, unit: key } }),
+    prisma.computerPracticalResult.findMany({ where: { userId: user.id, unit: key } }),
   ]);
+  const pracDone = Object.fromEntries(pracs.map((p) => [p.id, doneIds(p, pracRows.find((r) => r.practical === p.id)?.done).length]));
   const t = summariseUnit(attempts);
   return (
     <div className="space-y-6">
@@ -50,6 +55,12 @@ export default async function StudentUnit({ params }: { params: Promise<{ unit: 
               })}
             </ol>
           </Card>
+          {pracs.length > 0 && (
+            <Card title="🧪 Practicals: do it in the app">
+              <p className="mb-3 text-sm text-ink-2">Use a practice version of the app. Each task is ticked automatically when you do it.</p>
+              <PracticalLinks items={pracs} base={`/student/computer/${key}`} progress={pracDone} />
+            </Card>
+          )}
           {unit.test.length > 0 && (
             <Card title="📝 Unit test">
               <div className="space-y-3" data-testid="unit-test">
