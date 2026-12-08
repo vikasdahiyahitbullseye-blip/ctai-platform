@@ -7,6 +7,9 @@ import { teacherUnit } from "@/lib/computer";
 import { answerText, optionOrder } from "@/lib/codingPractice";
 import { rich } from "@/components/CodingChapter";
 import { ComputerPic } from "@/components/ComputerPics";
+import { practicalsForLesson } from "@/lib/practicals";
+import { shotsOf } from "@/lib/practicals/shotText";
+import type { Practical } from "@/lib/practicals/types";
 import { moduleOf, partLabel } from "../../../../../../prisma/content/computer";
 import type { PracticeQ } from "../../../../../../prisma/content/computer/types";
 import { PrintButton } from "../../../tests/[id]/print/PrintButton";
@@ -25,6 +28,30 @@ function Question({ q, n, k, isKey }: { q: PracticeQ; n: number; k: string; isKe
         </div>
       </div>
     </li>
+  );
+}
+
+/** A lesson's practical on paper: its screenshots with captions and the tasks as a tick list. */
+function PracticalBox({ p }: { p: Practical }) {
+  const shots = shotsOf(p);
+  return (
+    <div className="mt-4 break-inside-avoid rounded border border-black/40 p-3" data-testid="worksheet-practical">
+      <p className="text-sm font-bold">🧪 Practical on the computer: {p.title}</p>
+      <p className="text-[13px]">{p.goal}</p>
+      {shots.length > 0 && (
+        <div className={`mt-2 grid gap-3 ${shots.length > 1 ? "grid-cols-2" : "mx-auto max-w-[120mm] grid-cols-1"}`}>
+          {shots.map((s) => (
+            <figure key={s.kind}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized static screenshots */}
+              <img src={s.src} alt={`Screenshot: ${p.title}`} width={s.w} height={s.h} className="block h-auto w-full border border-black/30" />
+              <figcaption className="mt-1 text-[11px] leading-snug">{s.label && <strong>{s.label}: </strong>}{s.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      )}
+      <p className="mt-2 text-[13px] font-semibold">Do it on the platform (Computer → this lesson → Practical). Tick each task when it is done:</p>
+      <ul className="mt-1 space-y-0.5 text-[13px]">{p.tasks.map((t) => <li key={t.id}>☐ {rich(t.text)}</li>)}</ul>
+    </div>
   );
 }
 
@@ -81,6 +108,7 @@ export default async function ComputerWorksheet({ params, searchParams }: { para
             <ol className="mt-3 space-y-4">
               {l.practice.map((q, i) => <Question key={i} q={q} n={++count} k={`computer.${key}.${n}.${i}`} isKey={isKey} />)}
             </ol>
+            {!isKey && practicalsForLesson(key, n).map((p) => <PracticalBox key={p.id} p={p} />)}
             {l.words.length > 0 && (
               <div className="mt-4 break-inside-avoid">
                 <p className="text-sm font-bold">Key words: write what each word means.</p>

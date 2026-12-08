@@ -5,7 +5,11 @@
 import PptxGenJS from "pptxgenjs";
 import sharp from "sharp";
 import { computerPicElement } from "@/components/ComputerPics";
+import { readFile } from "fs/promises";
+import path from "path";
 import { emojiToImages, toMarkup } from "./figureImage";
+import { practicalsForLesson } from "./practicals";
+import { shotsOf, type Shot } from "./practicals/shotText";
 import { moduleOf, partLabel, unitByKey, type CompLesson, type CompUnit, type PicKey } from "../../prisma/content/computer";
 import type { PracticeQ } from "../../prisma/content/computer/types";
 
@@ -79,6 +83,13 @@ export async function computerPicPng(name: PicKey, scale = 2) {
   const svg = emojiToImages(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Inter, 'Segoe UI', Arial, Helvetica, sans-serif"><rect width="${w}" height="${h}" fill="#ffffff"/>${inner}</svg>`);
   const png = await sharp(Buffer.from(svg), { density: 72 * scale }).png().toBuffer();
   return { data: `image/png;base64,${png.toString("base64")}`, w, h };
+}
+
+/** A practical screenshot (WebP in public/) as JPEG for PowerPoint, with its size in CSS pixels. */
+export async function practicalShotJpeg(shot: Shot) {
+  const webp = await readFile(path.join(process.cwd(), "public", shot.file));
+  const jpg = await sharp(webp).flatten({ background: "#ffffff" }).jpeg({ quality: 85 }).toBuffer();
+  return { data: `image/jpeg;base64,${jpg.toString("base64")}`, w: shot.w, h: shot.h };
 }
 
 /** Up to four quick-check questions from a lesson's practice: one of each type first, then in order. */
@@ -241,6 +252,22 @@ export async function buildComputerDeck(key: string) {
     for (const st of l.steps ?? []) {
       const s = content(`${tag} · 🖱️ Do it on the computer`, st.h, "Show each step on the projector first, then let students try it on their computers.\n" + st.items.map((t, i) => `${i + 1}. ${plainText(t)}`).join("\n"));
       textBox(s, st.items, { prefix: (i) => `${i + 1}.  ` });
+    }
+    // Practicals: each screenshot on its own slide (caption on top), then the tasks as a tick list.
+    for (const p of practicalsForLesson(key, n)) {
+      const shots = shotsOf(p);
+      for (const shot of shots) {
+        const s = content(`${tag} · 🧪 Practical on screen`, `${p.title}${shot.label ? ` (${shot.label.toLowerCase()})` : ""}`,
+          `${shot.caption}\nStudents do this practical on the platform: Computer → this lesson → Practical. The tasks tick themselves as they are done.`);
+        s.addText(shot.caption, { x: M, y: 1.5, w: W - 2 * M, h: 0.65, fontFace: FONT, fontSize: 18, color: C.body, valign: "top", fit: "shrink" });
+        const img = await practicalShotJpeg(shot);
+        const top = 2.25, maxW = W - 2 * M, maxH = H - top - 0.6;
+        const sc = Math.min(maxW / img.w, maxH / img.h);
+        const w = img.w * sc, h = img.h * sc;
+        s.addImage({ data: img.data, x: M + (maxW - w) / 2, y: top, w, h });
+      }
+      const s = content(`${tag} · 🧪 Practical: your tasks`, p.title, `${p.goal}\n` + p.tasks.map((t, i) => `${i + 1}. ${plainText(t.text)}`).join("\n"));
+      textBox(s, [p.goal, ...p.tasks.map((t) => t.text)], { prefix: (i) => (i === 0 ? "🎯  " : "☐  ") });
     }
     for (let i = 0; i < l.words.length; i += 5) {
       const chunk = l.words.slice(i, i + 5);

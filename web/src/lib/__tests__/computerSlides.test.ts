@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import JSZip from "jszip";
+import { PRACTICALS } from "../practicals";
+import { shotsOf } from "../practicals/shotText";
 import { answerText, buildComputerDeck, computerPicPng, deckFileName, quickCheck } from "../computerSlides";
 import { UNITS, unitKey } from "../../../prisma/content/computer";
 import type { PicKey } from "../../../prisma/content/computer";
@@ -42,6 +44,10 @@ describe("Computer module slide decks", () => {
       const slides = Object.keys(zip.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f));
       // Title, overview, topics, per lesson (divider + ideas + key words + activity + 4 × question/answer), wrap-up.
       expect(slides.length, unitKey(u)).toBeGreaterThanOrEqual(3 + u.lessons.length * 11 + 3);
+      // Every practical screenshot of the unit is in the deck as a JPEG.
+      const shots = PRACTICALS.filter((p) => p.unit === unitKey(u)).reduce((a, p) => a + shotsOf(p).length, 0);
+      const jpegs = Object.keys(zip.files).filter((f) => /^ppt\/media\/.*\.(jpe?g)$/.test(f));
+      expect(jpegs.length, unitKey(u)).toBe(shots);
     }
   }, 60_000);
 });
