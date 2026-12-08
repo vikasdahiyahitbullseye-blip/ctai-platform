@@ -27,6 +27,7 @@ Usage:
 """
 import html
 import io
+import os
 import re
 import subprocess
 import sys
@@ -356,13 +357,15 @@ for i, page in enumerate(orig.pages, start=1):
     if chapter:
         add_new(f"{theory_dir}/c{cls}-ch{chapter:02d}.pdf", "theory")
     if harder_dir:
-        # The chapter's original questions and answer key make way for the Challenge questions and the CBSE questions.
+        # The chapter's original questions and answer key make way for the CBSE questions (with their answer key under
+        # them when built with HB_CBSE_KEY=1), then the Practice Questions and their worked solutions.
         if chapter:
-            add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb.pdf", "practice")
             add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-practice.pdf", "practice")
+            add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb.pdf", "practice")
             if not answer_key:
                 add_new(f"{harder_dir}/c{cls}-ch{chapter:02d}-hb-key.pdf", "keys")
-                add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf", "answers")
+                if os.path.exists(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf"):
+                    add_new(f"{practice_dir}/c{cls}-ch{chapter:02d}-answers.pdf", "answers")
         if any(starts[ch] <= i <= ends[ch] for ch in starts):
             replaced += 1
             continue
@@ -433,7 +436,7 @@ if practice_dir and cls >= 6:
     for k in range(1, 5):
         add_new(f"{theory_dir}/c{cls}-ai{k:02d}.pdf", "ai", ai_footer)
         add_new(f"{practice_dir}/c{cls}-ai{k:02d}-practice.pdf", "ai", ai_footer)
-        if not answer_key:
+        if not answer_key and os.path.exists(f"{practice_dir}/c{cls}-ai{k:02d}-answers.pdf"):
             add_new(f"{practice_dir}/c{cls}-ai{k:02d}-answers.pdf", "ai", ai_footer)
 if answer_key:
     add_new(answer_key, "keys")

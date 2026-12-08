@@ -43,13 +43,34 @@ export function answerText(q: Q) {
   return esc(String(q.answer));
 }
 
+/** Page margins of the help-book pages (top, sides, bottom). The page number is drawn about 17pt from the bottom. */
+export const PAGE_MARGIN = "18pt 0 26pt 0";
+
+/** The coloured chapter opener (number, title, one-line description, skill pills) at the start of a chapter's questions. */
+export function chapCss(cls: number) {
+  const f = cls === 3 ? "'Fredoka', sans-serif" : "'Inter', sans-serif";
+  return `<style>
+  .chap { display: flex; gap: 22px; align-items: center; background: #4f46e5; border-radius: 18px; padding: 16px 22px; margin-bottom: 10px; color: #fff; }
+  .chap .num { background: #fff; color: #4f46e5; border-radius: 14px; min-width: 76px; padding: 10px 8px; text-align: center; font-family: ${f}; }
+  .chap .num small { display: block; font-size: 11px; font-weight: 700; } .chap .num b { display: block; font-size: 34px; line-height: 1; }
+  .chap h1 { color: #fff; font-size: 27px; margin: 0 0 4px; } .chap p { margin: 0 0 7px; color: #eef0ff; }
+  .pills span { display: inline-block; border: 1px solid #c7d2fe; background: rgba(255,255,255,.16); border-radius: 12px; padding: 2px 10px; margin: 0 5px 3px 0; font-size: 10.5px; font-weight: 700; }
+  .sect { display: inline-block; background: #eef0ff; color: #4f46e5; border-radius: 14px; padding: 5px 14px; font-weight: 800; font-size: 15px; margin: 4px 0 4px; font-family: ${f}; }
+  .sintro { margin: 0 0 8px; color: #3b3f5c; }
+</style>`;
+}
+export function chapterOpener(n: number, title: string, desc: string, skills: string[], label = "Chapter") {
+  return `<div class="chap"><div class="num"><small>${label}</small><b>${n}</b></div><div><h1>${esc(title)}</h1>${desc ? `<p>${esc(desc)}</p>` : ""}
+  <div class="pills">${skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div></div>`;
+}
+
 export function style(cls: number) {
   const kid = cls === 3;
   const head = kid ? "'Fredoka', 'Nunito', sans-serif" : "'Inter', sans-serif";
   const fonts = kid ? `<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">` : `<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">`;
   const size = kid ? 13 : 12;
   return `<meta charset="utf-8">${fonts}<style>
-  @page { size: A4; margin: 34pt 0 46pt 0; }
+  @page { size: A4; margin: ${PAGE_MARGIN}; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 0 50px; font-family: ${kid ? "'Nunito', sans-serif" : "'Inter', sans-serif"}; font-size: ${size}px; line-height: 1.45; color: #1f2340; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .band { display: flex; gap: 18px; align-items: center; background: #fff4e6; border-radius: 16px; padding: 16px 20px; margin-bottom: 12px; }

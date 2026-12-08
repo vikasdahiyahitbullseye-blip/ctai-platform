@@ -1,13 +1,13 @@
 // Renders the new help-book questions of the New Edition (prisma/content/helpbook/harder), one level harder than the
 // CBSE handbook questions of each chapter. Each CT chapter gets
-//   c<class>-ch<nn>-hb.pdf      chapter opening + the help-book questions
-//   c<class>-ch<nn>-hb-key.pdf  their worked solutions, in the CBSE Teacher Handbook style
+//   c<class>-ch<nn>-hb.pdf      the Practice Questions (the chapter opener is on the CBSE question pages)
+//   c<class>-ch<nn>-hb-key.pdf  their worked solutions (smaller text), in the CBSE Teacher Handbook style
 // They replace the chapter's original question pages and answer key in docs/helpbooks/merge_helpbook.py (--harder).
 //   NODE_PATH=$(npm root -g) npx tsx scripts/harder-pages.ts <outDir> [class...]
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { esc, md, emoji, letter, style, workedHtml, SK } from "./lib/bookHtml";
+import { esc, md, emoji, letter, style, workedHtml, SK, chapCss } from "./lib/bookHtml";
 import { finishSolution } from "../prisma/content/solution";
 import { HARDER } from "../prisma/content/helpbook/harder";
 import type { HQ } from "../prisma/content/helpbook/harder/types";
@@ -23,13 +23,7 @@ const HEAD = HEADS as Record<string, { title: string; desc: string }>;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 const css = (cls: number) => `<style>
-  .chap { display: flex; gap: 22px; align-items: center; background: #4f46e5; border-radius: 18px; padding: 20px 24px; margin-bottom: 12px; color: #fff; }
-  .chap .num { background: #fff; color: #4f46e5; border-radius: 14px; min-width: 76px; padding: 10px 8px; text-align: center; font-family: ${cls === 3 ? "'Fredoka', sans-serif" : "'Inter', sans-serif"}; }
-  .chap .num small { display: block; font-size: 11px; font-weight: 700; } .chap .num b { display: block; font-size: 34px; line-height: 1; }
-  .chap h1 { color: #fff; font-size: 27px; margin: 0 0 4px; } .chap p { margin: 0 0 7px; color: #eef0ff; }
-  .pills span { display: inline-block; border: 1px solid #c7d2fe; background: rgba(255,255,255,.16); border-radius: 12px; padding: 2px 10px; margin: 0 5px 3px 0; font-size: 10.5px; font-weight: 700; }
-  .sect { display: inline-block; background: #eef0ff; color: #4f46e5; border-radius: 14px; padding: 5px 14px; font-weight: 800; font-size: 15px; margin: 6px 0 4px; font-family: ${cls === 3 ? "'Fredoka', sans-serif" : "'Inter', sans-serif"}; }
-  .sintro { margin: 0 0 9px; color: #3b3f5c; }
+  .band.slim { padding: 8px 16px; margin-bottom: 8px; } .band.slim .chip { min-width: 54px; padding: 5px 8px; } .band.slim .chip b { font-size: 22px; } .band.slim h1 { font-size: 20px; margin: 1px 0 0; }
   .spot { border: 2px solid #f97316; background: #fff7ed; } .spot .qn { background: #f97316; }
   .hstrip { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 17px; letter-spacing: .12em; border: 1.5px solid #1f2340; border-radius: 6px; padding: 5px 10px; word-break: break-all; }
   .hrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
@@ -65,6 +59,17 @@ function keyHtml(q: HQ, n: number, spot: boolean) {
   <div class="stext"><div class="slabel">Solution:</div>${html}<div class="comp"><b>CT competency:</b> ${SK(q.skill)}</div></div></section>`;
 }
 
+/** Smaller text on the worked-solution pages (pictures keep their size); a long solution may go on to the next page. */
+const solCss = (cls: number) => {
+  const f = cls === 3 ? 11.5 : 10.5;
+  return `<style>
+  .sol { padding: 6px 12px 7px; margin: 0 0 6px; break-inside: auto; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .shead, .slabel { break-after: avoid; break-inside: avoid; } .shead + .stext > .slabel + * { break-before: avoid; } .stext p, .stext li, .figrow, .comp { break-inside: avoid; } .figrow { break-before: avoid; } .stext p.hence, .comp { break-before: avoid; }
+  .shead, .stext, .stext p, .stext li { font-size: ${f}px; line-height: 1.4; } .slabel { font-size: ${f}px; }
+  .shead .qn { font-size: ${f}px; }
+</style>`;
+};
+
 const isSpot = (q: HQ) => q.for === "P";
 function ordered(qs: HQ[]) { return [...qs.filter((q) => !isSpot(q)), ...qs.filter(isSpot)]; }
 
@@ -79,24 +84,30 @@ function ordered(qs: HQ[]) { return [...qs.filter((q) => !isSpot(q)), ...qs.filt
       const ch = Number(chs);
       const head = HEAD[`${cls}-${ch}`];
       const qs = ordered(list);
-      const skills = [...new Set(qs.map((q) => q.skill))].slice(0, 4).map(SK);
-      const qHtml = `<!doctype html><html><head>${style(cls)}${css(cls)}</head><body>
-        <div class="chap"><div class="num"><small>Chapter</small><b>${ch}</b></div><div><h1>${esc(head.title)}</h1><p>${esc(head.desc)}</p>
-        <div class="pills">${skills.map((s) => `<span>${esc(s)}</span>`).join("")}</div></div></div>
-        <div class="sect">Practice Questions</div>
+      const top = (kicker: string) => `<div class="band slim"><div class="chip"><small>CHAPTER</small><b>${ch}</b></div><div><div class="kicker">${kicker}</div><h1>${esc(head.title)}</h1></div></div>`;
+      const qHtml = `<!doctype html><html><head>${style(cls)}${chapCss(cls)}${css(cls)}</head><body>
+        ${top("Practice Questions")}
         <p class="sintro">Think carefully: Read every clue, work it out on rough paper, then check your answer against all the clues.</p>
         ${qs.map((q, i) => questionHtml(q, i + 1, isSpot(q))).join("")}</body></html>`;
-      const kHtml = `<!doctype html><html><head>${style(cls)}${css(cls)}</head><body>
-        <div class="band"><div class="chip"><small>CHAPTER</small><b>${ch}</b></div><div><div class="kicker">Answer key: Chapter ${ch}</div><h1>${esc(head.title)}</h1></div></div>
-        <div class="sect">Practice Questions</div><p class="sintro">Worked solutions.</p>
+      const kHtml = `<!doctype html><html><head>${style(cls)}${chapCss(cls)}${css(cls)}${solCss(cls)}</head><body>
+        ${top("Solutions: Practice Questions")}
         ${qs.map((q, i) => keyHtml(q, i + 1, isSpot(q))).join("")}</body></html>`;
       const pages: Record<string, number> = {};
       for (const [kind, html] of [["hb", qHtml], ["hb-key", kHtml]] as const) {
         await page.setContent(html, { waitUntil: "networkidle" });
         await page.evaluate(() => document.fonts.ready);
         const file = path.join(out, `c${cls}-ch${pad(ch)}-${kind}.pdf`);
-        await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true });
-        pages[kind] = Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [file]).toString())![1]);
+        const count = () => Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [file]).toString())![1]);
+        // Print slightly smaller (questions down to 92%, solutions to 96%) when that saves a page, e.g. so the Thinking Spot is not left alone on the last page.
+        const scales = kind === "hb" ? [1, 0.96, 0.92] : [1, 0.96];
+        let best = { scale: 1, n: Infinity };
+        for (const scale of scales) {
+          await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true, scale });
+          const n = count();
+          if (n < best.n) best = { scale, n };
+        }
+        if (best.scale !== scales[scales.length - 1]) await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true, scale: best.scale });
+        pages[kind] = best.n;
       }
       summary[`${cls}-${ch}`] = { questions: qs.length, ...pages };
     }

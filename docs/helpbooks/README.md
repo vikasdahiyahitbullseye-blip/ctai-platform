@@ -146,9 +146,15 @@ python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/t
 Each class has two final books with the same Hitbullseye cover (puzzle-tile design) and a new "How to use this
 book" page with the contents and question counts. These front pages replace all the original front pages.
 
-- **with Solutions**: the worked solutions of the Practice Questions follow each chapter's questions; the CBSE
-  Handbook questions get a one-page answer key instead of worked solutions (`HB_CBSE_KEY=1` when rendering the practice
-  folder). The cover and "How to use" page call the new questions "Extra Practice Questions".
+Each chapter runs: Learn it → CBSE Handbook questions (with the chapter opener) → Practice Questions (Thinking Spot
+last) → worked solutions of the Practice Questions (with Solutions only). Pages have narrow top and bottom margins
+(`PAGE_MARGIN` in `web/scripts/lib/bookHtml.ts`). A question or solution file is printed at up to 92% (solutions 96%)
+when that saves a page, and long solutions may continue on the next page; pictures are never split or shrunk on their own.
+
+- **with Solutions**: the CBSE Handbook questions have an answer-key table under the last question instead of worked
+  solutions (`HB_CBSE_KEY=1` when rendering the practice folder; no separate answers file is written). The worked
+  solutions of the Practice Questions use smaller text. The cover and "How to use" page call the new questions
+  "Extra Practice Questions".
 - **with Answer Key** (for printing): no worked solutions. The question pages say the answers are at the end, and a
   short answer key for every chapter (Practice Questions and CBSE Handbook questions) closes the book.
 

@@ -7,6 +7,7 @@ import { execFileSync } from "node:child_process";
 import { THEORY, type Concept } from "../prisma/content/theory";
 import { CURRICULUM } from "../src/lib/constants";
 import { figureSvg } from "../src/lib/figureImage";
+import { PAGE_MARGIN } from "./lib/bookHtml";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { chromium } = require("playwright");
 
@@ -51,7 +52,7 @@ function chapterHtml(cls: number, n: number, title: string, part: "CT" | "AI" = 
   const bodyFont = kid ? "'Nunito', sans-serif" : "'Inter', sans-serif";
   const size = kid ? 13.5 : 12.5;
   return `<!doctype html><html><head><meta charset="utf-8">${fonts}<style>
-  @page { size: A4; margin: 34pt 0 46pt 0; }
+  @page { size: A4; margin: ${PAGE_MARGIN}; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 0 50px; font-family: ${bodyFont}; font-size: ${size}px; line-height: 1.5; color: #1f2340; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .band { display: flex; gap: 18px; align-items: center; background: #eef0ff; border-radius: 16px; padding: 18px 22px; margin-bottom: 16px; }
