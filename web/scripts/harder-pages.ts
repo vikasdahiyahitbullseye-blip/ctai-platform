@@ -98,8 +98,8 @@ function ordered(qs: HQ[]) { return [...qs.filter((q) => !isSpot(q)), ...qs.filt
         await page.evaluate(() => document.fonts.ready);
         const file = path.join(out, `c${cls}-ch${pad(ch)}-${kind}.pdf`);
         const count = () => Number(/Pages:\s+(\d+)/.exec(execFileSync("pdfinfo", [file]).toString())![1]);
-        // Print slightly smaller (questions down to 92%, solutions to 96%) when that saves a page, e.g. so the Thinking Spot is not left alone on the last page.
-        const scales = kind === "hb" ? [1, 0.96, 0.92] : [1, 0.96];
+        // Print slightly smaller (questions down to 88%, solutions to 96%) when that saves a page, e.g. so the Thinking Spot is not left alone on the last page.
+        const scales = kind === "hb" ? [1, 0.96, 0.92, 0.88] : [1, 0.96];
         let best = { scale: 1, n: Infinity };
         for (const scale of scales) {
           await page.pdf({ path: file, format: "A4", printBackground: true, preferCSSPageSize: true, scale });

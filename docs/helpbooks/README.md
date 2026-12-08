@@ -148,7 +148,7 @@ book" page with the contents and question counts. These front pages replace all 
 
 Each chapter runs: Learn it → CBSE Handbook questions (with the chapter opener) → Practice Questions (Thinking Spot
 last) → worked solutions of the Practice Questions (with Solutions only). Pages have narrow top and bottom margins
-(`PAGE_MARGIN` in `web/scripts/lib/bookHtml.ts`). A question or solution file is printed at up to 92% (solutions 96%)
+(`PAGE_MARGIN` in `web/scripts/lib/bookHtml.ts`). A question or solution file is printed at up to 88% (CBSE pages 92%, solutions 96%)
 when that saves a page, and long solutions may continue on the next page; pictures are never split or shrunk on their own.
 
 - **with Solutions**: the CBSE Handbook questions have an answer-key table under the last question instead of worked
