@@ -11,6 +11,8 @@ import { execFileSync } from "node:child_process";
 import { PrismaClient } from "@prisma/client";
 import { CURRICULUM } from "../src/lib/constants";
 import { type Q, type Key, esc, md, letter, questionHtml, answerText, style, keyHtml } from "./lib/bookHtml";
+import { keyCss, keySection } from "./lib/keyGrid";
+import type { KeyRow } from "./lib/bookData";
 import { HELPBOOK, workedSolution, workedFigures, solutionWithAnswer } from "../prisma/content/helpbook";
 import { finishSolution } from "../prisma/content/solution";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -25,10 +27,12 @@ const db = new PrismaClient();
 const KICKER = "CBSE Handbook questions";
 // HB_KEYS_ONLY=1: pages for the printed book without worked solutions (the answers are in the answer key at the end).
 const KEYS_ONLY = process.env.HB_KEYS_ONLY === "1";
+// HB_CBSE_KEY=1: the book with solutions prints a short answer key for the CBSE questions instead of their worked solutions.
+const CBSE_KEY = process.env.HB_CBSE_KEY === "1";
 const INTRO = (part: "CT" | "AI") => (part === "AI"
   ? "The Exercise of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27). "
   : "Every question of this chapter in the CBSE Computational Thinking &amp; AI Student Handbook (2026-27), including the Thinking Spot. ")
-  + (KEYS_ONLY ? "The answers are in the Answer Key at the end of the book." : part === "AI" ? "Worked answers from the CBSE Teacher Handbook follow." : "Worked solutions from the CBSE Teacher Handbook follow.");
+  + (KEYS_ONLY ? "The answers are in the Answer Key at the end of the book." : CBSE_KEY ? "The answer key follows." : part === "AI" ? "Worked answers from the CBSE Teacher Handbook follow." : "Worked solutions from the CBSE Teacher Handbook follow.");
 
 /** A question card; short-answer questions get lines to write on. */
 function cardHtml(q: Q, n: string) {
@@ -43,6 +47,12 @@ function practiceHtml(cls: number, n: number, title: string, qs: (Q & { label: s
 }
 
 function answersHtml(cls: number, n: number, title: string, qs: (Q & { label: string })[], part: "CT" | "AI") {
+  if (CBSE_KEY) {
+    const rows = qs.map((q): KeyRow => ({ label: q.label, type: q.type, answer: q.type === "MCQ" ? letter(Number(q.answer)) : q.type === "TRUE_FALSE" ? (q.answer ? "True" : "False") : Array.isArray(q.answer) ? String(q.answer[0]) : String(q.answer) }));
+    return `<!doctype html><html><head>${style(cls)}${keyCss}</head><body>
+    <div class="band"><div class="chip"><small>${part === "AI" ? "AI CHAPTER" : "CHAPTER"}</small><b>${n}</b></div><div><div class="kicker">Answer key · ${KICKER}</div><h1>${esc(title)}</h1></div></div>
+    <div class="kc">${keySection("CBSE Handbook Questions" + (qs.some((q) => q.label === "TS") ? " (TS = Thinking Spot)" : ""), rows)}</div></body></html>`;
+  }
   const items = qs.map((q): Key => ({ label: q.label, answer: q.type === "SHORT" ? "see the model answer below" : answerText(q), solution: q.solution, figs: q.solutionFigures, skills: q.skills }));
   return keyHtml(cls, n, title, items, part, `Answer key · ${KICKER}`);
 }

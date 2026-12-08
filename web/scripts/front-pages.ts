@@ -34,7 +34,7 @@ function coverHtml(cls: number, hasAI: boolean) {
     else if (k < 0.8) tiles.push(`<polygon points="${x + 40},${y + 8} ${x + 72},${y + 70} ${x + 8},${y + 70}" fill="${c}"/>`);
     else tiles.push(`<text x="${x + 40}" y="${y + 56}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="46" fill="${c}">${pick(["?", "+", "×", "1", "0", "=", "#"])}</text>`);
   }
-  const feats = ["<b>Learn it</b> theory pages for every chapter", "All <b>CBSE Student Handbook</b> questions", "<b>Practice Questions</b> one level harder than CBSE",
+  const feats = ["<b>Learn it</b> theory pages for every chapter", "All <b>CBSE Student Handbook</b> questions", "<b>Extra Practice Questions</b>",
     ...(hasAI ? ["An <b>Artificial Intelligence</b> part with 4 chapters"] : []), "<b>Thinking Spot</b> puzzles and an answer key"];
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   @page { size: A4; margin: 0 } * { box-sizing: border-box; margin: 0; padding: 0 }
@@ -71,7 +71,7 @@ function howtoHtml(cls: number, data: Awaited<ReturnType<typeof bookData>>, edit
   const used = new Set(Object.values(HARDER[cls] ?? {}).flat().map((q) => q.skill));
   const skills = Object.keys(SKILL_TEXT).filter((k) => used.has(k as never));
   const ct = data.filter((c) => c.part === "CT"), ai = data.filter((c) => c.part === "AI");
-  const last = edition === "key" ? "<b>Answer key</b> at the end of the book" : "<b>Worked solutions</b> after the questions";
+  const last = edition === "key" ? "<b>Answer key</b> at the end of the book" : "<b>Worked solutions</b> of the Practice Questions and an <b>answer key</b> for the CBSE questions";
   return `<!doctype html><html><head>${style(cls)}<style>
     .owner { display: flex; gap: 18px; border: 1.5px solid #1f2340; border-radius: 12px; padding: 12px 16px; margin: 4px 0 16px; font-weight: 700; }
     .owner span { flex: 1; border-bottom: 1.5px solid #1f2340; height: 1.2em; } .owner span.s { flex: .45; }
@@ -90,7 +90,7 @@ function howtoHtml(cls: number, data: Awaited<ReturnType<typeof bookData>>, edit
       <div><b>Check your answer</b>After you choose, go back to every clue and check that your answer fits all of them.</div>
       <div><b>Talk about it</b>Share how you solved it. Others may have found a different way!</div></div>
     <h2>Every chapter has</h2>
-    <div class="steps"><div><i>1</i><b>Learn it</b> theory with worked examples</div><div><i>2</i><b>Practice Questions</b>, one level harder than CBSE</div>
+    <div class="steps"><div><i>1</i><b>Learn it</b> theory with worked examples</div><div><i>2</i><b>Extra Practice Questions</b></div>
       <div><i>3</i>All the <b>CBSE Handbook questions</b> of the chapter</div><div><i>4</i>${last}</div></div>
     <h2>The thinking skills in this book</h2>
     <table class="sk">${skills.map((k) => `<tr><td>${esc(k === "LOGICAL" ? "Logical Thinking" : SK(k))}</td><td>${SKILL_TEXT[k]}</td></tr>`).join("")}</table>

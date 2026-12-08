@@ -146,7 +146,9 @@ python3 docs/helpbooks/merge_helpbook.py 3 CT_Class3_HelpBook_Complete.pdf out/t
 Each class has two final books with the same Hitbullseye cover (puzzle-tile design) and a new "How to use this
 book" page with the contents and question counts. These front pages replace all the original front pages.
 
-- **with Solutions**: the worked solutions follow each chapter's questions.
+- **with Solutions**: the worked solutions of the Practice Questions follow each chapter's questions; the CBSE
+  Handbook questions get a one-page answer key instead of worked solutions (`HB_CBSE_KEY=1` when rendering the practice
+  folder). The cover and "How to use" page call the new questions "Extra Practice Questions".
 - **with Answer Key** (for printing): no worked solutions. The question pages say the answers are at the end, and a
   short answer key for every chapter (Practice Questions and CBSE Handbook questions) closes the book.
 
@@ -155,6 +157,7 @@ The logo is `docs/helpbooks/assets/hitbullseye-logo.png`.
 ```bash
 cd web
 NODE_PATH=$(npm root -g) npx tsx scripts/front-pages.ts ../out/front 3        # cover + How to use (both editions)
+HB_CBSE_KEY=1 NODE_PATH=$(npm root -g) npx tsx scripts/practice-pages.ts ../out/practice 3   # CBSE questions + their answer key
 NODE_PATH=$(npm root -g) npx tsx scripts/answer-key-pages.ts ../out/key 3     # the answer key
 HB_KEYS_ONLY=1 NODE_PATH=$(npm root -g) npx tsx scripts/practice-pages.ts ../out/practice-key 3
 cd ..
