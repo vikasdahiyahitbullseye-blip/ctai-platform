@@ -28,6 +28,7 @@ model School {
   audit           AuditLog[]
   computerModules SchoolComputerModule[]
   computerPlan    ComputerClassPlan[]
+  kaushal         SchoolKaushal?
 }
 
 /**
@@ -97,6 +98,9 @@ model User {
   computerTests      ComputerTestAttempt[]
   computerQuizzes    ComputerQuizResult[]
   computerPracticals ComputerPracticalResult[]
+  kaushalChoices     KaushalChoice[]
+  kaushalEntries     KaushalEntry[]
+  kaushalQuizzes     KaushalQuizResult[]
 }
 
 model ClassSection {
@@ -808,4 +812,53 @@ model ComputerPracticalResult {
   updatedAt   DateTime  @updatedAt
 
   @@unique([userId, unit, practical])
+}
+
+// ---- Kaushal Bodh (vocational projects, Classes 6–8) ----
+// Switched on per school by the super-admin. Logbook entries and quizzes are checked automatically.
+model SchoolKaushal {
+  id        String   @id @default(cuid())
+  schoolId  String   @unique
+  school    School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
+
+model KaushalChoice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  part      String // life | machines | human
+  project   String // projectKey, e.g. "6-1"
+  createdAt DateTime @default(now())
+
+  @@unique([userId, part])
+}
+
+model KaushalEntry {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   String
+  step      String // a1..aN | others | time | think
+  data      String // JSON of the student's answers
+  ok        Boolean   @default(false)
+  doneAt    DateTime?
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, project, step])
+  @@index([project])
+}
+
+model KaushalQuizResult {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   String
+  total     Int
+  best      Int
+  last      Int
+  tries     Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, project])
 }

@@ -9,6 +9,8 @@ export const XP = {
   MILESTONE_APPROVED: 30,
   SHOWCASE: 50,
   PUZZLE_SOLVED: 25,
+  KAUSHAL_STEP: 15,
+  KAUSHAL_PROJECT: 100,
 } as const;
 
 const RANKS = ["Explorer", "Thinker", "Solver", "Strategist", "Innovator", "Mastermind", "Visionary"];
@@ -93,6 +95,9 @@ export const BADGES: Record<string, { name: string; description: string; icon: s
   // More skills
   DATA_DETECTIVE: { name: "Data Detective", description: "Proficient in Data Literacy", icon: "📊" },
   ETHICS_GUARDIAN: { name: "Ethics Guardian", description: "Proficient in Ethics & Safety", icon: "🛡️" },
+  // Kaushal Bodh
+  KAUSHAL_FIRST: { name: "Skilled Hands", description: "Completed your first Kaushal Bodh project", icon: "🛠️" },
+  KAUSHAL_ALL: { name: "All-Rounder", description: "Completed Kaushal Bodh projects in all three kinds of work", icon: "🏵️" },
 };
 
 export const SKILL_BADGE: Record<string, string> = {

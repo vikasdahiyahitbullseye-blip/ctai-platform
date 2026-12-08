@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Rocket, Eye, Trophy, Puzzle, Shapes, Blocks, ListOrdered, Telescope, Bot, TrendingUp, Flame, Handshake, Star,
   NotebookPen, Gamepad2, Joystick, Compass, Swords, Sparkles, CircleCheckBig, Footprints, Target, BookOpenCheck,
-  Award, Brain, Library, Zap, Users, Crown, ChartColumn, ShieldCheck, Lock,
+  Award, Brain, Library, Zap, Users, Crown, ChartColumn, ShieldCheck, Lock, Hammer, Medal,
 } from "lucide-react";
 
 /** Gradient colours: light top → deep bottom. */
@@ -47,6 +47,8 @@ export const BADGE_LOOK: Record<string, { icon: LucideIcon; color: keyof typeof 
   PODIUM: { icon: Crown, color: "gold" },
   DATA_DETECTIVE: { icon: ChartColumn, color: "teal" },
   ETHICS_GUARDIAN: { icon: ShieldCheck, color: "purple" },
+  KAUSHAL_FIRST: { icon: Hammer, color: "lime" },
+  KAUSHAL_ALL: { icon: Medal, color: "rose" },
 };
 
 const SHIELD = "M50 4C64 11 78 14 93 14V50C93 79 74 97 50 108C26 97 7 79 7 50V14C22 14 36 11 50 4Z";

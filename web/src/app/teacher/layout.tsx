@@ -2,6 +2,7 @@ import { AppShell } from "@/components/AppShell";
 import { requireUser } from "@/lib/auth";
 import { canUploadVideos } from "@/lib/videos";
 import { schoolHasComputer } from "@/lib/computer";
+import { schoolHasKaushal } from "@/lib/kaushal";
 
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("TEACHER", "ADMIN");
@@ -18,6 +19,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         { href: "/teacher/projects", label: "Projects" },
         { href: "/teacher/coding", label: "Coding Lab" },
         ...((await schoolHasComputer(user.schoolId)) ? [{ href: "/teacher/computer", label: "Computer" }] : []),
+        ...((await schoolHasKaushal(user.schoolId)) ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh" }] : []),
         { href: "/teacher/curriculum", label: "Curriculum map" },
         { href: "/teacher/resources", label: "Resources" },
         { href: "/teacher/questions", label: "Question bank" },
