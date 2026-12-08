@@ -48,7 +48,6 @@ export type ToolKey = "scratch" | "ai-trainer" | "circuit" | "advert";
 
 export type Activity = {
   title: string;
-  periods: number;
   skills: Skill[];
   /** Short explanation: why and what. May use **bold**. */
   about: string[];

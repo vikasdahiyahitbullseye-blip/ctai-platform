@@ -32,7 +32,7 @@ export default async function StudentKaushalStep({ params }: { params: Promise<{
     <div className="space-y-5">
       <Link href={`/student/kaushal/${key}`} className="text-sm font-bold text-brand">← {p.icon} {p.title}</Link>
       <div className="rounded-3xl border-2 border-line bg-surface p-5 shadow-sm">
-        <p className="text-sm font-bold text-muted">Step {i + 1} of {steps.length} · about {s.periods} period{s.periods > 1 ? "s" : ""}</p>
+        <p className="text-sm font-bold text-muted">Step {i + 1} of {steps.length}</p>
         <h1 className="font-display text-2xl font-extrabold">{s.title}</h1>
         <p className="mt-2 flex flex-wrap gap-1">{s.skills.map((k) => <Pill key={k} tone="brand">{SKILL_INFO[k]}</Pill>)}</p>
         <div className="mt-4">{activity ? <ActivityInfo a={activity} /> : <p className="text-ink-2">{EXTRA[s.id]}</p>}</div>

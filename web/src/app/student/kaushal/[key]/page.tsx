@@ -44,7 +44,7 @@ export default async function StudentKaushalProject({ params }: { params: Promis
                 <Link href={`/student/kaushal/${key}/${s.id}`} className={`flex items-center gap-3 rounded-2xl border-2 bg-surface px-4 py-3 hover:border-brand ${e?.ok ? "border-good/50" : "border-line"}`}>
                   <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${e?.ok ? "bg-good text-white" : e ? "bg-warn-soft text-warn" : "bg-surface-2 text-muted"}`}>{e?.ok ? "✓" : i + 1}</span>
                   <span className="flex-1 font-bold">{s.title}</span>
-                  <span className="text-xs font-bold text-muted">{e?.ok ? "Done" : e ? "Needs more work" : `${s.periods} period${s.periods > 1 ? "s" : ""}`}</span>
+                  <span className="text-xs font-bold text-muted">{e?.ok ? "Done" : e ? "Needs more work" : "Not started"}</span>
                 </Link>
               </li>
             );

@@ -1,11 +1,11 @@
-// Teacher: one Kaushal Bodh project to read before class: period plan, activities, logbook entries and quiz key.
+// Teacher: one Kaushal Bodh project to read before class: project plan, activities, logbook entries and quiz key.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { schoolHasKaushal } from "@/lib/kaushal";
 import { stepsOf } from "@/lib/kaushalCheck";
 import { answerText } from "@/lib/codingPractice";
-import { Card, Pill, btn } from "@/components/ui";
+import { Card, btn } from "@/components/ui";
 import { ActivityInfo, ProjectHead, ProjectInfo } from "@/components/kaushal/Info";
 import { SKILL_INFO, projectByKey, type Field } from "../../../../../../prisma/content/kaushal";
 
@@ -17,7 +17,7 @@ export default async function TeacherKaushalProject({ params }: { params: Promis
   const p = projectByKey(key);
   if (!p || !(await schoolHasKaushal(user.schoolId))) notFound();
   const steps = stepsOf(p);
-  let start = 1;
+  let n = 0;
   return (
     <div className="space-y-6">
       <Link href="/teacher/kaushal" className="text-sm font-semibold text-brand">← Kaushal Bodh</Link>
@@ -26,22 +26,21 @@ export default async function TeacherKaushalProject({ params }: { params: Promis
         <a href={`/api/kaushal/slides/${key}`} className={btn.primary} data-testid="kaushal-slides">⬇ Class slides (.pptx)</a>
         <Link href={`/teacher/kaushal/project/${key}/logbook`} className={btn.secondary} data-testid="kaushal-print">🖨 Printable logbook</Link>
       </div>
-      <Card title="Period plan">
+      <Card title="Project plan">
         <p className="mb-3 text-sm text-muted">Your role is to guide the hands-on work and keep it safe. Students record every step in their online logbook, which checks itself; their progress appears in your report.</p>
         <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1">Periods</th><th>Step</th><th>Skill areas</th></tr></thead>
+          <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1">#</th><th>Step</th><th>Skill areas</th></tr></thead>
           <tbody>
             {steps.map((s) => {
-              const from = start; start += s.periods;
-              return <tr key={s.id} className="border-t border-line"><td className="py-1.5 tabular-nums">{s.periods > 1 ? `${from}–${from + s.periods - 1}` : from}</td><td>{s.title}</td><td className="text-xs text-muted">{s.skills.map((k) => SKILL_INFO[k]).join(" · ")}</td></tr>;
+              return <tr key={s.id} className="border-t border-line"><td className="py-1.5 tabular-nums">{++n}</td><td>{s.title}</td><td className="text-xs text-muted">{s.skills.map((k) => SKILL_INFO[k]).join(" · ")}</td></tr>;
             })}
-            <tr className="border-t border-line"><td className="py-1.5 tabular-nums">{start}</td><td>Project quiz (10 questions, on the platform)</td><td /></tr>
+            <tr className="border-t border-line"><td className="py-1.5 tabular-nums">{n + 1}</td><td>Project quiz (10 questions, on the platform)</td><td /></tr>
           </tbody>
         </table>
       </Card>
       <Card title="About the project"><ProjectInfo p={p} /></Card>
       {p.activities.map((a, i) => (
-        <Card key={i} title={`Activity ${i + 1}: ${a.title}`} action={<Pill>{a.periods} period{a.periods > 1 ? "s" : ""}</Pill>}>
+        <Card key={i} title={`Activity ${i + 1}: ${a.title}`}>
           <ActivityInfo a={a} />
           <div className="mt-4 rounded-xl bg-surface-2 p-3 text-sm">
             <p className="mb-1 font-semibold">Logbook entries (checked automatically)</p>

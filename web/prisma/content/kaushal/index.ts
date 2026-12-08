@@ -10,6 +10,5 @@ export const projectByKey = (key: string) => PROJECTS.find((p) => projectKey(p) 
 export const projectsFor = (grade: number, part?: PartKey) => PROJECTS.filter((p) => p.grade === grade && (!part || p.part === part));
 export const isGrade = (n: number): n is Grade => (GRADES as readonly number[]).includes(n);
 export const isPart = (s: string): s is PartKey => (PARTS as readonly string[]).includes(s);
-export const totalPeriods = (p: Project) => p.activities.reduce((a, x) => a + x.periods, 0) + 5;
 /** NCERT's free textbook site, where teachers and students can read the original Kaushal Bodh book. */
 export const NCERT_BOOKS = "https://ncert.nic.in/textbook.php";

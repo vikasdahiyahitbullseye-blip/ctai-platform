@@ -3,7 +3,7 @@
 // (each followed by its answer). The text is the platform's own project content.
 import PptxGenJS from "pptxgenjs";
 import { answerText } from "./codingPractice";
-import { PART_INFO, projectByKey, totalPeriods, type PracticeQ, type Project } from "../../prisma/content/kaushal";
+import { PART_INFO, projectByKey, type PracticeQ, type Project } from "../../prisma/content/kaushal";
 
 const W = 13.333, H = 7.5, M = 0.6;
 const C = { brand: "15803D", dark: "14532D", accent: "F2792A", body: "1F2937", muted: "6B7280", tint: "ECFDF5", white: "FFFFFF", good: "16A34A" };
@@ -64,7 +64,7 @@ export async function buildKaushalDeck(key: string) {
     s.addText(`KAUSHAL BODH · CLASS ${p.grade} · ${part.title.toUpperCase()}`, { x: M, y: 0.9, w: 11, h: 0.4, fontFace: FONT, fontSize: 14, bold: true, color: "BBF7D0", charSpacing: 2 });
     s.addText(p.title, { x: M, y: 1.6, w: 8.6, h: 1.9, fontFace: FONT, fontSize: 50, bold: true, color: C.white, valign: "top", fit: "shrink" });
     s.addText(p.summary, { x: M, y: 3.7, w: 8.6, h: 1.2, fontFace: FONT, fontSize: 20, color: "DCFCE7", valign: "top", fit: "shrink" });
-    s.addText(`${p.activities.length} activities · about ${totalPeriods(p)} periods · links with ${p.links}`, { x: M, y: 5.3, w: 11, h: 0.45, fontFace: FONT, fontSize: 16, color: "BBF7D0" });
+    s.addText(`${p.activities.length} activities · links with ${p.links}`, { x: M, y: 5.3, w: 11, h: 0.45, fontFace: FONT, fontSize: 16, color: "BBF7D0" });
     s.addText(p.icon, { x: W - 3.8, y: 1.5, w: 2.6, h: 2.6, fontSize: 110, align: "center", valign: "middle" });
     s.addNotes("Students keep an online logbook for each step; the platform checks it automatically and updates your progress report. Use these slides to introduce each activity.");
   }
@@ -81,8 +81,8 @@ export async function buildKaushalDeck(key: string) {
   listSlides("Before we start", "What I need to know first", p.before);
   listSlides("Words to know", "Words to know", p.words.map(([w, m]) => `**${w}**: ${m}`));
   p.activities.forEach((a, i) => {
-    const notes = `${a.periods} period(s). ${a.tip ? `Tip: ${plain(a.tip)} ` : ""}Logbook: ${a.fields.map((f) => f.label).join(" | ")}`;
-    listSlides(`Activity ${i + 1} · ${a.periods} period${a.periods > 1 ? "s" : ""}`, a.title, a.about, false, notes);
+    const notes = `${a.tip ? `Tip: ${plain(a.tip)} ` : ""}Logbook: ${a.fields.map((f) => f.label).join(" | ")}`;
+    listSlides(`Activity ${i + 1}`, a.title, a.about, false, notes);
     listSlides(`Activity ${i + 1} · Do it`, `${a.title}: steps`, [...a.steps, ...(a.tip ? [`💡 ${a.tip}`] : [])], true, notes);
   });
   listSlides("Learning from others", "What did I learn from others?", [

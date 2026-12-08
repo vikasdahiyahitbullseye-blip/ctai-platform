@@ -1,7 +1,7 @@
 // Kaushal Bodh project and activity text, shared by the student, teacher and print pages.
 import React from "react";
 import type { Activity, Project } from "../../../prisma/content/kaushal";
-import { PART_INFO, NCERT_BOOKS, totalPeriods } from "../../../prisma/content/kaushal";
+import { PART_INFO, NCERT_BOOKS } from "../../../prisma/content/kaushal";
 
 /** Renders **bold** inside a line of text. */
 export function Rich({ text }: { text: string }) {
@@ -25,7 +25,7 @@ export function ProjectHead({ p }: { p: Project }) {
       <p className="text-sm font-bold text-muted">{part.icon} {part.title} · Class {p.grade} · Project {p.no}</p>
       <h1 className="font-display text-2xl font-extrabold sm:text-3xl"><span aria-hidden>{p.icon}</span> {p.title}</h1>
       <p className="mt-1 text-ink-2">{p.summary}</p>
-      <p className="mt-2 text-xs font-bold text-muted">About {totalPeriods(p)} periods · Links with {p.links}</p>
+      <p className="mt-2 text-xs font-bold text-muted">Links with {p.links}</p>
     </div>
   );
 }

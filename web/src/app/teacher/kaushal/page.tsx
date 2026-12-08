@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { overallPct, progressFor, reportSections, schoolHasKaushal } from "@/lib/kaushal";
 import { bandOf } from "@/lib/kaushalCheck";
 import { Card, Empty, PageHeader, Pill, Progress, btn } from "@/components/ui";
-import { GRADES, PARTS, PART_INFO, SKILLS, SKILL_INFO, projectKey, projectsFor, totalPeriods, NCERT_BOOKS } from "../../../../prisma/content/kaushal";
+import { GRADES, PARTS, PART_INFO, SKILLS, SKILL_INFO, projectKey, projectsFor, NCERT_BOOKS } from "../../../../prisma/content/kaushal";
 
 const tone = (band: string) => (band === "Advanced" || band === "Proficient" ? "good" : band === "Developing" ? "warn" : "bad");
 const day = (d: Date | null) => (d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) : "–");
@@ -80,7 +80,7 @@ export default async function TeacherKaushal({ searchParams }: { searchParams: P
               <Link key={projectKey(p)} href={`/teacher/kaushal/project/${projectKey(p)}`} className="rounded-2xl border border-line p-4 hover:border-brand">
                 <p className="text-xs font-bold text-muted">{PART_INFO[p.part].icon} {PART_INFO[p.part].title}</p>
                 <p className="font-semibold">{p.icon} {p.title}</p>
-                <p className="text-xs text-muted">{p.activities.length} activities · about {totalPeriods(p)} periods</p>
+                <p className="text-xs text-muted">{p.activities.length} activities</p>
               </Link>
             ))}
           </div>

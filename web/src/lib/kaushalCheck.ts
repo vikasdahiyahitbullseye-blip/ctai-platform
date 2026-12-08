@@ -3,28 +3,28 @@
 import type { Field, Project, Skill } from "../../prisma/content/kaushal/types";
 import { SKILLS } from "../../prisma/content/kaushal/types";
 
-export type Step = { id: string; title: string; periods: number; skills: Skill[]; fields: Field[]; extra?: "others" | "time" | "think" };
+export type Step = { id: string; title: string; skills: Skill[]; fields: Field[]; extra?: "others" | "time" | "think" };
 
 /** The logbook steps of a project: each activity, then learning from others, the time log and Think and answer. */
 export function stepsOf(p: Project): Step[] {
-  const acts: Step[] = p.activities.map((a, i) => ({ id: `a${i + 1}`, title: `Activity ${i + 1}: ${a.title}`, periods: a.periods, skills: a.skills, fields: a.fields }));
+  const acts: Step[] = p.activities.map((a, i) => ({ id: `a${i + 1}`, title: `Activity ${i + 1}: ${a.title}`, skills: a.skills, fields: a.fields }));
   return [
     ...acts,
     {
-      id: "others", title: "What did I learn from others?", periods: 2, skills: ["work", "reflect"], extra: "others", fields: [
+      id: "others", title: "What did I learn from others?", skills: ["work", "reflect"], extra: "others", fields: [
         { kind: "text", id: "who", label: "Who did you learn from? (a classmate, an expert, a worker, a family member) Name their work.", min: 4 },
         { kind: "text", id: "what", label: "What did you learn from them, and how did you use it in your project?", min: 12 },
         { kind: "text", id: "respect", label: "What did you notice about the effort and skill of people who do this work every day?", min: 10 },
       ],
     },
     {
-      id: "time", title: "What did I do and how long did it take?", periods: 1, skills: ["plan"], extra: "time", fields: [
+      id: "time", title: "What did I do and how long did it take?", skills: ["plan"], extra: "time", fields: [
         { kind: "table", id: "log", label: "List at least four things you did and the time each took.", cols: ["What I did", "Time taken (minutes)"], rows: 4, num: [1] },
         { kind: "text", id: "faster", label: "Which task took longer than you planned? What would you do differently next time?", min: 10 },
       ],
     },
     {
-      id: "think", title: "Think and answer", periods: 2, skills: ["reflect", "work"], extra: "think",
+      id: "think", title: "Think and answer", skills: ["reflect", "work"], extra: "think",
       fields: p.think.map((q, i) => ({ kind: "text" as const, id: `t${i + 1}`, label: q, min: 10 })),
     },
   ];

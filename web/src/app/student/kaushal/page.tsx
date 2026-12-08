@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { kaushalGrade, progressFor } from "@/lib/kaushal";
 import { chooseKaushalProject } from "@/app/actions/kaushal";
 import { Card, PageHeader, Pill, Progress, btn } from "@/components/ui";
-import { PARTS, PART_INFO, projectKey, projectsFor, totalPeriods, NCERT_BOOKS } from "../../../../prisma/content/kaushal";
+import { PARTS, PART_INFO, projectKey, projectsFor, NCERT_BOOKS } from "../../../../prisma/content/kaushal";
 
 export default async function StudentKaushal() {
   const user = await requireUser("STUDENT");
@@ -33,7 +33,7 @@ export default async function StudentKaushal() {
                   <div key={key} className={`rounded-3xl border-2 bg-surface p-5 shadow-sm ${mine ? "border-brand" : "border-line"}`} data-testid="kaushal-project">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-4xl" aria-hidden>{p.icon}</span>
-                      {mine ? <Pill tone={prog!.complete ? "good" : "brand"}>{prog!.complete ? "✓ Complete" : "My project"}</Pill> : <Pill>About {totalPeriods(p)} periods</Pill>}
+                      {mine ? <Pill tone={prog!.complete ? "good" : "brand"}>{prog!.complete ? "✓ Complete" : "My project"}</Pill> : null}
                     </div>
                     <h3 className="mt-2 font-display text-xl font-extrabold">{p.title}</h3>
                     <p className="mt-1 text-sm text-ink-2">{p.summary}</p>
