@@ -6,12 +6,13 @@ import { OFFICE_PRACTICALS } from "./content/office";
 import { INTERNET_PRACTICALS } from "./content/internet";
 import { CITIZENSHIP_PRACTICALS } from "./content/citizenship";
 import { COMPUTING_PRACTICALS } from "./content/computing";
+import { EMERGING_PRACTICALS } from "./content/emerging";
 
 export * from "./types";
 
 export const PRACTICALS: Practical[] = [
   ...FUNDAMENTALS_PRACTICALS, ...OS_PRACTICALS, ...OFFICE_PRACTICALS,
-  ...INTERNET_PRACTICALS, ...CITIZENSHIP_PRACTICALS, ...COMPUTING_PRACTICALS,
+  ...INTERNET_PRACTICALS, ...CITIZENSHIP_PRACTICALS, ...COMPUTING_PRACTICALS, ...EMERGING_PRACTICALS,
 ];
 
 export const practicalsFor = (unit: string) => PRACTICALS.filter((p) => p.unit === unit);

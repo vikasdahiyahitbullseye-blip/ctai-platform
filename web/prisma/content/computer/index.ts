@@ -1,4 +1,4 @@
-// Computer modules: the catalogue of 6 modules × 6 parts, with lessons and tests where they are written.
+// Computer modules: the catalogue of 7 modules × 6 parts, with lessons and tests where they are written.
 import { MODULES, OUTLINE } from "./catalogue";
 import { F1A, F1B, F2A } from "./fundamentals-1";
 import { F2B, F3A, F3B } from "./fundamentals-2";
@@ -7,6 +7,9 @@ import { X1A, X1B, X2A, X2B, X3A, X3B } from "./office";
 import { I1A, I1B, I2A, I2B, I3A, I3B } from "./internet";
 import { D1A, D1B, D2A, D2B, D3A, D3B } from "./citizenship";
 import { C1A, C1B, C2A, C2B, C3A, C3B } from "./computing";
+import { E1A, E1B } from "./emerging-1";
+import { E2A, E2B } from "./emerging-2";
+import { E3A, E3B } from "./emerging-3";
 import { PLUS } from "./plus";
 import { MODULE_KEYS, PART_KEYS, partLabel, type CompLesson, type CompModule, type CompUnit, type LessonPlus, type ModuleKey, type PartKey, type PicKey } from "./types";
 
@@ -21,6 +24,7 @@ const WRITTEN: Written = {
   internet: { "1A": I1A, "1B": I1B, "2A": I2A, "2B": I2B, "3A": I3A, "3B": I3B },
   citizenship: { "1A": D1A, "1B": D1B, "2A": D2A, "2B": D2B, "3A": D3A, "3B": D3B },
   computing: { "1A": C1A, "1B": C1B, "2A": C2A, "2B": C2B, "3A": C3A, "3B": C3B },
+  emerging: { "1A": E1A, "1B": E1B, "2A": E2A, "2B": E2B, "3A": E3A, "3B": E3B },
 };
 
 /** A lesson with its second edition applied: extra ideas and steps, the new practice set and the quiz. */

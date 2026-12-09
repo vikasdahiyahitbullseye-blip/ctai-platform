@@ -1,10 +1,10 @@
-// Computer modules: six modules, each in six parts (Level 1-A … 3-B). A super-admin grants modules to a school and
+// Computer modules: seven modules, each in six parts (Level 1-A … 3-B). A super-admin grants modules to a school and
 // chooses which part each class studies. Text is original; the topics follow the usual Class 3–8 computer syllabus.
 import type { ScreenKey } from "../../../src/components/ComputerScreens";
 import type { PracticeQ } from "../scratch/practice/types";
 
 export type { PracticeQ };
-export const MODULE_KEYS = ["fundamentals", "os", "office", "internet", "citizenship", "computing"] as const;
+export const MODULE_KEYS = ["fundamentals", "os", "office", "internet", "citizenship", "computing", "emerging"] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 export const PART_KEYS = ["1A", "1B", "2A", "2B", "3A", "3B"] as const;
 export type PartKey = (typeof PART_KEYS)[number];

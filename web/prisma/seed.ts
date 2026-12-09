@@ -193,8 +193,8 @@ async function main() {
   await db.question.updateMany({ data: { authorId: contentUser.id } });
 
   const school = await db.school.create({ data: { name: "Demo Public School", city: "New Delhi", code: "DPS-DEL" } });
-  // Computer modules: the demo school has all six modules on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
-  const computerModules = ["fundamentals", "os", "office", "internet", "citizenship", "computing"];
+  // Computer modules: the demo school has all seven modules on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
+  const computerModules = ["fundamentals", "os", "office", "internet", "citizenship", "computing", "emerging"];
   await db.schoolComputerModule.createMany({ data: computerModules.map((module) => ({ schoolId: school.id, module })) });
   await db.computerClassPlan.createMany({ data: computerModules.flatMap((module) => [3, 4, 5, 6, 7, 8].map((c, i) => ({ schoolId: school.id, classLevel: c, module, part: ["1A", "1B", "2A", "2B", "3A", "3B"][i] }))) });
   // Kaushal Bodh (vocational projects, Classes 6–8) is switched on for the demo school.

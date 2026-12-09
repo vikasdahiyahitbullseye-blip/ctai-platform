@@ -8,6 +8,7 @@ export const MODULES: CompModule[] = [
   { key: "internet", title: "Internet", icon: "🌐", blurb: "Browsers and websites, searching well, email, how we connect, and working in the cloud." },
   { key: "citizenship", title: "Digital citizenship", icon: "🛡️", blurb: "Healthy and safe computer use, cyber safety, cybercrime, privacy and ethics." },
   { key: "computing", title: "Computing and Web", icon: "🧠", blurb: "Algorithms and flowcharts, number systems, HTML and CSS, databases and networks." },
+  { key: "emerging", title: "Emerging technology", icon: "🚀", blurb: "Smart devices and robots, artificial intelligence, the Internet of Things, AR and VR, 3D printing, drones, big data, blockchain and generative AI." },
 ];
 
 type Outline = { title: string; summary: string; topics: string[] };
@@ -60,5 +61,13 @@ export const OUTLINE: Record<ModuleKey, Record<PartKey, Outline>> = {
     "2B": { title: "Web pages with HTML", summary: "Tags, document structure, headings, paragraphs, lists, links and images.", topics: ["HTML document", "Basic tags", "Lists and tables", "Links and images"] },
     "3A": { title: "CSS and databases", summary: "Styling pages with CSS, and storing data in tables, fields and records.", topics: ["CSS properties", "Database and DBMS", "Tables, fields, records", "Queries, forms, reports"] },
     "3B": { title: "Networks and apps", summary: "Networks, devices, topologies and protocols, and how apps are made.", topics: ["Types of networks", "Network devices", "Topologies and protocols", "App development"] },
+  },
+  emerging: {
+    "1A": { title: "Smart machines around us", summary: "Smart devices, robots that help people, and talking to voice assistants safely.", topics: ["What makes a device smart", "Robots at home, in factories and in space", "Voice assistants", "Using smart machines safely"] },
+    "1B": { title: "Robots and sensors", summary: "How robots sense the world, how sensors, controller and motors work together, and programming a robot.", topics: ["Sensors", "Sense, think, act", "Controller and actuators", "Programming a robot with Repeat"] },
+    "2A": { title: "Artificial intelligence", summary: "What AI is, how machines learn from examples, and using AI carefully.", topics: ["What AI is", "Learning from examples", "AI in everyday life", "Mistakes and bias"] },
+    "2B": { title: "Internet of Things", summary: "Things that connect to the internet, smart homes, farms and cities, and keeping IoT safe.", topics: ["What IoT is", "Smart homes, farms and cities", "Data from sensors", "IoT security"] },
+    "3A": { title: "New ways to see and make", summary: "Augmented and virtual reality, 3D printing, and drones.", topics: ["AR, VR and MR", "3D printing", "Drones and their uses", "Flying drones safely and legally"] },
+    "3B": { title: "Data, trust and generative AI", summary: "Cloud computing and big data, blockchain, and using generative AI responsibly.", topics: ["Cloud computing and big data", "Data science", "Blockchain", "Generative AI and deepfakes"] },
   },
 };

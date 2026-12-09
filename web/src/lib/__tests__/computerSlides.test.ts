@@ -35,7 +35,7 @@ describe("Computer module slide decks", () => {
     }
   });
 
-  it("builds a deck for all 36 units", async () => {
+  it("builds a deck for all 42 units", async () => {
     for (const u of UNITS) {
       const { buffer, name } = await buildComputerDeck(unitKey(u));
       expect(name).toBe(deckFileName(u));

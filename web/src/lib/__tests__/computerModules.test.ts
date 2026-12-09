@@ -15,14 +15,14 @@ function wellFormed(q: PracticeQ, where: string) {
 }
 
 describe("Computer modules catalogue", () => {
-  it("has 6 modules × 6 parts, each with an outline", () => {
+  it("has 7 modules × 6 parts, each with an outline", () => {
     expect(MODULES.map((m) => m.key)).toEqual([...MODULE_KEYS]);
-    expect(UNITS.length).toBe(36);
+    expect(UNITS.length).toBe(42);
     for (const u of UNITS) {
       expect(u.title && u.summary, unitKey(u)).toBeTruthy();
       expect(u.topics.length, unitKey(u)).toBeGreaterThanOrEqual(3);
     }
-    expect(new Set(UNITS.map(unitKey)).size).toBe(36);
+    expect(new Set(UNITS.map(unitKey)).size).toBe(42);
     expect(unitByKey("fundamentals-1A")?.title).toBe("Meet the computer");
     expect(unitByKey("nope-1A")).toBeNull();
   });
@@ -34,12 +34,12 @@ describe("Computer modules catalogue", () => {
   it("every unit is written and has full lessons, practice and a different unit test", () => {
     const written = UNITS.filter((u) => u.lessons.length);
     expect(written.length).toBe(UNITS.length);
-    expect(written.length).toBe(36);
+    expect(written.length).toBe(42);
     for (const u of written) {
       const where = unitKey(u);
       expect(u.lessons.length, where).toBeGreaterThanOrEqual(3);
-      // Second edition (in PLUS): 15 practice + a 10-question one-at-a-time test per lesson; otherwise the first edition's 8.
-      const second = !!PLUS[u.module]?.[u.part];
+      // Second edition (in PLUS, or written in that shape): 15 practice + a 10-question one-at-a-time test per lesson; otherwise the first edition's 8.
+      const second = !!PLUS[u.module]?.[u.part] || u.lessons.every((l) => l.quiz);
       const perLesson = second ? 15 : 8;
       const practiceTexts = new Set<string>();
       u.lessons.forEach((l, i) => {
