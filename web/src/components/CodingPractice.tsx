@@ -5,12 +5,14 @@ import { useState, useTransition } from "react";
 import type { PublicQ, CheckedQ } from "@/lib/codingPractice";
 import { checkCodingPractice } from "@/app/actions/codingPractice";
 import { ScratchBlocks } from "./ScratchBlocks";
+import { PyCode } from "./python/CodeEditor";
+import { rich } from "./rich";
 import { btn } from "./ui";
 
 type Result = { checked: CheckedQ[]; score: number; total: number; best: number; xp: number; saved: boolean };
 
 /** `check` replaces the Coding Lab grader (used by the Computer modules, with their own server action). */
-export function CodingPractice({ cls, n, questions, best, check: checkWith }: { cls?: number; n?: number; questions: PublicQ[]; best?: { best: number; total: number; tries: number } | null; check?: (answers: (string | null)[]) => Promise<Result> }) {
+export function CodingPractice({ cls, n, questions, best, check: checkWith, codeKind = "scratch" }: { cls?: number; n?: number; questions: PublicQ[]; codeKind?: "scratch" | "python"; best?: { best: number; total: number; tries: number } | null; check?: (answers: (string | null)[]) => Promise<Result> }) {
   const [answers, setAnswers] = useState<(string | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,8 +38,8 @@ export function CodingPractice({ cls, n, questions, best, check: checkWith }: { 
           const tone = r ? (r.correct ? "border-good bg-good-soft" : "border-bad bg-bad-soft") : "border-line";
           return (
             <li key={q.i} className={`space-y-3 rounded-2xl border-2 p-4 ${tone}`} data-testid="practice-q">
-              <div className="font-semibold"><span className="text-muted">{q.i + 1}. </span>{q.q}</div>
-              {q.code && <ScratchBlocks code={q.code} />}
+              <div className="font-semibold"><span className="text-muted">{q.i + 1}. </span>{codeKind === "python" ? rich(q.q) : q.q}</div>
+              {q.code && (codeKind === "python" ? <PyCode code={q.code} /> : <ScratchBlocks code={q.code} />)}
               {q.type === "num" ? (
                 <input inputMode="decimal" aria-label={`Answer to question ${q.i + 1}`} value={answers[q.i] ?? ""} disabled={!!result}
                   onChange={(e) => set(q.i, e.target.value)} maxLength={20} placeholder="Type a number"

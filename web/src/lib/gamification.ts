@@ -11,6 +11,7 @@ export const XP = {
   PUZZLE_SOLVED: 25,
   KAUSHAL_STEP: 15,
   KAUSHAL_PROJECT: 100,
+  PYTHON_EXERCISE: 30,
 } as const;
 
 const RANKS = ["Explorer", "Thinker", "Solver", "Strategist", "Innovator", "Mastermind", "Visionary"];

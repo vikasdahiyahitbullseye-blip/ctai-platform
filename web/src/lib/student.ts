@@ -1,3 +1,4 @@
+import { levelFor } from "./pythonCourse";
 import { redirect } from "next/navigation";
 import { prisma } from "./db";
 import { courseFor } from "./scratchCourse";
@@ -72,4 +73,15 @@ export async function requireOwnCodingClass(userId: string, cls: number) {
   if (own !== null && own !== cls) {
     redirect(`/student/coding/learn/${own}`);
   }
+}
+
+/** The Python Lab level (by class: 6, 7 or 8) a student studies, or null for other classes and students with no class. */
+export async function studentPythonClass(userId: string) {
+  return levelFor((await studentSection(userId))?.classLevel)?.cls ?? null;
+}
+
+/** Sends a student who opens another class's Python Lab chapter back to the Python Lab home. */
+export async function requireOwnPythonClass(userId: string, cls: number) {
+  const own = await studentPythonClass(userId);
+  if (own !== cls) redirect(own ? `/student/python/${own}` : "/student/python");
 }

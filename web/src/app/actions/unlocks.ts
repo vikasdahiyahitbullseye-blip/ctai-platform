@@ -22,12 +22,14 @@ function refresh() {
   revalidatePath("/teacher/projects", "layout");
   revalidatePath("/student/coding/learn", "layout");
   revalidatePath("/student/projects", "layout");
+  revalidatePath("/teacher/python", "layout");
+  revalidatePath("/student/python", "layout");
 }
 
 /** Switches a section between "open all the time" and "only what a teacher opens". */
 export async function setAlwaysOpen(sectionId: string, kind: UnlockKind, on: boolean) {
   await manageable(sectionId);
-  await prisma.classSection.update({ where: { id: sectionId }, data: kind === "CODING_TEST" ? { testsAlwaysOpen: on } : { projectsAlwaysOpen: on } });
+  await prisma.classSection.update({ where: { id: sectionId }, data: kind === "PROJECT" ? { projectsAlwaysOpen: on } : { testsAlwaysOpen: on } });
   refresh();
 }
 

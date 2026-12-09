@@ -94,6 +94,9 @@ model User {
   codingMarked       CodingProject[]          @relation("codingMarker")
   codingPractice     CodingPracticeResult[]
   codingTests        CodingTestAttempt[]
+  pythonPractice     PythonPracticeResult[]
+  pythonTests        PythonTestAttempt[]
+  pythonExercises    PythonExerciseResult[]
   computerPractice   ComputerPracticeResult[]
   computerTests      ComputerTestAttempt[]
   computerQuizzes    ComputerQuizResult[]
@@ -708,8 +711,63 @@ model CodingTestAttempt {
   @@index([userId, classLevel, chapter])
 }
 
+/** Python Lab (Classes 6–8): best practice score per chapter, like CodingPracticeResult. */
+model PythonPracticeResult {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classLevel Int
+  chapter    Int
+  total      Int
+  best       Int
+  last       Int
+  tries      Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, classLevel, chapter])
+}
+
+/** Python Lab chapter test attempts, like CodingTestAttempt. */
+model PythonTestAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classLevel  Int
+  chapter     Int
+  answers     String    @default("[]")
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  score       Int?
+  total       Int
+  late        Boolean   @default(false)
+
+  @@index([userId, classLevel, chapter])
+}
+
+/** A student's latest program for one Python Lab exercise. The program is checked in the browser (it runs there);
+ *  `passed` is how many of the exercise's tests it passed, and solvedAt is set the first time it passed them all. */
+model PythonExerciseResult {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classLevel Int
+  chapter    Int
+  exercise   Int
+  code       String
+  passed     Int
+  total      Int
+  tries      Int       @default(1)
+  solvedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([userId, classLevel, chapter, exercise])
+}
+
 /**
- * Something a teacher has opened for one section: a Coding Lab chapter test (kind CODING_TEST, ref "cls.n")
+ * Something a teacher has opened for one section: a Coding Lab chapter test (kind CODING_TEST, ref "cls.n"),
+ * a Python Lab chapter test (kind PYTHON_TEST, ref "cls.n")
  * or a project kit (kind PROJECT, ref = kit id). Removing the row closes it again.
  */
 model SectionUnlock {

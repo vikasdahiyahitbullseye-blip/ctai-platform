@@ -53,3 +53,6 @@ storage/
 /public/scratch-editor/*
 !/public/scratch-editor/index.html
 !/public/scratch-editor/bridge.js
+
+# Pyodide (Python in the browser), downloaded by scripts/fetch-pyodide.mjs
+/public/pyodide/

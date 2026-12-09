@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { studentSection } from "@/lib/student";
+import { studentPythonClass, studentSection } from "@/lib/student";
+import { levelFor } from "@/lib/pythonCourse";
 import { STATUS_LABEL } from "@/lib/coding";
 import { courseFor } from "@/lib/scratchCourse";
 import { createProject, startExercise } from "@/app/actions/coding";
@@ -19,6 +20,7 @@ export default async function CodingLab() {
     prisma.codingProject.findMany({ where: { ownerId: user.id, exerciseId: null }, orderBy: { updatedAt: "desc" } }),
   ]);
   const course = courseFor(section?.classLevel) ?? courseFor(3)!;
+  const pyLevel = levelFor(await studentPythonClass(user.id));
   return (
     <div className="space-y-6">
       <PageHeader title="💻 Coding Lab" subtitle="Build programs with blocks: drag blocks together, press the green flag to run them, and save your work here. Your teacher's exercises are first." />
@@ -27,6 +29,13 @@ export default async function CodingLab() {
         <span className="flex-1"><span className="block font-extrabold">Coding lessons · Class {course.cls}</span><span className="text-sm text-ink-2">{course.chapters.length} chapters — {course.theme}. Learn the idea, see the blocks, then try it.</span></span>
         <span className="font-bold text-brand">Open →</span>
       </Link>
+      {pyLevel && (
+        <Link href={`/student/python/${pyLevel.cls}`} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-good/40 bg-good/5 p-4 hover:border-good" data-testid="coding-python">
+          <span className="text-3xl">🐍</span>
+          <span className="flex-1"><span className="block font-extrabold">Python Lab · Level {pyLevel.level}</span><span className="text-sm text-ink-2">{pyLevel.title}: write real Python programs and let Python check them.</span></span>
+          <span className="font-bold text-good">Open →</span>
+        </Link>
+      )}
       <Card title="Exercises from your teacher">
         {exercises.length === 0 ? <Empty>No coding exercises yet.</Empty> : (
           <ul className="grid gap-3 md:grid-cols-2">

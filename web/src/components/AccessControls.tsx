@@ -4,6 +4,7 @@ import type { UnlockKind } from "@/lib/unlocks";
 
 const WORD: Record<UnlockKind, { all: string; each: string }> = {
   CODING_TEST: { all: "All tests open all the time", each: "I open each test" },
+  PYTHON_TEST: { all: "All tests open all the time", each: "I open each test" },
   PROJECT: { all: "All projects open all the time", each: "I open each project" },
 };
 

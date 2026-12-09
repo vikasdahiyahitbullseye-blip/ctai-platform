@@ -5,13 +5,15 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import type { PublicQ } from "@/lib/codingPractice";
 import { saveTestAnswers, submitCodingTest } from "@/app/actions/codingTest";
 import { ScratchBlocks } from "./ScratchBlocks";
+import { PyCode } from "./python/CodeEditor";
+import { rich } from "./rich";
 import { btn } from "./ui";
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
 /** `save` and `submit` replace the Coding Lab test actions (the Computer modules pass their own). */
-export function CodingTest({ id, questions, deadline, initial, save = saveTestAnswers, submit = submitCodingTest }: {
-  id: string; questions: PublicQ[]; deadline: number; initial: (string | null)[];
+export function CodingTest({ id, questions, deadline, initial, save = saveTestAnswers, submit = submitCodingTest, codeKind = "scratch" }: {
+  codeKind?: "scratch" | "python"; id: string; questions: PublicQ[]; deadline: number; initial: (string | null)[];
   save?: (id: string, answers: (string | null)[]) => Promise<{ ok: boolean }>; submit?: (id: string, answers: (string | null)[]) => Promise<void>;
 }) {
   const [answers, setAnswers] = useState<(string | null)[]>(initial);
@@ -63,8 +65,8 @@ export function CodingTest({ id, questions, deadline, initial, save = saveTestAn
       <ol className="space-y-5">
         {questions.map((q) => (
           <li key={q.i} className="space-y-3 rounded-2xl border-2 border-line p-4" data-testid="test-q">
-            <div className="font-semibold"><span className="text-muted">{q.i + 1}. </span>{q.q}</div>
-            {q.code && <ScratchBlocks code={q.code} />}
+            <div className="font-semibold"><span className="text-muted">{q.i + 1}. </span>{codeKind === "python" ? rich(q.q) : q.q}</div>
+            {q.code && (codeKind === "python" ? <PyCode code={q.code} /> : <ScratchBlocks code={q.code} />)}
             {q.type === "num" ? (
               <input inputMode="decimal" aria-label={`Answer to question ${q.i + 1}`} value={answers[q.i] ?? ""} onChange={(e) => set(q.i, e.target.value)}
                 maxLength={20} placeholder="Type a number" className="w-40 rounded-xl border border-line bg-surface px-3 py-2" />

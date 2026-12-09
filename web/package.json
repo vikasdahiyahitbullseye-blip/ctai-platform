@@ -11,8 +11,8 @@
     "seed": "tsx prisma/seed.ts",
     "db:setup": "prisma db push --accept-data-loss && tsx prisma/seed.ts",
     "bank:check": "tsx scripts/audit-bank.ts && tsx scripts/verify-v3.ts && tsx scripts/verify-kinds.ts && tsx scripts/bank-coverage.ts",
-    "postinstall": "prisma generate && node scripts/fetch-scratch-editor.mjs",
-    "prebuild": "prisma generate && node scripts/fetch-scratch-editor.mjs"
+    "postinstall": "prisma generate && node scripts/fetch-scratch-editor.mjs && node scripts/fetch-pyodide.mjs",
+    "prebuild": "prisma generate && node scripts/fetch-scratch-editor.mjs && node scripts/fetch-pyodide.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

@@ -18,6 +18,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         { href: "/teacher/assignments", label: "Homework" },
         { href: "/teacher/projects", label: "Projects" },
         { href: "/teacher/coding", label: "Coding Lab" },
+        { href: "/teacher/python", label: "Python Lab" },
         ...((await schoolHasComputer(user.schoolId)) ? [{ href: "/teacher/computer", label: "Computer" }] : []),
         ...((await schoolHasKaushal(user.schoolId)) ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh" }] : []),
         { href: "/teacher/curriculum", label: "Curriculum map" },
