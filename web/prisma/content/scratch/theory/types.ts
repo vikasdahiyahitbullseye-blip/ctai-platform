@@ -1,5 +1,5 @@
-// "Theory" of a Coding Lab chapter: the concept explained in more depth, then how to build it in the Scratch 3 editor
-// of the Coding Lab, step by step. Block scripts use the scratchblocks text syntax (drawn as real blocks) and are
+// "Theory" of a Scratch Lab chapter: the concept explained in more depth, then how to build it in the Scratch 3 editor
+// of the Scratch Lab, step by step. Block scripts use the scratchblocks text syntax (drawn as real blocks) and are
 // checked against Scratch 3 in src/lib/__tests__/scratchCourse.test.ts.
 export type ScratchTheory = {
   /** Understand the idea: short sections, each with paragraphs (markdown **bold** / *italic*) and an optional script. */

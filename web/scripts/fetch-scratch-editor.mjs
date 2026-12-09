@@ -23,5 +23,5 @@ try {
   writeFileSync(marker, new Date().toISOString());
   console.log(`Scratch editor ${VERSION} installed in public/scratch-editor/ (${n} files).`);
 } catch (e) {
-  console.warn(`Could not download the Scratch editor (${e.message}). The Coding Lab will not work until "node scripts/fetch-scratch-editor.mjs" succeeds.`);
+  console.warn(`Could not download the Scratch editor (${e.message}). The Scratch Lab will not work until "node scripts/fetch-scratch-editor.mjs" succeeds.`);
 }

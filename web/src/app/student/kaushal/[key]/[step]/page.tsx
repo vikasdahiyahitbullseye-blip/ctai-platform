@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { schoolHasLab } from "@/lib/labs";
 import { parseData, studentProject } from "@/lib/kaushal";
 import { checkStep, publicField, stepsOf } from "@/lib/kaushalCheck";
 import { Pill } from "@/components/ui";
@@ -38,7 +39,7 @@ export default async function StudentKaushalStep({ params }: { params: Promise<{
         <div className="mt-4">{activity ? <ActivityInfo a={activity} /> : <p className="text-ink-2">{EXTRA[s.id]}</p>}</div>
       </div>
       <h2 className="font-display text-xl font-extrabold">📒 My logbook</h2>
-      <StepForm project={key} step={step} fields={s.fields.map(publicField)} initial={data} initialResults={entry ? checkStep(s, data).results : null} next={next} />
+      <StepForm project={key} step={step} fields={s.fields.map(publicField)} initial={data} initialResults={entry ? checkStep(s, data).results : null} next={next} scratchLab={await schoolHasLab(user.schoolId, "scratch")} />
     </div>
   );
 }

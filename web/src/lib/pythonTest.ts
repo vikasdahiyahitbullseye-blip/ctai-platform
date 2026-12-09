@@ -1,4 +1,4 @@
-// Python Lab chapter tests: the same timing and marking rules as the Coding Lab tests (src/lib/codingTest.ts).
+// Python Lab chapter tests: the same timing and marking rules as the Scratch Lab tests (src/lib/codingTest.ts).
 import type { PrismaClient, PythonTestAttempt } from "@prisma/client";
 import { pyChapterFor } from "./pythonCourse";
 import { gradeList } from "./codingPractice";

@@ -1,4 +1,4 @@
-// Coding Lab chapter tests: timing and marking of attempts (prisma/content/scratch/tests).
+// Scratch Lab chapter tests: timing and marking of attempts (prisma/content/scratch/tests).
 import type { CodingTestAttempt, PrismaClient } from "@prisma/client";
 import { testFor, TEST_MINUTES } from "../../prisma/content/scratch/tests";
 import { gradeList, publicOf } from "./codingPractice";

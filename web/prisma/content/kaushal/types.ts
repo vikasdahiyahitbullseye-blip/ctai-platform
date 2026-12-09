@@ -33,7 +33,7 @@ export const SKILL_INFO: Record<Skill, string> = {
  * - table: at least `rows` complete rows (every cell filled; `num` columns must hold numbers);
  * - checklist: every item ticked;
  * - photo: a photo uploaded;
- * - tool: the in-platform tool reports it is done (AI trainer, circuit simulator, advert maker, Coding Lab project).
+ * - tool: the in-platform tool reports it is done (AI trainer, circuit simulator, advert maker, Scratch Lab project).
  */
 export type Field =
   | { kind: "text"; id: string; label: string; min?: number; hint?: string }

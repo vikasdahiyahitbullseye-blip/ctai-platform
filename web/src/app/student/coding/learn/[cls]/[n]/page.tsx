@@ -1,4 +1,4 @@
-// One Coding Lab lesson for students, with a button that opens a new program for the chapter's task.
+// One Scratch Lab lesson for students, with a button that opens a new program for the chapter's task.
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -50,7 +50,7 @@ export default async function StudentChapter({ params }: { params: Promise<{ cls
       actions={
       <form action={createProject}>
         <input type="hidden" name="title" value={`Ch ${chapter.n}: ${chapter.title}`.slice(0, 80)} />
-        <button className={btn.primary} data-testid="chapter-try">💻 Try it in the Coding Lab</button>
+        <button className={btn.primary} data-testid="chapter-try">💻 Try it in the Scratch Lab</button>
       </form>} />
   );
 }

@@ -1,4 +1,4 @@
-// One chapter of the Coding Lab course: theory, example blocks, activity, task, words and a quick check.
+// One chapter of the Scratch Lab course: theory, example blocks, activity, task, words and a quick check.
 // Shared by the student and teacher pages; `actions` holds the role-specific buttons.
 import React from "react";
 import Link from "next/link";
@@ -52,7 +52,7 @@ export function CodingChapter({ course, chapter, prev, next, base, actions, prac
         <Card title="👩‍🏫 Guided activity"><p>{ch.guided}</p></Card>
         <Card title="🎯 Your task"><p className="font-semibold">{ch.task}</p></Card>
       </div>
-      <Card title="💻 Try it in the Coding Lab">
+      <Card title="💻 Try it in the Scratch Lab">
         <ol className="list-decimal space-y-1 pl-5">{ch.tryIt.map((t, i) => <li key={i}>{rich(t)}</li>)}</ol>
       </Card>
       <Card title="✅ Quick check">

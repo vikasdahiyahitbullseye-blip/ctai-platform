@@ -8,6 +8,7 @@ import { SideNav, BottomNav } from "@/components/StudentNav";
 import { logout } from "@/app/actions/auth";
 import { schoolHasComputer } from "@/lib/computer";
 import { kaushalOpenFor } from "@/lib/kaushal";
+import { schoolLabs } from "@/lib/labs";
 import { studentPythonClass } from "@/lib/student";
 
 export default async function StudentLayout({ children }: { children: React.ReactNode }) {
@@ -16,7 +17,9 @@ export default async function StudentLayout({ children }: { children: React.Reac
   const avatar = parseAvatar(user.avatar);
   const computer = await schoolHasComputer(user.schoolId);
   const kaushal = await kaushalOpenFor(user);
-  const python = (await studentPythonClass(user.id)) !== null;
+  const labs = await schoolLabs(user.schoolId);
+  const scratch = labs.scratch;
+  const python = labs.python && (await studentPythonClass(user.id)) !== null;
   return (
     <div className="kid">
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -27,7 +30,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white" aria-hidden>◎</span> Think Quest
           </Link>
           {/* The menu scrolls on short screens so the profile and Sign out always stay visible. */}
-          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1"><SideNav computer={computer} kaushal={kaushal} python={python} /></div>
+          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1"><SideNav computer={computer} kaushal={kaushal} python={python} scratch={scratch} /></div>
           <div className="mt-3 shrink-0 rounded-2xl bg-surface-2 p-3">
             <Link href="/student/me" className="flex items-center gap-3">
               <AvatarBadge avatar={avatar} size={44} ring={false} />
@@ -51,7 +54,7 @@ export default async function StudentLayout({ children }: { children: React.Reac
           <main>{children}</main>
         </div>
       </div>
-      <BottomNav computer={computer} kaushal={kaushal} python={python} />
+      <BottomNav computer={computer} kaushal={kaushal} python={python} scratch={scratch} />
     </div>
   );
 }

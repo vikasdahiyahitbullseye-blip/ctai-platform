@@ -1,5 +1,5 @@
 "use client";
-// A Coding Lab chapter's practice questions: answer them all, then check. The server marks the answers and returns
+// A Scratch Lab chapter's practice questions: answer them all, then check. The server marks the answers and returns
 // the right answer and the explanation for each question; nothing about the answers is in the page before that.
 import { useState, useTransition } from "react";
 import type { PublicQ, CheckedQ } from "@/lib/codingPractice";
@@ -11,7 +11,7 @@ import { btn } from "./ui";
 
 type Result = { checked: CheckedQ[]; score: number; total: number; best: number; xp: number; saved: boolean };
 
-/** `check` replaces the Coding Lab grader (used by the Computer modules, with their own server action). */
+/** `check` replaces the Scratch Lab grader (used by the Computer modules, with their own server action). */
 export function CodingPractice({ cls, n, questions, best, check: checkWith, codeKind = "scratch" }: { cls?: number; n?: number; questions: PublicQ[]; codeKind?: "scratch" | "python"; best?: { best: number; total: number; tries: number } | null; check?: (answers: (string | null)[]) => Promise<Result> }) {
   const [answers, setAnswers] = useState<(string | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);

@@ -18,7 +18,7 @@ export const T3: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Write your algorithm on paper first: number each step (1, 2, 3…). Read it aloud and check that a friend could follow it without asking anything." },
-      { text: "Click **💻 Try it in the Coding Lab** at the top of this lesson. A new project opens with the Scratch Cat on the stage." },
+      { text: "Click **💻 Try it in the Scratch Lab** at the top of this lesson. A new project opens with the Scratch Cat on the stage." },
       { text: "On the left, click the yellow **Events** circle. Drag **when green flag clicked** into the big empty coding area in the middle." },
       { text: "Click the purple **Looks** circle. Drag **say [Hello!] for (2) seconds** and drop it just under the hat block so it **snaps** on (you will see a grey shadow where it will go)." },
       { text: "Click inside the white box of the say block and type your first step. Add one say block for each step of your algorithm.", blocks: "when flag clicked\nsay [Step 1: Pick up the brush] for (2) seconds\nsay [Step 2: Put toothpaste on it] for (2) seconds" },
@@ -46,7 +46,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nsay [Hello! I am the Scratch Cat.] for (2) seconds", caption: "The cat's first script: the green flag makes it say hello." },
     ],
     steps: [
-      { text: "Click **💻 Try it in the Coding Lab**. The Scratch editor opens inside the lesson. Click **⛶ Full screen** if you want more room." },
+      { text: "Click **💻 Try it in the Scratch Lab**. The Scratch editor opens inside the lesson. Click **⛶ Full screen** if you want more room." },
       { text: "Find the **stage** at the top right. The Scratch Cat is the sprite standing on it." },
       { text: "Look below the stage: the **sprite list** shows a picture of every sprite. The cat is selected (it has a blue border)." },
       { text: "Find the **block palette** on the far left: coloured circles (Motion, Looks, Sound, Events…) and the blocks of the chosen colour." },
@@ -73,7 +73,7 @@ export const T3: Record<number, ScratchTheory> = {
       ] },
     ],
     steps: [
-      { text: "Open the Coding Lab with **💻 Try it in the Coding Lab**." },
+      { text: "Open the Scratch Lab with **💻 Try it in the Scratch Lab**." },
       { text: "Point to each part and say its name: stage, green flag, stop sign, sprite list, backdrop panel, block palette, coding area." },
       { text: "Click each coloured circle in the palette (Motion, Looks, Sound, Events, Control…). Watch the list of blocks jump to that colour." },
       { text: "Click the **Costumes** tab at the top. The cat has two costumes. Click the **Code** tab to come back." },
@@ -104,7 +104,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when this sprite clicked\nchange size by (10)", caption: "Each click makes the sprite 10 bigger." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Move the mouse over the **Choose a Sprite** button (bottom right of the sprite list) and click the magnifying glass." },
+      { text: "Open the Scratch Lab. Move the mouse over the **Choose a Sprite** button (bottom right of the sprite list) and click the magnifying glass." },
       { text: "Pick a sprite from the library, for example **Dog1**. It appears on the stage and in the sprite list." },
       { text: "Drag the sprite on the stage to a new place. Watch the **x** and **y** numbers change." },
       { text: "Type **60** in the **Size** box to make it smaller. Type a new name in the **Sprite** box, for example *Bruno*." },
@@ -134,7 +134,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ngo to x: (0) y: (0)\npoint in direction (90)\nmove (100) steps\nturn right (90) degrees\nmove (100) steps", caption: "Start in the middle facing right, walk, turn a corner, walk again." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the blue **Motion** circle." },
+      { text: "Open the Scratch Lab. Click the blue **Motion** circle." },
       { text: "Drag **when green flag clicked** (Events) into the coding area. Under it, snap **go to x: (0) y: (0)** and **point in direction (90)** so the sprite always starts the same way." },
       { text: "Snap **move (10) steps** under them and change 10 to **100**: click the white oval and type the new number." },
       { text: "Snap **turn right (15) degrees** and change 15 to **90**. Then add another **move (100) steps**.", blocks: "when flag clicked\ngo to x: (0) y: (0)\npoint in direction (90)\nmove (100) steps\nturn right (90) degrees\nmove (100) steps" },
@@ -166,7 +166,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nsay [Hi! I am Cat.] for (2) seconds\nnext costume\nthink [What shall I do now?] for (2) seconds", caption: "Talk, change costume, then think." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the **Costumes** tab and look at the cat's two costumes. Go back to the **Code** tab." },
+      { text: "Open the Scratch Lab. Click the **Costumes** tab and look at the cat's two costumes. Go back to the **Code** tab." },
       { text: "Click the purple **Looks** circle. Build: **when green flag clicked**, then **say [Hello!] for (2) seconds**. Type your own words." },
       { text: "Add **next costume**, then **think [Hmm...] for (2) seconds**." },
       { text: "Add a second sprite (for example **Dog1**). For it, build a script that waits **2 seconds** and then answers, so the two talk in turn.", blocks: "when flag clicked\nwait (2) seconds\nsay [Hi Cat! Nice to meet you.] for (2) seconds" },
@@ -198,7 +198,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when this sprite clicked\nsay [Ouch!] for (1) seconds\n\nwhen [right arrow v] key pressed\nmove (10) steps", caption: "Two scripts, two events." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the yellow **Events** circle and look at the hat blocks." },
+      { text: "Open the Scratch Lab. Click the yellow **Events** circle and look at the hat blocks." },
       { text: "Drag **when this sprite clicked** into the coding area and snap **say [Ouch!] for (1) seconds** under it." },
       { text: "Drag **when [space v] key pressed** to an empty space. Click the drop-down and choose **right arrow**. Snap **move (10) steps** under it." },
       { text: "Make a second key script for the **left arrow** with **move (-10) steps**.", blocks: "when [left arrow v] key pressed\nmove (-10) steps" },
@@ -227,7 +227,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ngo to x: (-150) y: (0)\nglide (2) secs to x: (0) y: (0)\nsay [Hello, everyone!] for (2) seconds\nplay sound [Meow v] until done", caption: "Walk in, greet, then meow." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build the script above: **go to**, **glide**, **say** and **play sound**." },
+      { text: "Open the Scratch Lab. Build the script above: **go to**, **glide**, **say** and **play sound**." },
       { text: "Before running, say your prediction aloud: where does the cat start, what does it say, when does it meow?" },
       { text: "Click the green flag and check your prediction." },
       { text: "Now change the order: drag **play sound [Meow v] until done** to just under the hat block. Blocks below a dragged block move with it, so drag carefully and put the others back.", blocks: "when flag clicked\nplay sound [Meow v] until done\ngo to x: (-150) y: (0)\nglide (2) secs to x: (0) y: (0)\nsay [Hello, everyone!] for (2) seconds" },
@@ -255,7 +255,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when this sprite clicked\nplay sound [Meow v] until done\nmove (20) steps\nset volume to (50) %\nstart sound [Meow v]", caption: "One sound that waits, then a softer one that does not." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the **Sounds** tab: the cat already has **Meow**. Click the **Choose a Sound** button (bottom left) to add one more, for example **Hello** or **Clapping**." },
+      { text: "Open the Scratch Lab. Click the **Sounds** tab: the cat already has **Meow**. Click the **Choose a Sound** button (bottom left) to add one more, for example **Hello** or **Clapping**." },
       { text: "Go back to the **Code** tab and click the pink **Sound** circle. Your new sound is in the drop-down of the sound blocks." },
       { text: "Build: **when this sprite clicked**, **play sound [Meow v] until done**, **move (20) steps**." },
       { text: "Add **set volume to (50) %** and **start sound [Meow v]**. Click the sprite to hear the difference." },
@@ -285,7 +285,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nswitch backdrop to [Blue Sky v]\nsay [Good morning!] for (2) seconds\nswitch backdrop to [Stars v]\nsay [Good night!] for (2) seconds", caption: "A day-and-night scene." },
     ],
     steps: [
-      { text: "Open the Coding Lab. At the far right of the sprite list, move over the **Choose a Backdrop** button and click the magnifying glass." },
+      { text: "Open the Scratch Lab. At the far right of the sprite list, move over the **Choose a Backdrop** button and click the magnifying glass." },
       { text: "Choose **Blue Sky**. Do it again and choose **Stars**. Click the **Stage** panel and the **Backdrops** tab to see both." },
       { text: "Click the cat sprite again. In **Looks**, find **switch backdrop to [ v]**." },
       { text: "Build the day-and-night script above. Choose the backdrop names from the drop-downs." },
@@ -313,7 +313,7 @@ export const T3: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nrepeat (10)\nnext costume\nmove (10) steps\nwait (0.2) seconds\nend", caption: "Ten small steps, changing costume each time." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Check the cat's costumes in the **Costumes** tab (costume1 and costume2)." },
+      { text: "Open the Scratch Lab. Check the cat's costumes in the **Costumes** tab (costume1 and costume2)." },
       { text: "In the **Code** tab, click the orange **Control** circle. Drag **repeat (10)** under **when green flag clicked**. It is shaped like a **C**: blocks go inside its mouth." },
       { text: "Drop **next costume**, **move (10) steps** and **wait (1) seconds** inside the repeat. Change the wait to **0.2**." },
       { text: "Click the green flag. Try waits of 0.1 and 0.5. Which looks most like walking?" },
@@ -342,7 +342,7 @@ export const T3: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Draw your storyboard: three boxes for beginning, middle and end. Write who speaks and what they say." },
-      { text: "Open the Coding Lab. Add your sprites and backdrops (**Choose a Sprite**, **Choose a Backdrop**)." },
+      { text: "Open the Scratch Lab. Add your sprites and backdrops (**Choose a Sprite**, **Choose a Backdrop**)." },
       { text: "For the first character, build the green-flag script with the first backdrop and its lines." },
       { text: "For the second character, use **wait** blocks so it answers after the first character finishes.", blocks: "when flag clicked\nwait (2) seconds\nsay [Yes! I love the park!] for (2) seconds" },
       { text: "Add movement (glide), a sound and the backdrop changes for the middle and the end." },

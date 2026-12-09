@@ -261,12 +261,12 @@ export const G6: Project[] = [
     links: "Mathematics, Art Education, Physical Education",
     intro: [
       "Every game has **players**, **rules**, a **goal** and **challenges**. Video games add characters (sprites), a background, sound and movement.",
-      "In this project you will think like a game designer: study games you play, make a model of one, try online games, and then build an animated card and your own game in **Scratch**, using the platform's Coding Lab.",
+      "In this project you will think like a game designer: study games you play, make a model of one, try online games, and then build an animated card and your own game in **Scratch**, using the platform's Scratch Lab.",
     ],
     goals: ["Describe the rules, players and goal of a game.", "Create sprites, backdrops and animations in Scratch.", "Design and code a simple game, test it and improve it.", "Share your game and give feedback to others."],
-    materials: ["Computer with the platform's Coding Lab (Scratch)", "Paper, pencils and craft material for game models", "Headphones (optional)"],
+    materials: ["Computer with the platform's Scratch Lab (Scratch)", "Paper, pencils and craft material for game models", "Headphones (optional)"],
     safety: ["Take a 5-minute break from the screen every 30 minutes; look far away.", "Never share your password or personal details in a game or online.", "Use only games and pictures your teacher approves.", "Balance screen time with outdoor play."],
-    before: ["Know how to use the mouse, keyboard and drag-and-drop.", "Open the Coding Lab on the platform and try one sprite.", "Think of two games you enjoy and why."],
+    before: ["Know how to use the mouse, keyboard and drag-and-drop.", "Open the Scratch Lab on the platform and try one sprite.", "Think of two games you enjoy and why."],
     activities: [
       {
         title: "Game design: the games we play", skills: ["work", "reflect"],
@@ -289,7 +289,7 @@ export const G6: Project[] = [
       {
         title: "Get ready to make your own game", skills: ["tools"],
         about: ["In Scratch, a **sprite** is a character or object, the **stage** is where things happen, a **backdrop** is the background, and **scripts** made of blocks tell sprites what to do."],
-        steps: ["Open the Coding Lab.", "Find the sprite list, the stage, the backdrops and the block categories.", "Drag 'when green flag clicked' and 'move 10 steps' and run it."],
+        steps: ["Open the Scratch Lab.", "Find the sprite list, the stage, the backdrops and the block categories.", "Drag 'when green flag clicked' and 'move 10 steps' and run it."],
         fields: [C("sprite", "In Scratch, a character or object is called a …", ["Backdrop", "Sprite", "Stage", "Script"], 1, "Sprites are the characters and objects."), C("flag", "Which block starts a script when you click the green flag?", ["when green flag clicked", "forever", "say Hello", "next costume"], 0)],
       },
       {
@@ -307,8 +307,8 @@ export const G6: Project[] = [
       {
         title: "Create an animated birthday card", skills: ["tools", "reflect"],
         about: ["A card is a short animation: a message appears, a sprite dances, music plays."],
-        steps: ["Choose a festive backdrop.", "Make a sprite say 'Happy Birthday' and change colour.", "Add a sound and save the project in the Coding Lab."],
-        fields: [TOOL("card", "Save your animated card as a project in the Coding Lab", "scratch")],
+        steps: ["Choose a festive backdrop.", "Make a sprite say 'Happy Birthday' and change colour.", "Add a sound and save the project in the Scratch Lab."],
+        fields: [TOOL("card", "Save your animated card as a project in the Scratch Lab", "scratch")],
       },
       {
         title: "Design your game", skills: ["plan"],
@@ -319,8 +319,8 @@ export const G6: Project[] = [
       {
         title: "Code your game", skills: ["tools", "plan"],
         about: ["Use events for controls, a **variable** for the score, **if** blocks to check touching, and a **forever** loop to keep the game running."],
-        steps: ["Make the player move with arrow keys.", "Make a 'score' variable and change it when the player touches a target.", "End the game when time runs out or a goal is reached.", "Save your game in the Coding Lab."],
-        fields: [TOOL("game", "Save your game as a Coding Lab project", "scratch"), C("var", "To keep a score you use a …", ["Variable", "Backdrop", "Costume"], 0, "A variable stores a number that changes.")],
+        steps: ["Make the player move with arrow keys.", "Make a 'score' variable and change it when the player touches a target.", "End the game when time runs out or a goal is reached.", "Save your game in the Scratch Lab."],
+        fields: [TOOL("game", "Save your game as a Scratch Lab project", "scratch"), C("var", "To keep a score you use a …", ["Variable", "Backdrop", "Costume"], 0, "A variable stores a number that changes.")],
       },
       {
         title: "Try it out and improve", skills: ["reflect"],

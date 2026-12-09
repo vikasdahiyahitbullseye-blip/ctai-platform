@@ -10,7 +10,7 @@ import { RenameGroupForm } from "@/components/EditForms";
 export default async function HqHome() {
   await requireUser("SUPERADMIN");
   const weekAgo = new Date(Date.now() - 7 * 86400000);
-  const schools = await prisma.school.findMany({ where: { isHq: false }, include: { _count: { select: { users: true, sections: true } } }, orderBy: { createdAt: "desc" } });
+  const schools = await prisma.school.findMany({ where: { isHq: false }, include: { kaushal: { select: { id: true } }, _count: { select: { users: true, sections: true } } }, orderBy: { createdAt: "desc" } });
   const rows = await Promise.all(
     schools.map(async (s) => ({
       s,
@@ -61,7 +61,7 @@ export default async function HqHome() {
       <Card title="Schools">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[860px] text-sm">
-            <thead><tr className="text-left text-xs text-muted"><th className="py-2">School</th><th>Code</th><th className="text-right">Classes</th><th className="text-right">Students</th><th className="text-right">Teachers</th><th className="text-right">Active (7d)</th><th className="text-right">Tests</th><th>Group</th><th className="text-right">Status</th></tr></thead>
+            <thead><tr className="text-left text-xs text-muted"><th className="py-2">School</th><th>Code</th><th className="text-right">Classes</th><th className="text-right">Students</th><th className="text-right">Teachers</th><th className="text-right">Active (7d)</th><th className="text-right">Tests</th><th>Labs</th><th>Group</th><th className="text-right">Status</th></tr></thead>
             <tbody>
               {rows.map(({ s, students, teachers, active, tests }) => (
                 <tr key={s.id} className="border-t border-line">
@@ -72,6 +72,10 @@ export default async function HqHome() {
                   <td className="text-right tabular-nums">{teachers}</td>
                   <td className="text-right tabular-nums">{active}</td>
                   <td className="text-right tabular-nums">{tests}</td>
+                  <td className="whitespace-nowrap text-xs" data-testid={`labs-${s.code ?? s.id}`}>
+                    {[s.scratchLab && "Scratch", s.pythonLab && "Python", s.kaushal && "Kaushal"].filter(Boolean).join(" · ") || <span className="text-muted">none</span>}
+                    {" "}<Link href={`/hq/schools/${s.id}`} className="font-semibold text-brand">Change</Link>
+                  </td>
                   <td>
                     <form action={setSchoolGroup.bind(null, s.id)} className="flex items-center gap-1">
                       <select name="groupId" defaultValue={s.groupId ?? ""} aria-label={`Group for ${s.name}`} className="max-w-40 rounded-lg border border-line bg-surface px-2 py-1 text-xs">

@@ -1,4 +1,4 @@
-// Coding Lab chapter tests: 10 questions per chapter (different from the practice questions), Classes 3–8.
+// Scratch Lab chapter tests: 10 questions per chapter (different from the practice questions), Classes 3–8.
 import type { PracticeQ, ClassPractice } from "../practice/types";
 import { T3 } from "./t3";
 import { T4 } from "./t4";

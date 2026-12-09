@@ -1,4 +1,4 @@
-// One Coding Lab chapter for teachers, with a form that sets the chapter's task as an exercise.
+// One Scratch Lab chapter for teachers, with a form that sets the chapter's task as an exercise.
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { teacherSections } from "@/lib/teacher";

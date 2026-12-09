@@ -29,6 +29,9 @@ model School {
   computerModules SchoolComputerModule[]
   computerPlan    ComputerClassPlan[]
   kaushal         SchoolKaushal?
+  // Add-on labs, switched on per school by the super-admin (off for a new school).
+  scratchLab      Boolean                @default(false)
+  pythonLab       Boolean                @default(false)
 }
 
 /**
@@ -113,7 +116,7 @@ model ClassSection {
   classLevel         Int
   section            String
   leaderboard        Boolean                @default(true)
-  testsAlwaysOpen    Boolean                @default(true) // Coding Lab chapter tests: open all the time, or only those a teacher opens
+  testsAlwaysOpen    Boolean                @default(true) // Scratch Lab chapter tests: open all the time, or only those a teacher opens
   projectsAlwaysOpen Boolean                @default(false) // project library: every project for the class open to students, or only those a teacher opens
   unlocks            SectionUnlock[]
   enrollments        Enrollment[]
@@ -635,7 +638,7 @@ model GamePlay {
   @@index([userId, createdAt])
 }
 
-// ---------- Coding Lab (the open-source Scratch 3 editor, served from public/scratch-editor) ----------
+// ---------- Scratch Lab (the open-source Scratch 3 editor, served from public/scratch-editor) ----------
 /// A programming exercise a teacher sets for one class section, with instructions and an optional starter project.
 model CodingExercise {
   id           String          @id @default(cuid())
@@ -676,7 +679,7 @@ model CodingProject {
   @@unique([ownerId, exerciseId])
 }
 
-/// A student's results on one Coding Lab chapter's practice questions (prisma/content/scratch/practice).
+/// A student's results on one Scratch Lab chapter's practice questions (prisma/content/scratch/practice).
 model CodingPracticeResult {
   id         String   @id @default(cuid())
   userId     String
@@ -693,7 +696,7 @@ model CodingPracticeResult {
   @@unique([userId, classLevel, chapter])
 }
 
-/// One sitting of a Coding Lab chapter test (prisma/content/scratch/tests). Answers are saved as the student goes;
+/// One sitting of a Scratch Lab chapter test (prisma/content/scratch/tests). Answers are saved as the student goes;
 /// the first submitted attempt is the one that counts, later ones are retakes.
 model CodingTestAttempt {
   id          String    @id @default(cuid())
@@ -766,7 +769,7 @@ model PythonExerciseResult {
 }
 
 /**
- * Something a teacher has opened for one section: a Coding Lab chapter test (kind CODING_TEST, ref "cls.n"),
+ * Something a teacher has opened for one section: a Scratch Lab chapter test (kind CODING_TEST, ref "cls.n"),
  * a Python Lab chapter test (kind PYTHON_TEST, ref "cls.n")
  * or a project kit (kind PROJECT, ref = kit id). Removing the row closes it again.
  */

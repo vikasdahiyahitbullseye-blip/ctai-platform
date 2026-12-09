@@ -9,29 +9,39 @@ import { btn } from "../ui";
 export type ToolState = { done?: boolean; [k: string]: unknown };
 type ToolProps = { value: ToolState | undefined; onChange: (v: ToolState) => void };
 
-export function Tool({ tool, ...props }: ToolProps & { tool: ToolKey }) {
+export function Tool({ tool, scratchLab = true, ...props }: ToolProps & { tool: ToolKey; scratchLab?: boolean }) {
   if (tool === "ai-trainer") return <AiTrainer {...props} />;
   if (tool === "circuit") return <CircuitSim {...props} />;
   if (tool === "advert") return <AdMaker {...props} />;
-  return <ScratchTool {...props} />;
+  return <ScratchTool {...props} lab={scratchLab} />;
 }
 
 const Goal = ({ ok, children }: { ok: boolean; children: React.ReactNode }) => (
   <li className={`flex items-start gap-2 text-sm font-bold ${ok ? "text-good" : "text-muted"}`}><span aria-hidden>{ok ? "✅" : "⬜"}</span>{children}</li>
 );
 
-// ---------------------------------------------------------------------------------------------- Coding Lab (Scratch)
-function ScratchTool({ value, onChange }: ToolProps) {
+// ---------------------------------------------------------------------------------------------- Scratch Lab (Scratch)
+function ScratchTool({ value, onChange, lab }: ToolProps & { lab: boolean }) {
+  // Without the Scratch Lab (an add-on the school may not have), the student builds it in the Scratch editor the
+  // teacher provides and ticks the box; the platform cannot look for the saved program then.
+  if (!lab) return (
+    <div className="space-y-3 rounded-2xl border-2 border-brand/40 bg-brand/5 p-4" data-testid="tool-scratch">
+      <p className="text-sm text-ink-2">Build this in the <strong>Scratch editor</strong> your teacher gives you. Give your program a clear name, save it, show it to your teacher, then tick below.</p>
+      <label className="flex w-fit items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
+        <input type="checkbox" checked={!!value?.done} onChange={(e) => onChange({ done: e.target.checked })} data-testid="scratch-done" /> I have saved my program and shown it to my teacher
+      </label>
+    </div>
+  );
   return (
     <div className="space-y-3 rounded-2xl border-2 border-brand/40 bg-brand/5 p-4" data-testid="tool-scratch">
-      <p className="text-sm text-ink-2">Build this in the <strong>Coding Lab</strong> (Scratch editor). Give your program a clear name and save it there, then come back and tick below.</p>
+      <p className="text-sm text-ink-2">Build this in the <strong>Scratch Lab</strong> (Scratch editor). Give your program a clear name and save it there, then come back and tick below.</p>
       <div className="flex flex-wrap gap-2">
-        <Link href="/student/coding" target="_blank" className={btn.secondary}>💻 Open the Coding Lab</Link>
+        <Link href="/student/coding" target="_blank" className={btn.secondary}>💻 Open the Scratch Lab</Link>
         <label className="flex items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm font-bold">
-          <input type="checkbox" checked={!!value?.done} onChange={(e) => onChange({ done: e.target.checked })} data-testid="scratch-done" /> I have saved my program in the Coding Lab
+          <input type="checkbox" checked={!!value?.done} onChange={(e) => onChange({ done: e.target.checked })} data-testid="scratch-done" /> I have saved my program in the Scratch Lab
         </label>
       </div>
-      <p className="text-xs text-muted">When you save this step, the platform checks that your Coding Lab has a saved program.</p>
+      <p className="text-xs text-muted">When you save this step, the platform checks that your Scratch Lab has a saved program.</p>
     </div>
   );
 }

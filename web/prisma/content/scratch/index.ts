@@ -1,4 +1,4 @@
-// The Coding Lab course: theory chapters for Classes 3–8 (block examples are scratchblocks text).
+// The Scratch Lab course: theory chapters for Classes 3–8 (block examples are scratchblocks text).
 import type { ScratchClass, ScratchChapter } from "./types";
 import { C3 } from "./c3";
 import { C4 } from "./c4";

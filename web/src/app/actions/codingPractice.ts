@@ -1,9 +1,10 @@
 "use server";
-// Checks a Coding Lab chapter's practice answers. Students' results are saved (best score, last score, tries) and
+// Checks a Scratch Lab chapter's practice answers. Students' results are saved (best score, last score, tries) and
 // earn XP only for new correct answers beyond their best, so repeating a quiz can't farm XP. Staff can try it unsaved.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { requireLab } from "@/lib/labs";
 import { addXp } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
 import { chapterFor } from "@/lib/scratchCourse";
@@ -12,6 +13,7 @@ import { studentCodingClass } from "@/lib/student";
 
 export async function checkCodingPractice(cls: number, n: number, answers: (string | null)[]) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const found = chapterFor(Number(cls), Number(n));
   if (!found || !Array.isArray(answers)) throw new Error("Chapter not found");
   const { checked, score, total } = grade(found.course.cls, found.chapter.n, answers.slice(0, 50).map((a) => (a == null ? null : String(a).slice(0, 40))));

@@ -1,4 +1,4 @@
-// Printable question paper for a Coding Lab chapter test, with the answer key on a separate page.
+// Printable question paper for a Scratch Lab chapter test, with the answer key on a separate page.
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
@@ -25,7 +25,7 @@ export default async function TestPaper({ params }: { params: Promise<{ cls: str
       </div>
       <header className="border-b-2 border-black pb-3 text-center">
         <div className="text-xl font-bold uppercase">{school?.name}</div>
-        <div className="text-lg font-semibold">Coding Lab · Class {course.cls} · Chapter {chapter.n}: {chapter.title}</div>
+        <div className="text-lg font-semibold">Scratch Lab · Class {course.cls} · Chapter {chapter.n}: {chapter.title}</div>
         <div className="text-sm">Chapter test · {qs.length} questions · 1 mark each · Time: {TEST_MINUTES} minutes</div>
       </header>
       <div className="my-4 flex gap-8 text-sm"><span>Name: ____________________________</span><span>Section: ______</span><span>Roll no: ______</span></div>

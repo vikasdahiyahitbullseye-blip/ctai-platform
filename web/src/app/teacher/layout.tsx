@@ -2,10 +2,11 @@ import { AppShell } from "@/components/AppShell";
 import { requireUser } from "@/lib/auth";
 import { canUploadVideos } from "@/lib/videos";
 import { schoolHasComputer } from "@/lib/computer";
-import { schoolHasKaushal } from "@/lib/kaushal";
+import { schoolLabs } from "@/lib/labs";
 
 export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser("TEACHER", "ADMIN");
+  const labs = await schoolLabs(user.schoolId);
   return (
     <AppShell
       user={user}
@@ -17,10 +18,10 @@ export default async function TeacherLayout({ children }: { children: React.Reac
         { href: "/teacher/tests", label: "Tests" },
         { href: "/teacher/assignments", label: "Homework" },
         { href: "/teacher/projects", label: "Projects" },
-        { href: "/teacher/coding", label: "Coding Lab" },
-        { href: "/teacher/python", label: "Python Lab" },
+        ...(labs.scratch ? [{ href: "/teacher/coding", label: "Scratch Lab" }] : []),
+        ...(labs.python ? [{ href: "/teacher/python", label: "Python Lab" }] : []),
         ...((await schoolHasComputer(user.schoolId)) ? [{ href: "/teacher/computer", label: "Computer" }] : []),
-        ...((await schoolHasKaushal(user.schoolId)) ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh" }] : []),
+        ...(labs.kaushal ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh" }] : []),
         { href: "/teacher/curriculum", label: "Curriculum map" },
         { href: "/teacher/resources", label: "Resources" },
         { href: "/teacher/questions", label: "Question bank" },

@@ -1,9 +1,10 @@
 "use server";
-// Coding Lab chapter tests: start an attempt, save answers as the student goes, and hand in.
+// Scratch Lab chapter tests: start an attempt, save answers as the student goes, and hand in.
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { requireLab } from "@/lib/labs";
 import { chapterFor } from "@/lib/scratchCourse";
 import { finishAttempt, isExpired, parseAnswers, testQuestions } from "@/lib/codingTest";
 import { requireOwnCodingClass, studentSection } from "@/lib/student";
@@ -15,6 +16,7 @@ const pageOf = (a: { classLevel: number; chapter: number; id: string }) => `/stu
  *  if the test is open for the student's section. An attempt already under way can always be finished. */
 export async function startCodingTest(cls: number, n: number) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "scratch");
   const found = chapterFor(Number(cls), Number(n));
   if (!found) throw new Error("Chapter not found");
   await requireOwnCodingClass(user.id, found.course.cls);
@@ -30,6 +32,7 @@ export async function startCodingTest(cls: number, n: number) {
 
 async function ownOpenAttempt(id: string) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "scratch");
   const a = await prisma.codingTestAttempt.findUnique({ where: { id } });
   if (!a || a.userId !== user.id) throw new Error("Test not found");
   return a;

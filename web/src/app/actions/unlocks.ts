@@ -1,5 +1,5 @@
 "use server";
-// Teachers open and close Coding Lab chapter tests and projects for a section, or keep them open all the time.
+// Teachers open and close Scratch Lab chapter tests and projects for a section, or keep them open all the time.
 // Students start an open project themselves: each section gets one self-serve run per project.
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";

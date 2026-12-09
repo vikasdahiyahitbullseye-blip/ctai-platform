@@ -1,4 +1,4 @@
-// One Coding Lab exercise: its instructions and every student's program, with status and marks.
+// One Scratch Lab exercise: its instructions and every student's program, with status and marks.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
@@ -18,9 +18,9 @@ export default async function CodingExercisePage({ params, searchParams }: { par
   const byStudent = new Map(ex.projects.map((p) => [p.ownerId, p]));
   return (
     <div className="space-y-6">
-      <Link href="/teacher/coding" className="text-sm font-bold text-brand underline">← Coding Lab</Link>
+      <Link href="/teacher/coding" className="text-sm font-bold text-brand underline">← Scratch Lab</Link>
       <PageHeader title={ex.title} subtitle={`Class ${ex.section.classLevel}${ex.section.section} · ${ex.maxMarks} marks${ex.dueAt ? ` · due ${ex.dueAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}${ex.starterId ? " · with a starter program" : ""}`} />
-      {created && <div className="rounded-2xl border-2 border-good bg-good-soft p-3 font-semibold">✅ Exercise set. Students of the class see it in their Coding Lab.</div>}
+      {created && <div className="rounded-2xl border-2 border-good bg-good-soft p-3 font-semibold">✅ Exercise set. Students of the class see it in their Scratch Lab.</div>}
       <Card title="Instructions"><Markdown text={ex.instructions} />{ex.starterId && <p className="mt-2 text-sm"><a className="text-brand underline" href={`/api/coding/exercises/${ex.id}/starter`}>Download the starter program (.sb3)</a></p>}</Card>
       <Card title={`Students (${students.length})`}>
         <table className="w-full text-sm">

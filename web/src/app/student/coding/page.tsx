@@ -1,9 +1,10 @@
-// Coding Lab for students: exercises set by the teacher for their class, and their own programs.
+// Scratch Lab for students: exercises set by the teacher for their class, and their own programs.
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { studentPythonClass, studentSection } from "@/lib/student";
 import { levelFor } from "@/lib/pythonCourse";
+import { schoolHasLab } from "@/lib/labs";
 import { STATUS_LABEL } from "@/lib/coding";
 import { courseFor } from "@/lib/scratchCourse";
 import { createProject, startExercise } from "@/app/actions/coding";
@@ -20,10 +21,10 @@ export default async function CodingLab() {
     prisma.codingProject.findMany({ where: { ownerId: user.id, exerciseId: null }, orderBy: { updatedAt: "desc" } }),
   ]);
   const course = courseFor(section?.classLevel) ?? courseFor(3)!;
-  const pyLevel = levelFor(await studentPythonClass(user.id));
+  const pyLevel = (await schoolHasLab(user.schoolId, "python")) ? levelFor(await studentPythonClass(user.id)) : null;
   return (
     <div className="space-y-6">
-      <PageHeader title="💻 Coding Lab" subtitle="Build programs with blocks: drag blocks together, press the green flag to run them, and save your work here. Your teacher's exercises are first." />
+      <PageHeader title="💻 Scratch Lab" subtitle="Build programs with blocks: drag blocks together, press the green flag to run them, and save your work here. Your teacher's exercises are first." />
       <Link href={`/student/coding/learn/${course.cls}`} className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-brand/40 bg-brand/5 p-4 hover:border-brand" data-testid="coding-lessons">
         <span className="text-3xl">📘</span>
         <span className="flex-1"><span className="block font-extrabold">Coding lessons · Class {course.cls}</span><span className="text-sm text-ink-2">{course.chapters.length} chapters — {course.theme}. Learn the idea, see the blocks, then try it.</span></span>

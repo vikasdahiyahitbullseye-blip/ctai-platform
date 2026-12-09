@@ -1,9 +1,10 @@
 "use server";
-// Coding Lab actions: students' programs and teachers' exercises (programs are saved by /api/coding/projects/[id]/file).
+// Scratch Lab actions: students' programs and teachers' exercises (programs are saved by /api/coding/projects/[id]/file).
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { requireLab } from "@/lib/labs";
 import { requireSectionAccess } from "@/lib/teacher";
 import { canMark, canUseExercise, copyStoredFile, looksLikeSb3, MAX_SB3, projectFor, storeProjectFile } from "@/lib/coding";
 
@@ -13,6 +14,7 @@ const clip = (s: FormDataEntryValue | null, n: number) => String(s ?? "").trim()
 /** A new program of one's own (students and teachers). */
 export async function createProject(form: FormData) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const p = await prisma.codingProject.create({ data: { ownerId: user.id, title: clip(form.get("title"), 80) || "My project" } });
   redirect(`${home(user.role)}/project/${p.id}`);
 }
@@ -20,6 +22,7 @@ export async function createProject(form: FormData) {
 /** Opens the student's program for an exercise, making it from the starter project the first time. */
 export async function startExercise(exerciseId: string) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "scratch");
   const ex = await canUseExercise(user, exerciseId);
   if (!ex) throw new Error("Exercise not found");
   let p = await prisma.codingProject.findUnique({ where: { ownerId_exerciseId: { ownerId: user.id, exerciseId } } });
@@ -32,6 +35,7 @@ export async function startExercise(exerciseId: string) {
 
 export async function renameProject(id: string, form: FormData) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const p = await projectFor(id);
   if (!p || p.ownerId !== user.id || p.exerciseId) throw new Error("Not allowed");
   await prisma.codingProject.update({ where: { id }, data: { title: clip(form.get("title"), 80) || p.title } });
@@ -41,6 +45,7 @@ export async function renameProject(id: string, form: FormData) {
 /** Hands an exercise program in to the teacher; it can't be changed until the teacher returns it. */
 export async function submitProject(id: string) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "scratch");
   const p = await projectFor(id);
   if (!p || p.ownerId !== user.id || !p.exerciseId || p.status !== "DRAFT") throw new Error("Not allowed");
   if (!p.fileId) throw new Error("Save your program before handing it in.");
@@ -51,6 +56,7 @@ export async function submitProject(id: string) {
 /** Deletes one of your own programs (not exercise work, which the teacher may still mark). */
 export async function deleteProject(id: string) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const p = await projectFor(id);
   if (!p || p.ownerId !== user.id || p.exerciseId) throw new Error("Not allowed");
   if ((await prisma.codingExercise.count({ where: { starterId: p.fileId ?? "-" } })) === 0) {
@@ -65,6 +71,7 @@ export async function deleteProject(id: string) {
 /** Sets an exercise for one of the teacher's classes; the starter is an uploaded .sb3 file or one of the teacher's programs. */
 export async function createExercise(form: FormData) {
   const user = await requireUser("TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const section = await requireSectionAccess(user.id, String(form.get("sectionId")));
   const title = clip(form.get("title"), 80), instructions = clip(form.get("instructions"), 4000);
   if (!title || !instructions) throw new Error("Give the exercise a title and instructions.");
@@ -91,6 +98,7 @@ export async function createExercise(form: FormData) {
 /** Marks a handed-in program, or returns it to the student for changes. */
 export async function markProject(id: string, form: FormData) {
   const user = await requireUser("TEACHER", "ADMIN");
+  await requireLab(user, "scratch");
   const p = await projectFor(id);
   if (!p || !canMark(user, p)) throw new Error("Not allowed");
   const feedback = clip(form.get("feedback"), 2000) || null;

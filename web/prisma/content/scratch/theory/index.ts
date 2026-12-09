@@ -1,4 +1,4 @@
-// Chapter theory of the Coding Lab course, by class and chapter number.
+// Chapter theory of the Scratch Lab course, by class and chapter number.
 import type { ScratchTheory } from "./types";
 import { T3 } from "./c3";
 import { T4 } from "./c4";

@@ -37,7 +37,7 @@ export default async function TeacherPyLevel({ params }: { params: Promise<{ cls
                   <AlwaysOpenSwitch sectionId={sec.id} kind="PYTHON_TEST" on={sec.testsAlwaysOpen} />
                 </div>
                 {sec.testsAlwaysOpen ? (
-                  <p className="text-sm text-muted">Students can take any chapter test whenever they like. (This switch is shared with the Coding Lab tests.)</p>
+                  <p className="text-sm text-muted">Students can take any chapter test whenever they like. (This switch is shared with the Scratch Lab tests.)</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {course.chapters.map((ch) => <UnlockButton key={ch.n} sectionId={sec.id} kind="PYTHON_TEST" refKey={testRef(course.cls, ch.n)} open={isOpenFor(sec.id, ch.n)} label={`Ch ${ch.n}`} />)}

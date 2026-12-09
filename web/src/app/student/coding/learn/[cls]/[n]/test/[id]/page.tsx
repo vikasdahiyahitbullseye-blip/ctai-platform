@@ -1,4 +1,4 @@
-// One sitting of a Coding Lab chapter test: the timed test while it is open, the marked answers once handed in.
+// One sitting of a Scratch Lab chapter test: the timed test while it is open, the marked answers once handed in.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";

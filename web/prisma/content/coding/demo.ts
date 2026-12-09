@@ -1,4 +1,4 @@
-// Demo Coding Lab content: one exercise per class of the demo school, some with a starter program. Starter programs are
+// Demo Scratch Lab content: one exercise per class of the demo school, some with a starter program. Starter programs are
 // made from base.sb3 (the editor's default project: the cat on a white stage) with scripts added to the cat.
 import JSZip from "jszip";
 import { readFileSync } from "node:fs";

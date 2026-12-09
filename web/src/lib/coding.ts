@@ -1,4 +1,4 @@
-// Coding Lab: who may see, change and mark programs (Scratch 3 project files, .sb3), and where they are stored.
+// Scratch Lab: who may see, change and mark programs (Scratch 3 project files, .sb3), and where they are stored.
 import "server-only";
 import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
 import path from "node:path";

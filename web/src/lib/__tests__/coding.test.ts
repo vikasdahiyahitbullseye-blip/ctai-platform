@@ -1,10 +1,10 @@
-// Coding Lab demo starters: valid Scratch 3 project files whose scripts are correctly linked.
+// Scratch Lab demo starters: valid Scratch 3 project files whose scripts are correctly linked.
 import { describe, expect, it } from "vitest";
 import JSZip from "jszip";
 import { starterSb3, DEMO_EXERCISES } from "../../../prisma/content/coding/demo";
 
 type B = { opcode: string; next: string | null; parent: string | null; topLevel: boolean; inputs: Record<string, unknown> };
-describe("Coding Lab starters", () => {
+describe("Scratch Lab starters", () => {
   it("has one demo exercise per class, 3 to 8", () => expect(DEMO_EXERCISES.map((e) => e.cls).sort()).toEqual([3, 4, 5, 6, 7, 8]));
   for (const kind of ["empty", "dance", "squareBug"] as const) {
     it(`${kind}: a .sb3 with linked blocks`, async () => {

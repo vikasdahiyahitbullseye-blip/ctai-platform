@@ -192,7 +192,8 @@ async function main() {
   const contentUser = await db.user.create({ data: { schoolId: hq.id, role: "CONTENT", name: "Content Team (Demo)", username: "content", passwordHash: await bcrypt.hash("demo123", 10) } });
   await db.question.updateMany({ data: { authorId: contentUser.id } });
 
-  const school = await db.school.create({ data: { name: "Demo Public School", city: "New Delhi", code: "DPS-DEL" } });
+  // The demo school has all the add-on labs: the Scratch Lab, the Python Lab and (below) Kaushal Bodh.
+  const school = await db.school.create({ data: { name: "Demo Public School", city: "New Delhi", code: "DPS-DEL", scratchLab: true, pythonLab: true } });
   // Computer modules: the demo school has all seven modules on the standard plan (Class 3 → 1-A … Class 8 → 3-B).
   const computerModules = ["fundamentals", "os", "office", "internet", "citizenship", "computing", "emerging"];
   await db.schoolComputerModule.createMany({ data: computerModules.map((module) => ({ schoolId: school.id, module })) });
@@ -454,7 +455,7 @@ async function main() {
 
   const counts = await Promise.all([db.question.count(), db.attempt.count(), db.response.count(), db.userBadge.count()]);
   console.log(`Seeded: ${counts[0]} questions, ${counts[1]} attempts, ${counts[2]} responses, ${counts[3]} badges.`);
-  // Coding Lab demo: one exercise per class (some with a starter program); Class 3's demo student has handed in work.
+  // Scratch Lab demo: one exercise per class (some with a starter program); Class 3's demo student has handed in work.
   {
     const dir = process.env.STORAGE_DIR ?? path.join(process.cwd(), "storage", "uploads");
     mkdirSync(dir, { recursive: true });

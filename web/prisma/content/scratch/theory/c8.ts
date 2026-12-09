@@ -15,7 +15,7 @@ export const T8: Record<number, ScratchTheory> = {
     steps: [
       { text: "Write the problem on paper: inputs, outputs and rules." },
       { text: "Write the algorithm in numbered steps (pseudocode)." },
-      { text: "Open the Coding Lab. Turn each step into blocks, as in the fare calculator above." },
+      { text: "Open the Scratch Lab. Turn each step into blocks, as in the fare calculator above." },
       { text: "Test it with values you can check by hand: 10 km, age 30 → ₹80; 10 km, age 8 → ₹40." },
       { text: "Reflect: add a minimum fare of ₹20.", blocks: "when flag clicked\nif <(fare) < (20)> then\nset [fare v] to (20)\nend" },
       { text: "**💾 Save** your work." },
@@ -41,7 +41,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [low v] to (1)\nset [high v] to (length of [sorted v])\nset [steps v] to (0)\nrepeat until <(low) > (high)>\nchange [steps v] by (1)\nset [mid v] to ([floor v] of (((low) + (high)) / (2)))\nif <(item (mid) of [sorted v]) = (target)> then\nsay (join [Found in steps: ] (steps)) for (3) seconds\nstop [this script v]\nend\nif <(item (mid) of [sorted v]) < (target)> then\nset [low v] to ((mid) + (1))\nelse\nset [high v] to ((mid) - (1))\nend\nend\nsay [Not found.] for (2) seconds", caption: "Binary search: check the middle and throw away half." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Fill a list **sorted** with 1, 2, 3 … 100.", blocks: "when [f v] key pressed\ndelete all of [sorted v]\nset [n v] to (1)\nrepeat (100)\nadd (n) to [sorted v]\nchange [n v] by (1)\nend" },
+      { text: "Open the Scratch Lab. Fill a list **sorted** with 1, 2, 3 … 100.", blocks: "when [f v] key pressed\ndelete all of [sorted v]\nset [n v] to (1)\nrepeat (100)\nadd (n) to [sorted v]\nchange [n v] by (1)\nend" },
       { text: "Set **target** to 73 and run a linear search with a steps counter. Note the number of steps." },
       { text: "Build the binary search above (variables: low, high, mid, steps, target). Run it with 73." },
       { text: "Compare: linear search needs up to 100 steps, binary search at most 7." },
@@ -69,7 +69,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [Whose mark?] and wait\nset [pos v] to (item # of (answer) in [names v])\nif <(pos) = (0)> then\nsay [No such student.] for (2) seconds\nelse\nsay (join (join (answer) [ scored ]) (item (pos) of [marks v])) for (3) seconds\nend", caption: "Look up in names, read from marks." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Make two lists, **names** and **marks**." },
+      { text: "Open the Scratch Lab. Make two lists, **names** and **marks**." },
       { text: "Build a script that adds a student to both lists.", blocks: "when [a v] key pressed\nask [Name?] and wait\nadd (answer) to [names v]\nask [Mark?] and wait\nadd (answer) to [marks v]" },
       { text: "Add four students. Check both lists have the same length." },
       { text: "Build the look-up script above and test a name in the lists and one that is not." },
@@ -98,7 +98,7 @@ export const T8: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Draw the decision table: columns *member?*, *spent > 500?*, *discount*. Fill in all 4 rows." },
-      { text: "Open the Coding Lab. Make **member**, **spent** and **discount**; ask for member and spent at the start." },
+      { text: "Open the Scratch Lab. Make **member**, **spent** and **discount**; ask for member and spent at the start." },
       { text: "Build the nested ifs above, one branch per row." },
       { text: "Test all 4 rows from your table, plus the boundary spent = 500." },
       { text: "Simplify where rows share a result, using **and**/**or**.", blocks: "when flag clicked\nif <<(member) = [no]> and <not <(spent) > (500)>>> then\nsay [No discount this time.] for (2) seconds\nend" },
@@ -125,7 +125,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nerase all\nset pen size to (30)\nset [i v] to (1)\nrepeat (length of [sales v])\npen up\ngo to x: (((i) * (60)) - (220)) y: (-150)\npen down\nchange y by ((item (i) of [sales v]) * (2.5))\npen up\nchange [i v] by (1)\nend", caption: "A bar chart from a list." },
     ],
     steps: [
-      { text: "Open the Coding Lab and add the **Pen** extension." },
+      { text: "Open the Scratch Lab and add the **Pen** extension." },
       { text: "Make a list **sales** with 6 values between 10 and 100." },
       { text: "Hide the sprite and build the bar chart script above." },
       { text: "Colour the bars differently with **change pen color by**.", blocks: "when [c v] key pressed\nset pen (color v) to (0)\nset [i v] to (1)\nrepeat (length of [sales v])\npen up\ngo to x: (((i) * (60)) - (220)) y: (-150)\npen down\nchange y by ((item (i) of [sales v]) * (2.5))\npen up\nchange pen (color v) by (15)\nchange [i v] by (1)\nend" },
@@ -154,7 +154,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ndelete all of [tally v]\nrepeat (6)\nadd (0) to [tally v]\nend\nrepeat (600)\nset [roll v] to (pick random (1) to (6))\nreplace item (roll) of [tally v] with ((item (roll) of [tally v]) + (1))\nend", caption: "600 dice rolls tallied in a list." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Make a list **tally** and a variable **roll**." },
+      { text: "Open the Scratch Lab. Make a list **tally** and a variable **roll**." },
       { text: "Build the dice simulation above and run it. Look at the six counts." },
       { text: "Run it again. The counts change, but stay near 100." },
       { text: "Change 600 to 60 and to 6000. Which gives counts closest to equal (in proportion)?" },
@@ -182,7 +182,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [Animal weight in kg?] and wait\nif <(answer) < (10)> then\nsay [I guess: cat] for (2) seconds\nelse\nsay [I guess: dog] for (2) seconds\nend", caption: "A rule-based classifier: a person wrote the rule." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build the rule-based guesser above and test it." },
+      { text: "Open the Scratch Lab. Build the rule-based guesser above and test it." },
       { text: "Notice its limits: a 12 kg cat is labelled a dog. The rule is too simple." },
       { text: "Make lists **weights** and **labels** and add training examples (4 kg cat, 30 kg dog, 6 kg cat …)." },
       { text: "Build a guesser that learns from the examples: it picks the label of the closest weight.", blocks: "when [g v] key pressed\nask [Weight?] and wait\nset [best v] to (1)\nset [i v] to (1)\nrepeat (length of [weights v])\nif <([abs v] of ((item (i) of [weights v]) - (answer))) < ([abs v] of ((item (best) of [weights v]) - (answer)))> then\nset [best v] to (i)\nend\nchange [i v] by (1)\nend\nsay (join [I guess: ] (item (best) of [labels v])) for (2) seconds" },
@@ -210,7 +210,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nforever\nask [Say something:] and wait\nset [reply v] to [Sorry, I do not know that yet.]\nset [i v] to (1)\nrepeat (length of [keywords v])\nif <(answer) contains (item (i) of [keywords v])?> then\nset [reply v] to (item (i) of [replies v])\nend\nchange [i v] by (1)\nend\nsay (reply) for (2) seconds\nend", caption: "Keywords and replies from two lists." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Make lists **keywords** and **replies**." },
+      { text: "Open the Scratch Lab. Make lists **keywords** and **replies**." },
       { text: "Fill them in pairs: hello → Hi there!, school → What is your favourite subject?, bye → Goodbye!" },
       { text: "Build the chatbot loop above (variables **reply** and **i**)." },
       { text: "Chat with it. Note questions it gets wrong and add new keyword pairs." },
@@ -238,7 +238,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nforever\nchange [angle v] by (speed)\ngo to x: (([sin v] of (angle)) * (radius)) y: (([cos v] of (angle)) * (radius))\nend", caption: "A planet orbit; speed and radius are sliders." },
     ],
     steps: [
-      { text: "Open the Coding Lab with a **Planet** sprite and a **Sun** in the middle of the stage." },
+      { text: "Open the Scratch Lab with a **Planet** sprite and a **Sun** in the middle of the stage." },
       { text: "Make **angle**, **speed** and **radius**. Show **speed** and **radius** on the stage." },
       { text: "Right-click each monitor → **slider**, then **change slider range**: speed 0–10, radius 50–170." },
       { text: "Build the orbit script above and drag the sliders while it runs." },
@@ -266,7 +266,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when I receive [game over v]\nif <(score) > (high score)> then\nset [high score v] to (score)\nsay [New high score!] for (2) seconds\nend\nswitch backdrop to [Game Over v]", caption: "Update the high score at game over." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Write the game design: states, sprites, controls, rules, scoring." },
+      { text: "Open the Scratch Lab. Write the game design: states, sprites, controls, rules, scoring." },
       { text: "Build the title screen and a **start game** broadcast." },
       { text: "Build the player controls and enemies as clones that speed up over time.", blocks: "when I receive [start game v]\nrepeat until <(lives) < (1)>\ncreate clone of (myself v)\nwait ((2) - ((level) / (10))) seconds\nend" },
       { text: "Add lives, levels and the game-over script above." },
@@ -294,7 +294,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nforever\nif <touching (mouse-pointer v)?> then\nset size to (115) %\nelse\nset size to (100) %\nend\nend\n\nwhen this sprite clicked\nstart sound (Pop v)\nbroadcast [open settings v]", caption: "Hover and click feedback." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Sketch the screen layout: title, buttons, information area." },
+      { text: "Open the Scratch Lab. Sketch the screen layout: title, buttons, information area." },
       { text: "Make button sprites in the **Costumes** tab with the same shape, colour and font." },
       { text: "Add the hover and click script above to each button." },
       { text: "Make a second costume for a pressed look and switch to it briefly when clicked.", blocks: "when this sprite clicked\nswitch costume to (pressed v)\nwait (0.15) seconds\nswitch costume to (normal v)" },
@@ -323,7 +323,7 @@ export const T8: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [valid v] to [no]\nrepeat until <(valid) = [yes]>\nask [Enter your age (5-18):] and wait\nif <<((answer) * (1)) = (answer)> and <<(answer) > (4)> and <(answer) < (19)>>> then\nset [valid v] to [yes]\nelse\nsay [Please type a number from 5 to 18.] for (2) seconds\nend\nend\nsay (join [Thanks! Age: ] (answer)) for (2) seconds", caption: "Keep asking until the age is valid." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build the validation loop above." },
+      { text: "Open the Scratch Lab. Build the validation loop above." },
       { text: "Test with valid data (10), boundary data (5, 18, 4, 19), invalid data (abc, -3) and empty input (just press Enter)." },
       { text: "Check that empty input is caught. If not, add a length check.", blocks: "when flag clicked\nif <(length of (answer)) = (0)> then\nsay [You did not type anything.] for (2) seconds\nend" },
       { text: "Write a quality checklist: no crash on bad input, clear messages, correct results, easy to use." },
@@ -352,7 +352,7 @@ export const T8: Record<number, ScratchTheory> = {
     steps: [
       { text: "List every task for the project, estimate its time, and put tasks into to do / doing / done columns." },
       { text: "Agree team roles (designer, coder, tester) and shared names for messages and variables." },
-      { text: "Open the Coding Lab. Each member builds their part; right-click a finished sprite → **export** to share it." },
+      { text: "Open the Scratch Lab. Each member builds their part; right-click a finished sprite → **export** to share it." },
       { text: "Import a teammate's sprite: hover over **Choose a Sprite** → **Upload Sprite**." },
       { text: "Join the parts with the agreed broadcasts and test together. Update the task board. **💾 Save**." },
     ],
@@ -377,7 +377,7 @@ export const T8: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Choose a real problem and a user. Write requirements and a design (storyboard, data, algorithm)." },
-      { text: "Open the Coding Lab. Build the core features first, then the advanced ones. **💾 Save** after each." },
+      { text: "Open the Scratch Lab. Build the core features first, then the advanced ones. **💾 Save** after each." },
       { text: "Test with a full test plan (normal, boundary, invalid); fix and retest." },
       { text: "Tidy: names, comments, custom blocks, **Clean up Blocks**; add instructions on the first screen." },
       { text: "Prepare a 3-minute presentation: problem, demo, how it works, testing, reflection." },

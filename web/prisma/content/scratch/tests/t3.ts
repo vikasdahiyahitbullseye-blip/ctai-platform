@@ -22,7 +22,7 @@ export const T3: ClassPractice = {
     tf("In Scratch you must type every instruction letter by letter.", false, "You drag ready-made blocks; there is nothing to type."),
     mcq("Which of these can you make in Scratch?", ["A game", "A sandwich", "A real car", "A tree"], 0, "Scratch makes games, stories, animations and quizzes."),
     tf("Each Scratch block is one instruction.", true, "We snap instructions together to make a script."),
-    mcq("Where does Scratch open in our platform?", ["In the Coding Lab", "In the Games page", "In the Rewards page", "In the Homework page"], 0, "The Coding Lab has the Scratch editor."),
+    mcq("Where does Scratch open in our platform?", ["In the Scratch Lab", "In the Games page", "In the Rewards page", "In the Homework page"], 0, "The Scratch Lab has the Scratch editor."),
     num("The cat says Hi for 2 seconds and then Bye for 3 seconds. How many seconds is that in total?", 5, "2 + 3 = 5.", "when flag clicked\nsay [Hi] for (2) seconds\nsay [Bye] for (3) seconds"),
   ],
   3: [

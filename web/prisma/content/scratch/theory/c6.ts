@@ -14,7 +14,7 @@ export const T6: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Make a decomposition map on paper: write **Maze game** in the middle and branch out into its parts (player, walls, goal, timer, win message)." },
-      { text: "Open the Coding Lab. Click the **Stage**, open the **Backdrops** tab and draw a maze with the **rectangle** or **line** tool in one colour (blue)." },
+      { text: "Open the Scratch Lab. Click the **Stage**, open the **Backdrops** tab and draw a maze with the **rectangle** or **line** tool in one colour (blue)." },
       { text: "Select a small player sprite (set **Size** to about 30). Build the right-arrow script above." },
       { text: "To pick the wall colour in **touching color [ ]?**, click its colour box, then click the **eyedropper** and click a wall on the stage." },
       { text: "Spot the pattern: duplicate the script for left, up and down, changing only the key and the numbers.", blocks: "when [up arrow v] key pressed\nchange y by (5)\nif <touching color [#0000ff]?> then\nchange y by (-5)\nend" },
@@ -42,7 +42,7 @@ export const T6: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Choose the **Xy-grid** backdrop and plan four waypoints. Write their x and y." },
-      { text: "Open the Coding Lab. Start with **go to x: y:** for the first point." },
+      { text: "Open the Scratch Lab. Start with **go to x: y:** for the first point." },
       { text: "Add one **glide (1) secs to x: y:** for each next point. Tip: drag the sprite to the point first; the glide block in the palette fills in its position." },
       { text: "Run it. Change one time to 0.5 and see that part go faster." },
       { text: "Make the sprite face each way it travels with a rotation style.", blocks: "when flag clicked\nset rotation style [left-right v]\ngo to x: (-180) y: (0)\npoint in direction (90)\nglide (2) secs to x: (180) y: (0)\npoint in direction (-90)\nglide (2) secs to x: (-180) y: (0)" },
@@ -71,7 +71,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nerase all\ngo to x: (-150) y: (100)\nrepeat (3)\nrepeat (4)\nstamp\nchange x by (80)\nend\nset x to (-150)\nchange y by (-80)\nend", caption: "3 rows × 4 stamps = 12 stamps." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Add the **Pen** extension (**Add Extension** button at the bottom left → **Pen**)." },
+      { text: "Open the Scratch Lab. Add the **Pen** extension (**Add Extension** button at the bottom left → **Pen**)." },
       { text: "Set the sprite **Size** to about 40 so 4 fit in a row." },
       { text: "Build the **inner** loop first: **repeat (4)** with **stamp** and **change x by (80)**. Test it: one row." },
       { text: "Now drag a **repeat (3)** around it. After the inner loop (still inside the outer), add **set x to (-150)** and **change y by (-80)**." },
@@ -101,7 +101,7 @@ export const T6: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Write your rule in words, for example: *You can ride if age > 9 and height > 120*." },
-      { text: "Open the Coding Lab. Ask for the age and store it in a variable **age**; ask for the height and store it in **height**." },
+      { text: "Open the Scratch Lab. Ask for the age and store it in a variable **age**; ask for the height and store it in **height**." },
       { text: "Build **if < > then else** with **< > and < >** inside. Put **(age) > (9)** and **(height) > (120)** in the two holes." },
       { text: "Write a test table with four rows (both true, only age, only height, neither) and test each one." },
       { text: "Add a special pass with **or**.", blocks: "when flag clicked\nif <<<(age) > (9)> and <(height) > (120)>> or <(pass) = [VIP]>> then\nsay [Enjoy the ride!] for (2) seconds\nelse\nsay [Sorry, not today.] for (2) seconds\nend" },
@@ -130,7 +130,7 @@ export const T6: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Plan the scenes: list what happens in each and which sprites take part." },
-      { text: "Open the Coding Lab. Click the **Stage** and build the director script above. Make each message with **New message**." },
+      { text: "Open the Scratch Lab. Click the **Stage** and build the director script above. Make each message with **New message**." },
       { text: "For each sprite, add **when I receive [scene 1 v]** with its part of the scene." },
       { text: "Make sprites that are not in a scene hide, and show when their scene starts.", blocks: "when I receive [scene 2 v]\nshow\nglide (2) secs to x: (0) y: (-50)\nsay [What a lovely park!] for (2) seconds\n\nwhen I receive [the end v]\nhide" },
       { text: "Add a pause key that stops the moving scripts but not the director." },
@@ -158,7 +158,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nhide\nrepeat (20)\ncreate clone of (myself v)\nwait (pick random (0.3) to (1)) seconds\nend\n\nwhen I start as a clone\ngo to x: (pick random (-220) to (220)) y: (pick random (-150) to (150))\nset size to (pick random (30) to (80)) %\nshow\nwait (3) seconds\ndelete this clone", caption: "20 stars, each a different size, each lasting 3 seconds." },
     ],
     steps: [
-      { text: "Open the Coding Lab with a sprite such as **Star**." },
+      { text: "Open the Scratch Lab with a sprite such as **Star**." },
       { text: "Build the parent script: **hide**, then **repeat (20)** with **create clone of (myself v)** and a random wait." },
       { text: "Build the clone script: random position and size with **pick random**, **show**, wait 3 seconds, **delete this clone**." },
       { text: "Run it and count the stars. Change 20 to 50." },
@@ -187,7 +187,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when I start as a clone\nset [my speed v] to (pick random (2) to (8))\nforever\nmove (my speed) steps\nif on edge, bounce\nend", caption: "Every clone moves at its own speed." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Make **score** with **For all sprites**." },
+      { text: "Open the Scratch Lab. Make **score** with **For all sprites**." },
       { text: "Make **my speed** with **For this sprite only**. In the Variables list, local variables show the sprite name in their monitor." },
       { text: "Build a parent script that makes 5 clones, and the clone script above." },
       { text: "Run it: each clone moves at a different speed." },
@@ -216,7 +216,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ndelete all of [words v]\nrepeat (5)\nask [Type a word] and wait\nadd (answer) to [words v]\nend\nsay (join [First: ] (item (1) of [words v])) for (2) seconds", caption: "Collect five words, then read the first one." },
     ],
     steps: [
-      { text: "Open the Coding Lab. In **Variables**, click **Make a List**, name it **words** and click OK. An empty list box appears on the stage." },
+      { text: "Open the Scratch Lab. In **Variables**, click **Make a List**, name it **words** and click OK. An empty list box appears on the stage." },
       { text: "Build **delete all of [words v]** first, so the list is empty each time." },
       { text: "Add **repeat (5)** with **ask** and **add (answer) to [words v]** inside. Run it and watch the list fill up." },
       { text: "Read items back with **item ( ) of [words v]**. Say the first and the last.", blocks: "when flag clicked\nsay (join [Last: ] (item (length of [words v]) of [words v])) for (2) seconds" },
@@ -246,7 +246,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [Check a word:] and wait\nif <[words v] contains (answer)?> then\nsay (join [Found at position ] (item # of (answer) in [words v])) for (2) seconds\nelse\nsay [Not in the list.] for (2) seconds\nend", caption: "Search a list and report where the word is." },
     ],
     steps: [
-      { text: "Open the Coding Lab with the **words** list from the last chapter (or fill it again)." },
+      { text: "Open the Scratch Lab with the **words** list from the last chapter (or fill it again)." },
       { text: "Build the search script above. Test a word that is in the list and one that is not." },
       { text: "Add a script that **inserts** a word at the start and **replaces** the last one.", blocks: "when [i v] key pressed\ninsert [apple] at (1) of [words v]\nreplace item (length of [words v]) of [words v] with [zebra]" },
       { text: "Add a script that removes a word the user types, if it is there.", blocks: "when [d v] key pressed\nask [Which word to remove?] and wait\nif <[words v] contains (answer)?> then\ndelete (item # of (answer) in [words v]) of [words v]\nend" },
@@ -275,7 +275,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "define jump (height)\nrepeat (10)\nchange y by ((height) / (10))\nend\nrepeat (10)\nchange y by ((0) - ((height) / (10)))\nend\n\nwhen [space v] key pressed\njump (80)", caption: "A jump block used with height 80." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the pink **My Blocks** circle and **Make a Block**." },
+      { text: "Open the Scratch Lab. Click the pink **My Blocks** circle and **Make a Block**." },
       { text: "Type **jump**, then click **Add an input number or text** and name it **height**. Click **OK**. A **define jump (height)** hat appears." },
       { text: "Under **define**, build the two repeat loops above. Drag the **height** reporter from the define block into the division." },
       { text: "Drag the new **jump ( )** block from the palette into a **when [space v] key pressed** script and type 80." },
@@ -302,7 +302,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [score v] to (0)\nforever\nif <touching (Apple v)?> then\nchange [score v] by (1)\nwait (0.5) seconds\nend\nend", caption: "Fixed: without the wait, one touch scored many points." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build the apple script without the **wait (0.5) seconds** and touch the apple once. The score jumps by many points: a bug." },
+      { text: "Open the Scratch Lab. Build the apple script without the **wait (0.5) seconds** and touch the apple once. The score jumps by many points: a bug." },
       { text: "Reproduce it: touch the apple again and watch the score monitor." },
       { text: "Find the cause: the forever loop checks many times a second, and the touch lasts for many checks." },
       { text: "Change one thing: add **wait (0.5) seconds** inside the if (or move the apple away). Retest." },
@@ -330,7 +330,7 @@ export const T6: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [level v] to (1)\nset [score v] to (0)\nforever\nif <(score) > (((level) * (10)) - (1))> then\nchange [level v] by (1)\nbroadcast [next level v]\nend\nend", caption: "Every 10 points, go up a level." },
     ],
     steps: [
-      { text: "Open the Coding Lab with a game you have made (or a new catch game). Make **level**, **lives** and **state** variables." },
+      { text: "Open the Scratch Lab with a game you have made (or a new catch game). Make **level**, **lives** and **state** variables." },
       { text: "Make a **Start** backdrop with the game name and \"Press space to play\"." },
       { text: "On the stage, build the states.", blocks: "when flag clicked\nset [state v] to [start]\nswitch backdrop to [Start v]\nwait until <key (space v) pressed?>\nset [state v] to [play]\nbroadcast [start game v]" },
       { text: "Build the level-up script above. In the enemy sprite, use **when I receive [next level v]** to speed up." },
@@ -360,7 +360,7 @@ export const T6: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Fill in the design sheet: title, purpose, users, requirements, storyboard, algorithm, assets list, milestones." },
-      { text: "Open the Coding Lab. Add every asset from your list: **Choose a Sprite**, **Choose a Backdrop**, and sounds in the **Sounds** tab." },
+      { text: "Open the Scratch Lab. Add every asset from your list: **Choose a Sprite**, **Choose a Backdrop**, and sounds in the **Sounds** tab." },
       { text: "Name every sprite clearly (Player, Coin, Enemy) in the sprite panel." },
       { text: "Right-click the coding area → **Add Comment** to write each requirement next to its script." },
       { text: "Build milestone 1 and test it. Then **💾 Save** before starting milestone 2." },

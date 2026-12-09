@@ -62,7 +62,7 @@ export async function leaderboard(sectionId: string, since: Date) {
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
-/** The Coding Lab course class a student may use: their own class's lessons only (null if they aren't in a class yet). */
+/** The Scratch Lab course class a student may use: their own class's lessons only (null if they aren't in a class yet). */
 export async function studentCodingClass(userId: string) {
   return courseFor((await studentSection(userId))?.classLevel)?.cls ?? null;
 }

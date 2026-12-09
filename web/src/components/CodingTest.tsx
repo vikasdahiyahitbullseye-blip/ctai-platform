@@ -1,5 +1,5 @@
 "use client";
-// A timed Coding Lab chapter test. Answers are saved to the server as the student goes (so a closed tab loses nothing),
+// A timed Scratch Lab chapter test. Answers are saved to the server as the student goes (so a closed tab loses nothing),
 // and the test is handed in automatically when the time runs out.
 import { useEffect, useRef, useState, useTransition } from "react";
 import type { PublicQ } from "@/lib/codingPractice";
@@ -11,7 +11,7 @@ import { btn } from "./ui";
 
 const mmss = (ms: number) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
 
-/** `save` and `submit` replace the Coding Lab test actions (the Computer modules pass their own). */
+/** `save` and `submit` replace the Scratch Lab test actions (the Computer modules pass their own). */
 export function CodingTest({ id, questions, deadline, initial, save = saveTestAnswers, submit = submitCodingTest, codeKind = "scratch" }: {
   codeKind?: "scratch" | "python"; id: string; questions: PublicQ[]; deadline: number; initial: (string | null)[];
   save?: (id: string, answers: (string | null)[]) => Promise<{ ok: boolean }>; submit?: (id: string, answers: (string | null)[]) => Promise<void>;

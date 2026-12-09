@@ -1,4 +1,4 @@
-// Coding Lab lessons for the student's own class (other classes' lessons are not shown to students).
+// Scratch Lab lessons for the student's own class (other classes' lessons are not shown to students).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -30,7 +30,7 @@ export default async function StudentCourse({ params }: { params: Promise<{ cls:
   return (
     <div className="space-y-6">
       <PageHeader title={`📘 Coding lessons · Class ${course.cls}`} subtitle={`${course.theme}. ${course.intro}`}
-        action={<Link href="/student/coding" className="text-sm text-brand underline">← Coding Lab</Link>} />
+        action={<Link href="/student/coding" className="text-sm text-brand underline">← Scratch Lab</Link>} />
       <CourseList course={course} base={`/student/coding/learn/${course.cls}`} scores={scores} tests={tests} openTests={openTests} />
     </div>
   );

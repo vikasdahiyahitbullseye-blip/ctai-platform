@@ -14,7 +14,7 @@ function blocksOf(n: unknown, out: Node[] = []): Node[] {
   return out;
 }
 
-describe("Coding Lab course", () => {
+describe("Scratch Lab course", () => {
   it("has the document's classes and chapter counts", () => {
     expect(SCRATCH_COURSE.map((c) => [c.cls, c.chapters.length])).toEqual([[3, 12], [4, 12], [5, 14], [6, 14], [7, 14], [8, 14]]);
     for (const c of SCRATCH_COURSE) expect(c.chapters.map((ch) => ch.n)).toEqual(c.chapters.map((_, i) => i + 1));
@@ -75,7 +75,7 @@ describe("Coding Lab course", () => {
 
 import { PRACTICE } from "../../../prisma/content/scratch/practice";
 
-describe("Coding Lab practice questions", () => {
+describe("Scratch Lab practice questions", () => {
   it("every chapter has at least 8 well-formed questions", () => {
     let total = 0;
     for (const c of SCRATCH_COURSE) for (const ch of c.chapters) {
@@ -104,7 +104,7 @@ describe("Coding Lab practice questions", () => {
 
 import { TESTS } from "../../../prisma/content/scratch/tests";
 
-describe("Coding Lab chapter tests", () => {
+describe("Scratch Lab chapter tests", () => {
   it("every chapter has a 10-question test, well formed and different from its practice", () => {
     let total = 0;
     for (const c of SCRATCH_COURSE) for (const ch of c.chapters) {

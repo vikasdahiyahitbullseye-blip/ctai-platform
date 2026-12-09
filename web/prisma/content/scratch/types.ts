@@ -20,7 +20,7 @@ export type ScratchChapter = {
   guided: string;
   /** Independent task (from the framework). */
   task: string;
-  /** Steps to try in the Coding Lab. */
+  /** Steps to try in the Scratch Lab. */
   tryIt: string[];
   /** Words to know: [word, meaning]. */
   words: [string, string][];

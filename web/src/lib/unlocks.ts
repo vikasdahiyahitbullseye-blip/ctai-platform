@@ -1,4 +1,4 @@
-// What a section's students may open: Coding Lab and Python Lab chapter tests, and project kits. Each section has an
+// What a section's students may open: Scratch Lab and Python Lab chapter tests, and project kits. Each section has an
 // "always open" switch for each; when it is off, students only get the tests and projects a teacher has opened.
 import type { PrismaClient } from "@prisma/client";
 

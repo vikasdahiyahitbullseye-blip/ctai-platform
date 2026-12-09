@@ -9,9 +9,9 @@ import { Confetti } from "../kid";
 import { btn } from "../ui";
 import { Tool, type ToolState } from "./tools";
 
-type Props = { project: string; step: string; fields: PublicField[]; initial: Data; initialResults: FieldResult[] | null; next: { href: string; label: string } | null; readOnly?: boolean };
+type Props = { project: string; step: string; fields: PublicField[]; initial: Data; initialResults: FieldResult[] | null; next: { href: string; label: string } | null; readOnly?: boolean; scratchLab?: boolean };
 
-export function StepForm({ project, step, fields, initial, initialResults, next, readOnly = false }: Props) {
+export function StepForm({ project, step, fields, initial, initialResults, next, readOnly = false, scratchLab = true }: Props) {
   const [data, setData] = useState<Data>(initial);
   const [results, setResults] = useState<FieldResult[] | null>(initialResults);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -45,7 +45,7 @@ export function StepForm({ project, step, fields, initial, initialResults, next,
       {fields.map((f) => (
         <div key={f.id} className={`rounded-2xl border-2 bg-surface p-4 ${result(f.id) ? (result(f.id)!.ok ? "border-good/50" : "border-bad/50") : "border-line"}`} data-field={f.id}>
           <p className="mb-2 font-bold">{f.label}</p>
-          <FieldInput f={f} v={data[f.id]} set={(v) => set(f.id, v)} readOnly={readOnly}
+          <FieldInput f={f} v={data[f.id]} set={(v) => set(f.id, v)} readOnly={readOnly} scratchLab={scratchLab}
             pendingFiles={files.current[f.id] ?? []} addFiles={(l) => { files.current[f.id] = [...(files.current[f.id] ?? []), ...l].slice(0, 4); bump((n) => n + 1); }}
             dropFile={(i) => { files.current[f.id] = (files.current[f.id] ?? []).filter((_, j) => j !== i); bump((n) => n + 1); }} />
           {result(f.id) && <p className={`mt-2 text-sm font-bold ${result(f.id)!.ok ? "text-good" : "text-bad"}`} data-testid="field-result">{result(f.id)!.ok ? "✓ " : "✗ "}{result(f.id)!.msg}</p>}
@@ -62,10 +62,10 @@ export function StepForm({ project, step, fields, initial, initialResults, next,
   );
 }
 
-type InputProps = { f: PublicField; v: unknown; set: (v: unknown) => void; readOnly: boolean; pendingFiles: File[]; addFiles: (f: File[]) => void; dropFile: (i: number) => void };
+type InputProps = { scratchLab: boolean; f: PublicField; v: unknown; set: (v: unknown) => void; readOnly: boolean; pendingFiles: File[]; addFiles: (f: File[]) => void; dropFile: (i: number) => void };
 const box = "w-full rounded-xl border-2 border-line bg-surface px-3 py-2 text-sm focus:border-brand focus:outline-none disabled:bg-surface-2";
 
-function FieldInput({ f, v, set, readOnly, pendingFiles, addFiles, dropFile }: InputProps) {
+function FieldInput({ f, v, set, readOnly, scratchLab, pendingFiles, addFiles, dropFile }: InputProps) {
   switch (f.kind) {
     case "text": {
       const s = typeof v === "string" ? v : "";
@@ -159,6 +159,6 @@ function FieldInput({ f, v, set, readOnly, pendingFiles, addFiles, dropFile }: I
     case "tool":
       return readOnly
         ? <p className="text-sm font-bold">{(v as ToolState | undefined)?.done ? "✅ Finished in the tool" : "Not finished yet"}</p>
-        : <Tool tool={f.tool} value={v as ToolState | undefined} onChange={set} />;
+        : <Tool tool={f.tool} value={v as ToolState | undefined} onChange={set} scratchLab={scratchLab} />;
   }
 }

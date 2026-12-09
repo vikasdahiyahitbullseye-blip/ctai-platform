@@ -1,4 +1,4 @@
-// A student's program in the Coding Lab editor, with the exercise instructions, hand-in and the teacher's feedback.
+// A student's program in the Scratch Lab editor, with the exercise instructions, hand-in and the teacher's feedback.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -16,7 +16,7 @@ export default async function StudentProject({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href="/student/coding" className="text-sm font-bold text-brand underline">← Coding Lab</Link>
+        <Link href="/student/coding" className="text-sm font-bold text-brand underline">← Scratch Lab</Link>
         {ex ? <h1 className="text-2xl font-extrabold">{p.title}</h1> : (
           <form action={renameProject.bind(null, p.id)} className="flex items-center gap-2">
             <input name="title" defaultValue={p.title} maxLength={80} aria-label="Program name" className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xl font-extrabold" />

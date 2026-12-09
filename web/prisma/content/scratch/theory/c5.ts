@@ -13,7 +13,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [Give me a number] and wait\nsay (join [Double is ] ((answer) * (2))) for (2) seconds", caption: "Input: ask. Process: × 2. Output: say." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build **when green flag clicked** and **ask [Give me a number] and wait** (Sensing). This is the **input**." },
+      { text: "Open the Scratch Lab. Build **when green flag clicked** and **ask [Give me a number] and wait** (Sensing). This is the **input**." },
       { text: "From **Operators**, drag **( ) * ( )** and put **answer** in the first box and **2** in the second. This is the **process**." },
       { text: "Put the multiplication inside **join [Double is ] ( )**, and the join inside **say for 2 seconds**. This is the **output**." },
       { text: "Run it with different numbers. Then change the process to **add 10**.", blocks: "when flag clicked\nask [Give me a number] and wait\nsay (join [Plus ten is ] ((answer) + (10))) for (2) seconds" },
@@ -42,7 +42,7 @@ export const T5: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "On paper, write the algorithm: 1. Start in the middle. 2. Face right. 3. Walk 20 steps, 5 times. 4. Say “Done!”." },
-      { text: "Open the Coding Lab. Turn line 1 into **go to x: (0) y: (0)** and line 2 into **point in direction (90)**." },
+      { text: "Open the Scratch Lab. Turn line 1 into **go to x: (0) y: (0)** and line 2 into **point in direction (90)**." },
       { text: "Turn line 3 into **repeat (5)** with **move (20) steps** inside. Turn line 4 into **say [Done!] for (2) seconds**." },
       { text: "Run it. Then swap two lines on paper and in blocks (for example, say before walk). Does it still make sense?" },
       { text: "Write and build an algorithm for a catch-the-ball game's start.", blocks: "when flag clicked\nset [score v] to (0)\ngo to x: (0) y: (-150)\nsay [Catch the ball!] for (2) seconds" },
@@ -70,7 +70,7 @@ export const T5: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Draw the flowchart on paper: Start → *Ask “What is 2 + 2?”* → diamond *Answer = 4?* → Yes: *Say “Yes!”* / No: *Say “Try again”* → End." },
-      { text: "Open the Coding Lab. Turn **Start** into **when green flag clicked** and the first parallelogram into **ask and wait**." },
+      { text: "Open the Scratch Lab. Turn **Start** into **when green flag clicked** and the first parallelogram into **ask and wait**." },
       { text: "Turn the diamond into **if < > then else** (Control) with **(answer) = (4)** (Operators) in its hole." },
       { text: "Put the Yes output in the top part and the No output in the bottom part (after **else**)." },
       { text: "Check: does every arrow in your flowchart have a block? Add a loop arrow by repeating until correct.", blocks: "when flag clicked\nrepeat until <(answer) = [4]>\nask [What is 2 + 2?] and wait\nend\nsay [Yes!] for (2) seconds" },
@@ -99,7 +99,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [score v] to (0)\nshow variable [score v]\nsay (join [My score is ] (score)) for (2) seconds", caption: "Make the score 0, show it and say it." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click the dark orange **Variables** circle, then **Make a Variable**." },
+      { text: "Open the Scratch Lab. Click the dark orange **Variables** circle, then **Make a Variable**." },
       { text: "Type the name **score**, keep **For all sprites**, and click **OK**. New blocks appear, and a **score** monitor shows on the stage." },
       { text: "Build **when green flag clicked** and **set [score v] to (0)**." },
       { text: "Add **say (join [My score is ] (score)) for (2) seconds**. Drag the round **(score)** reporter into the join." },
@@ -129,7 +129,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [score v] to (0)\n\nwhen this sprite clicked\nchange [score v] by (1)\ngo to (random position v)", caption: "Click the sprite to score; it jumps to a new place." },
     ],
     steps: [
-      { text: "Open the Coding Lab and make a variable **score** (Variables → Make a Variable)." },
+      { text: "Open the Scratch Lab and make a variable **score** (Variables → Make a Variable)." },
       { text: "Build the reset script: **when green flag clicked**, **set [score v] to (0)**." },
       { text: "Build the scoring script: **when this sprite clicked**, **change [score v] by (1)**, **go to (random position v)**." },
       { text: "Click the sprite a few times, then the green flag. Watch the score go back to 0." },
@@ -158,7 +158,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [First number?] and wait\nset [a v] to (answer)\nask [Second number?] and wait\nset [b v] to (answer)\nsay (join [Sum: ] ((a) + (b))) for (2) seconds", caption: "A two-number calculator." },
     ],
     steps: [
-      { text: "Open the Coding Lab and make two variables, **a** and **b**." },
+      { text: "Open the Scratch Lab and make two variables, **a** and **b**." },
       { text: "Ask for the first number and **set [a v] to (answer)**. Ask for the second number and **set [b v] to (answer)**. (Save each answer before asking again.)" },
       { text: "From **Operators**, drag **( ) + ( )** and put **(a)** and **(b)** in it. Say it with a join." },
       { text: "Add the other three operations.", blocks: "when flag clicked\nask [First number?] and wait\nset [a v] to (answer)\nask [Second number?] and wait\nset [b v] to (answer)\nsay (join [Difference: ] ((a) - (b))) for (2) seconds\nsay (join [Product: ] ((a) * (b))) for (2) seconds\nsay (join [Quotient: ] ((a) / (b))) for (2) seconds" },
@@ -186,7 +186,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nwait until <(score) > (9)>\nsay [You reached 10 points! You win!] for (2) seconds", caption: "Waits until the score is 10 or more." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Make a **score** variable and a click-to-score script (from the last chapter)." },
+      { text: "Open the Scratch Lab. Make a **score** variable and a click-to-score script (from the last chapter)." },
       { text: "Build a second green-flag script: **wait until < >** (Control) with **( ) > (50)** (Operators) inside." },
       { text: "Put **(score)** in the left box and **9** in the right. Under it, add the win message." },
       { text: "Test it by clicking the sprite 10 times." },
@@ -215,7 +215,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nreset timer\nforever\nif <<(score) > (9)> and <(timer) < (30)>> then\nsay [Winner!] for (2) seconds\nstop [all v]\nend\nend", caption: "Both conditions must be true to win." },
     ],
     steps: [
-      { text: "Open the Coding Lab with a score game from the earlier chapters." },
+      { text: "Open the Scratch Lab with a score game from the earlier chapters." },
       { text: "From **Operators**, drag **< > and < >** into an **if** hole." },
       { text: "Put **(score) > (9)** in the left hole and **(timer) < (30)** in the right hole. **timer** is in Sensing; add **reset timer** at the start." },
       { text: "Inside the if, add the win message and **stop [all v]**. Put it all in a **forever** loop." },
@@ -245,7 +245,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [score v] to (0)\nask [What is 6 × 7?] and wait\nif <(answer) = [42]> then\nchange [score v] by (1)\nsay [Correct!] for (2) seconds\nelse\nsay [Not quite. It is 42.] for (2) seconds\nend", caption: "One question, two possible results." },
     ],
     steps: [
-      { text: "Open the Coding Lab and make a **score** variable." },
+      { text: "Open the Scratch Lab and make a **score** variable." },
       { text: "Ask **What is 6 × 7?** and drag **if < > then else** (Control) under it." },
       { text: "Put **(answer) = [42]** in the hole. In the top part add **change [score v] by (1)** and **Correct!**; in the else part add the correct answer." },
       { text: "Test both paths. Then add a second question below the first if-else block." },
@@ -273,7 +273,7 @@ export const T5: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Write the rule as a table: 90–100 → A, 70–89 → B, 0–69 → C." },
-      { text: "Open the Coding Lab. Ask for the marks and add **if < > then else** with **(answer) > (89)**." },
+      { text: "Open the Scratch Lab. Ask for the marks and add **if < > then else** with **(answer) > (89)**." },
       { text: "Put **Grade A** in the top part. Drag a **second if-else** into the **else** part of the first." },
       { text: "In the inner one, test **(answer) > (69)**; put Grade B on top and Grade C after else." },
       { text: "Test the edge values: 90, 89, 70, 69. Then add a fourth band.", blocks: "when flag clicked\nask [Your marks out of 100?] and wait\nif <(answer) > (89)> then\nsay [Grade A] for (2) seconds\nelse\nif <(answer) > (69)> then\nsay [Grade B] for (2) seconds\nelse\nif <(answer) > (49)> then\nsay [Grade C] for (2) seconds\nelse\nsay [Grade D] for (2) seconds\nend\nend\nend" },
@@ -299,7 +299,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ngo to x: (-200) y: (0)\nrepeat until <touching (edge v)?>\nmove (5) steps\nif <touching (Rock v)?> then\nchange y by (40)\nend\nend\nsay [I made it!] for (2) seconds", caption: "Walk to the edge, hopping over the rock." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Add a **Rocks** sprite in the middle of the stage and name it **Rock**." },
+      { text: "Open the Scratch Lab. Add a **Rocks** sprite in the middle of the stage and name it **Rock**." },
       { text: "For the cat, build **go to x: (-200) y: (0)** and **repeat until < >** with **touching (edge v)?** inside." },
       { text: "Inside the loop, add **move (5) steps** and an **if touching (Rock v)?** with **change y by (40)**." },
       { text: "After the loop, add **I made it!**. Run it and move the rock to test." },
@@ -328,7 +328,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nhide\nforever\ncreate clone of (myself v)\nwait (0.5) seconds\nend\n\nwhen I start as a clone\ngo to x: (pick random (-220) to (220)) y: (170)\nshow\nrepeat until <(y position) < (-170)>\nchange y by (-5)\nend\ndelete this clone", caption: "A new falling drop every half second." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Add a small sprite such as **Ball** or draw a raindrop with **Paint**." },
+      { text: "Open the Scratch Lab. Add a small sprite such as **Ball** or draw a raindrop with **Paint**." },
       { text: "Build the parent script: **when green flag clicked**, **hide**, then **forever** with **create clone of (myself v)** and **wait (0.5) seconds** inside." },
       { text: "Build the clone script: **when I start as a clone**, go to a random x at the top (**pick random** is in Operators), **show**." },
       { text: "Add **repeat until <(y position) < (-170)>** with **change y by (-5)** inside, then **delete this clone** after the loop." },
@@ -359,7 +359,7 @@ export const T5: Record<number, ScratchTheory> = {
     steps: [
       { text: "Fill in a design sheet: game name, objective, rules, controls, score, win condition, lose condition." },
       { text: "Sketch the screen: where the player, the objects and the score are." },
-      { text: "Open the Coding Lab. Add the sprites and backdrops from your sketch, and make the variables (**score**, **lives**)." },
+      { text: "Open the Scratch Lab. Add the sprites and backdrops from your sketch, and make the variables (**score**, **lives**)." },
       { text: "Right-click the coding area and use **Add Comment** to write each rule next to where its script will go." },
       { text: "Build the start script with the instructions, as above. Then build one rule at a time and test it.", blocks: "when flag clicked\nwait until <(lives) < (1)>\nsay [Game over!] for (2) seconds\nstop [all v]" },
       { text: "**💾 Save** your work." },
@@ -386,7 +386,7 @@ export const T5: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset [score v] to (0)\nset [lives v] to (3)\nwait until <<(score) = (10)> or <(lives) = (0)>>\nif <(score) = (10)> then\nsay [You win!] for (2) seconds\nelse\nsay [Game over] for (2) seconds\nend\nstop [all v]", caption: "One script that decides how the game ends." },
     ],
     steps: [
-      { text: "Open the design sheet from the last chapter. Open the Coding Lab." },
+      { text: "Open the design sheet from the last chapter. Open the Scratch Lab." },
       { text: "Build the player controls and test them." },
       { text: "Add the objects (with clones if there are many), the scoring and the lives. Test after each one." },
       { text: "Add the end script above, and sounds for scoring and losing a life.", blocks: "when I start as a clone\nforever\nchange y by (-4)\nif <touching (Player v)?> then\nchange [score v] by (1)\nstart sound [Pop v]\ndelete this clone\nend\nend" },

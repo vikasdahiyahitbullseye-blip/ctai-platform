@@ -1,4 +1,4 @@
-// Coding Lab practice: grading, answer text and option order. Answers never go to the browser before checking.
+// Scratch Lab practice: grading, answer text and option order. Answers never go to the browser before checking.
 import { practiceFor, type PracticeQ } from "../../prisma/content/scratch/practice";
 
 export type { PracticeQ };

@@ -13,7 +13,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ngo to x: (0) y: (0)\nsay [Let's go!] for (1) seconds\nmove (50) steps\nnext costume\nplay sound [Meow v] until done", caption: "Five blocks from four different colours." },
     ],
     steps: [
-      { text: "Open the Coding Lab with **💻 Try it in the Coding Lab**." },
+      { text: "Open the Scratch Lab with **💻 Try it in the Scratch Lab**." },
       { text: "Build the script above. For each block, say which colour (category) it came from." },
       { text: "Click the green flag. Then read the script aloud and check that it did each step in order." },
       { text: "Right-click the script and choose **Duplicate**. Change the copy so it starts with **when [space v] key pressed** instead.", blocks: "when [space v] key pressed\nturn right (15) degrees\nsay [Spin!] for (1) seconds" },
@@ -44,7 +44,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\ngo to x: (-100) y: (100)\nwait (1) seconds\ngo to x: (100) y: (100)\nwait (1) seconds\ngo to x: (100) y: (-100)\nwait (1) seconds\ngo to x: (-100) y: (-100)", caption: "Visiting the four corners of a square." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Click **Choose a Backdrop** and pick **Xy-grid**: a backdrop with the x and y numbers drawn on it." },
+      { text: "Open the Scratch Lab. Click **Choose a Backdrop** and pick **Xy-grid**: a backdrop with the x and y numbers drawn on it." },
       { text: "Drag the sprite around the stage and watch **x** and **y** in the sprite panel. Find the centre (0, 0) and each corner." },
       { text: "In **Motion**, the **go to x: y:** block always shows the sprite's current position. Drag the sprite to a place first, then drag the block in: the numbers are already filled in." },
       { text: "Build the four-corner script above. Run it and check that the sprite visits each point." },
@@ -77,7 +77,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nset rotation style [left-right v]\nforever\nmove (5) steps\nif on edge, bounce\nend", caption: "Walks back and forth without turning upside down." },
     ],
     steps: [
-      { text: "Open the Coding Lab. In the sprite panel, click the **Direction** box: a dial appears. Drag the arrow and watch the cat turn." },
+      { text: "Open the Scratch Lab. In the sprite panel, click the **Direction** box: a dial appears. Drag the arrow and watch the cat turn." },
       { text: "Below the dial are three buttons for the rotation style. Try each one while the cat faces left." },
       { text: "Build the bouncing script above with **set rotation style [left-right v]** (Motion)." },
       { text: "Click the green flag. The cat walks, bounces off the edge and turns round, staying upright." },
@@ -109,7 +109,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nrepeat (4)\nturn right (15) degrees\nwait (0.3) seconds\nturn left (15) degrees\nwait (0.3) seconds\nend\nsay [Ta-da!] for (2) seconds", caption: "A wiggle dance done four times, then Ta-da." },
     ],
     steps: [
-      { text: "Open the Coding Lab and click the orange **Control** circle." },
+      { text: "Open the Scratch Lab and click the orange **Control** circle." },
       { text: "Drag **repeat (10)** under **when green flag clicked**. Change 10 to **4**." },
       { text: "Inside the repeat put **turn right (15) degrees**, **wait (0.3) seconds**, **turn left (15) degrees**, **wait (0.3) seconds**." },
       { text: "Below the repeat (not inside), add **say [Ta-da!] for (2) seconds**. Run it." },
@@ -136,7 +136,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nforever\nmove (3) steps\nif on edge, bounce\nend", caption: "Moves and bounces until you press stop." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build the script above using **forever** from Control." },
+      { text: "Open the Scratch Lab. Build the script above using **forever** from Control." },
       { text: "Click the green flag. The sprite never stops. Click the red stop sign to stop it." },
       { text: "Try to snap a block under the forever loop. It will not fit: there is no bottom bump." },
       { text: "Make a spinning windmill with **turn right (5) degrees** inside a forever." },
@@ -164,7 +164,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nrepeat (4)\nmove (100) steps\nturn right (90) degrees\nwait (0.5) seconds\nend", caption: "Four sides of a square with one loop." },
     ],
     steps: [
-      { text: "Open the Coding Lab. First build a square the long way: **move (100) steps** and **turn right (90) degrees**, four times each (eight blocks)." },
+      { text: "Open the Scratch Lab. First build a square the long way: **move (100) steps** and **turn right (90) degrees**, four times each (eight blocks)." },
       { text: "Notice the pattern: the same two blocks are repeated four times." },
       { text: "Now build it again with **repeat (4)** and only two blocks inside. Add **wait (0.5) seconds** inside so you can see each side." },
       { text: "To see the path, add the **Pen**: click **Add Extension** (the blue button at the bottom left), choose **Pen**, then use **pen down** before the loop.", blocks: "when flag clicked\nerase all\ngo to x: (0) y: (0)\npoint in direction (90)\npen down\nrepeat (4)\nmove (100) steps\nturn right (90) degrees\nend\npen up" },
@@ -192,7 +192,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when [right arrow v] key pressed\nchange x by (10)\n\nwhen [left arrow v] key pressed\nchange x by (-10)\n\nwhen [up arrow v] key pressed\nchange y by (10)\n\nwhen [down arrow v] key pressed\nchange y by (-10)", caption: "Four arrow-key controls." },
     ],
     steps: [
-      { text: "Open the Coding Lab and choose a sprite to be your character." },
+      { text: "Open the Scratch Lab and choose a sprite to be your character." },
       { text: "In **Events**, drag **when [space v] key pressed** and pick **right arrow**. Snap **change x by (10)** under it." },
       { text: "Right-click the script, choose **Duplicate**, and change the copy to the **left arrow** with **change x by (-10)**. Do the same for up and down." },
       { text: "Add a mouse control: clicking the sprite makes it say something or play a sound.", blocks: "when this sprite clicked\nplay sound [Meow v] until done\nsay [You found me!] for (1) seconds" },
@@ -220,7 +220,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nforever\npoint towards (mouse-pointer v)\nmove (4) steps\nif <touching (Cat v)?> then\nsay [Caught you!] for (1) seconds\nend\nend", caption: "Follows the mouse and notices when it touches Cat." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Add a second sprite (for example **Dog1**). The cat stays as it is." },
+      { text: "Open the Scratch Lab. Add a second sprite (for example **Dog1**). The cat stays as it is." },
       { text: "Select the dog. In **Control**, drag **forever** and put **if < > then** inside it." },
       { text: "In **Sensing**, drag **touching (mouse-pointer v)?** into the hexagon hole of the if. Change the drop-down to **Cat**." },
       { text: "Inside the if, put **say [Caught you!] for (1) seconds**. Above the if, inside the forever, put **point towards (mouse-pointer v)** and **move (4) steps**." },
@@ -252,7 +252,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [What is your name?] and wait\nsay (join [Hello, ] (answer)) for (2) seconds", caption: "A personal greeting." },
     ],
     steps: [
-      { text: "Open the Coding Lab. In **Sensing**, drag **ask [What's your name?] and wait** under **when green flag clicked**." },
+      { text: "Open the Scratch Lab. In **Sensing**, drag **ask [What's your name?] and wait** under **when green flag clicked**." },
       { text: "In **Looks**, add **say [Hello!] for (2) seconds**." },
       { text: "In **Operators**, drag **join [apple] [banana]** into the white box of the say block. Type **Hello,** (with a space) in the first box." },
       { text: "Drag the **answer** reporter (Sensing) into the second box of join. Run it and type your name." },
@@ -280,7 +280,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nask [What is 3 + 4?] and wait\nif <(answer) = [7]> then\nsay [Correct!] for (2) seconds\nplay sound [Pop v] until done\nend", caption: "Praise only for the right answer." },
     ],
     steps: [
-      { text: "Open the Coding Lab. Build **when green flag clicked** and **ask [What is 3 + 4?] and wait**." },
+      { text: "Open the Scratch Lab. Build **when green flag clicked** and **ask [What is 3 + 4?] and wait**." },
       { text: "In **Control**, drag **if < > then** under the ask." },
       { text: "In **Operators**, drag **( ) = (50)** into the hexagon hole. Put **answer** in the left box and type **7** in the right box." },
       { text: "Inside the if, add **say [Correct!] for (2) seconds** and a sound. Test with 7 and with a wrong answer." },
@@ -309,7 +309,7 @@ export const T4: Record<number, ScratchTheory> = {
       ], blocks: "when flag clicked\nsay [Hi Dog!] for (2) seconds\nbroadcast [dog's turn v]\n\nwhen I receive [dog's turn v]\nsay [Woof! Hi Cat!] for (2) seconds", caption: "The cat speaks, then tells the dog it is its turn." },
     ],
     steps: [
-      { text: "Open the Coding Lab and add a second sprite (**Dog1**)." },
+      { text: "Open the Scratch Lab and add a second sprite (**Dog1**)." },
       { text: "Select the cat. Build **when green flag clicked** and **say [Hi Dog!] for (2) seconds**." },
       { text: "In **Events**, drag **broadcast [message1 v]** under it. Click the drop-down, choose **New message** and type **dog's turn**." },
       { text: "Select the dog. Drag **when I receive [dog's turn v]** and add **say [Woof! Hi Cat!] for (2) seconds**." },
@@ -338,7 +338,7 @@ export const T4: Record<number, ScratchTheory> = {
     ],
     steps: [
       { text: "Plan your story tree on paper: the start, the question, and what happens for each answer." },
-      { text: "Open the Coding Lab. Add the backdrops for every scene and your characters." },
+      { text: "Open the Scratch Lab. Add the backdrops for every scene and your characters." },
       { text: "Build the choice script above in the main character." },
       { text: "Click the **Stage** and add a receive script for each scene that switches the backdrop.", blocks: "when I receive [beach scene v]\nswitch backdrop to [Beach Malibu v]" },
       { text: "For each character, add **when I receive** scripts to say and do the right things in each scene." },

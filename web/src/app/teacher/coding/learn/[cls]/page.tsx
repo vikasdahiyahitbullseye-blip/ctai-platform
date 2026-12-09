@@ -1,4 +1,4 @@
-// The Coding Lab course for teachers, class by class.
+// The Scratch Lab course for teachers, class by class.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -20,7 +20,7 @@ export default async function TeacherCourse({ params }: { params: Promise<{ cls:
   return (
     <div className="space-y-6">
       <PageHeader title={`📘 Coding course · Class ${course.cls}`} subtitle={`${course.theme}. ${course.intro} Open a chapter to teach it or to set its task as an exercise.`}
-        action={<Link href="/teacher/coding" className="text-sm text-brand underline">← Coding Lab</Link>} />
+        action={<Link href="/teacher/coding" className="text-sm text-brand underline">← Scratch Lab</Link>} />
       <div className="flex flex-wrap gap-2 text-sm">
         {COURSE_CLASSES.map((c) => (
           <Link key={c} href={`/teacher/coding/learn/${c}`} className={`rounded-full border px-3 py-1 ${c === course.cls ? "border-brand bg-brand text-white" : "border-line"}`}>Class {c}</Link>

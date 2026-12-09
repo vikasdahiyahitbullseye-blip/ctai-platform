@@ -1,5 +1,5 @@
 "use client";
-// The Coding Lab editor: the open-source Scratch 3 editor (public/scratch-editor) in a frame, with Save, autosave every
+// The Scratch Lab editor: the open-source Scratch 3 editor (public/scratch-editor) in a frame, with Save, autosave every
 // minute while there are changes, and a warning before leaving with unsaved work. Read-only when `canSave` is false.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -100,7 +100,7 @@ export function CodingEditor({ projectId, hasFile, canSave, starterUrl, player =
           {state === "loading" ? "Opening the editor…" : state === "error" ? `⚠ ${note}` : canSave ? (dirty ? "Unsaved changes (saved automatically every minute)" : savedAt ? `All changes saved at ${savedAt}` : "No changes yet") : ""}
         </span>
       </div>
-      <iframe ref={frame} src={url} title="Coding Lab editor" data-testid="coding-frame"
+      <iframe ref={frame} src={url} title="Scratch Lab editor" data-testid="coding-frame"
         className={full ? "block w-full flex-1 rounded-xl border border-line bg-white" : "block h-[calc(100vh-220px)] min-h-[560px] w-full rounded-2xl border-2 border-line bg-white"}
         allow="microphone; camera; fullscreen" />
     </div>

@@ -1,4 +1,4 @@
-// A program in the Coding Lab editor for a teacher: their own program (editable), or a student's (run it and mark it).
+// A program in the Scratch Lab editor for a teacher: their own program (editable), or a student's (run it and mark it).
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -17,7 +17,7 @@ export default async function TeacherProject({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={ex ? `/teacher/coding/exercise/${ex.id}` : "/teacher/coding"} className="text-sm font-bold text-brand underline">← {ex ? ex.title : "Coding Lab"}</Link>
+        <Link href={ex ? `/teacher/coding/exercise/${ex.id}` : "/teacher/coding"} className="text-sm font-bold text-brand underline">← {ex ? ex.title : "Scratch Lab"}</Link>
         {own && !ex ? (
           <form action={renameProject.bind(null, p.id)} className="flex items-center gap-2">
             <input name="title" defaultValue={p.title} maxLength={80} aria-label="Program name" className="rounded-xl border border-line bg-surface px-3 py-1.5 text-xl font-extrabold" />

@@ -1,4 +1,4 @@
-// Practice questions for the Coding Lab course. `code` is a script in scratchblocks text, drawn as blocks above the question.
+// Practice questions for the Scratch Lab course. `code` is a script in scratchblocks text, drawn as blocks above the question.
 export type PracticeQ =
   | { type: "mcq"; q: string; code?: string; options: string[]; answer: number; why: string }
   | { type: "tf"; q: string; code?: string; answer: boolean; why: string }

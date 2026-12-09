@@ -8,7 +8,7 @@ export const STUDENT_NAV = [
   { href: "/student/practice", label: "Practice", icon: "🎯" },
   { href: "/student/tests", label: "Homework", icon: "📝" },
   { href: "/student/projects", label: "Projects", icon: "🚀" },
-  { href: "/student/coding", label: "Coding Lab", icon: "💻" },
+  { href: "/student/coding", label: "Scratch Lab", icon: "💻" },
   { href: "/student/python", label: "Python Lab", icon: "🐍" },
   { href: "/student/computer", label: "Computer", icon: "🖥️" },
   { href: "/student/kaushal", label: "Kaushal Bodh", icon: "🛠️" },
@@ -22,11 +22,11 @@ function isActive(path: string, href: string) {
   return href === "/student" ? path === "/student" : path.startsWith(href);
 }
 
-type Flags = { computer?: boolean; kaushal?: boolean; python?: boolean };
-/** The menu for a student; Computer and Kaushal Bodh show only when their school (and class) has them, and the
- *  Python Lab only for the classes it is written for (6–8). */
-const navFor = ({ computer = false, kaushal = false, python = false }: Flags) =>
-  STUDENT_NAV.filter((n) => (computer || n.href !== "/student/computer") && (kaushal || n.href !== "/student/kaushal") && (python || n.href !== "/student/python"));
+type Flags = { computer?: boolean; kaushal?: boolean; python?: boolean; scratch?: boolean };
+/** The menu for a student; Computer, Kaushal Bodh, the Scratch Lab and the Python Lab show only when their school has
+ *  them (switched on by the super-admin), and the Python Lab only for the classes it is written for (6–8). */
+const navFor = ({ computer = false, kaushal = false, python = false, scratch = false }: Flags) =>
+  STUDENT_NAV.filter((n) => (computer || n.href !== "/student/computer") && (kaushal || n.href !== "/student/kaushal") && (python || n.href !== "/student/python") && (scratch || n.href !== "/student/coding"));
 
 export function SideNav(flags: Flags) {
   const path = usePathname();
@@ -45,7 +45,7 @@ export function SideNav(flags: Flags) {
 export function BottomNav(flags: Flags) {
   const path = usePathname();
   // Phones have room for about seven items: Computer, Kaushal Bodh and Python Lab take the places of Me (the header's
-  // avatar opens Me), then Games (also on the Home page), then Python Lab itself (linked from the Coding Lab page).
+  // avatar opens Me), then Games (also on the Home page), then Python Lab itself (linked from the Scratch Lab page).
   let items = navFor(flags).filter((n) => n.href !== "/student/rewards" && n.href !== "/student/projects" && n.href !== "/student/leaderboard");
   for (const drop of ["/student/me", "/student/games", "/student/python"]) if (items.length > 7) items = items.filter((n) => n.href !== drop);
   return (

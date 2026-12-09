@@ -1,4 +1,4 @@
-// Coding Lab practice: 8 questions per chapter, Classes 3–8.
+// Scratch Lab practice: 8 questions per chapter, Classes 3–8.
 import type { PracticeQ, ClassPractice } from "./types";
 import { P3 } from "./p3";
 import { P4 } from "./p4";

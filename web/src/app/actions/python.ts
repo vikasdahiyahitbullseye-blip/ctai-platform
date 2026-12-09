@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { requireLab } from "@/lib/labs";
 import { addXp } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
 import { gradePyPractice, pyChapterFor } from "@/lib/pythonCourse";
@@ -29,6 +30,7 @@ const refresh = (cls: number, n: number) => { revalidatePath(`/student/python/${
 /** Marks a chapter's practice questions. Students' best scores are saved; XP only for improving the best. */
 export async function checkPythonPractice(cls: number, n: number, answers: (string | null)[]) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "python");
   const { course, chapter } = chapterOrThrow(cls, n);
   if (!Array.isArray(answers)) throw new Error("No answers");
   const { checked, score, total } = gradePyPractice(chapter, answers.slice(0, 50).map((a) => (a == null ? null : String(a).slice(0, 40))));
@@ -51,6 +53,7 @@ export async function checkPythonPractice(cls: number, n: number, answers: (stri
 /** Saves a student's program for an exercise after it was checked in the browser. Returns the model answer once solved. */
 export async function savePythonExercise(cls: number, n: number, k: number, code: string, passed: number) {
   const user = await requireUser("STUDENT", "TEACHER", "ADMIN");
+  await requireLab(user, "python");
   const { course, chapter } = chapterOrThrow(cls, n);
   const ex = chapter.exercises[Number(k)];
   if (!ex || typeof code !== "string") throw new Error("Exercise not found");
@@ -81,6 +84,7 @@ const testPage = (a: { classLevel: number; chapter: number; id: string }) => `/s
 /** Opens the unfinished attempt, or starts a new one if the test is open for the student's section. */
 export async function startPythonTest(cls: number, n: number) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "python");
   const { course, chapter } = chapterOrThrow(cls, n);
   await requireOwnPythonClass(user.id, course.cls);
   const where = { userId: user.id, classLevel: course.cls, chapter: chapter.n };
@@ -95,6 +99,7 @@ export async function startPythonTest(cls: number, n: number) {
 
 async function ownOpenAttempt(id: string) {
   const user = await requireUser("STUDENT");
+  await requireLab(user, "python");
   const a = await prisma.pythonTestAttempt.findUnique({ where: { id } });
   if (!a || a.userId !== user.id) throw new Error("Test not found");
   return a;

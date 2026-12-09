@@ -1,29 +1,19 @@
 "use server";
-// Kaushal Bodh: the super-admin's switch for a school, a student's project choices, logbook steps and the quiz.
+// Kaushal Bodh (switched on per school in actions/labs.ts): a student's project choices, logbook steps and the quiz.
 // Every step is checked automatically when it is saved; teachers only read the report.
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { audit, requireUser } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { addXp, award } from "@/lib/progress";
 import { XP } from "@/lib/gamification";
 import { saveUpload } from "@/lib/files";
 import { gradeList } from "@/lib/codingPractice";
 import { checkStep, projectProgress, stepsOf, type Data, type FileRef } from "@/lib/kaushalCheck";
+import { schoolHasLab } from "@/lib/labs";
 import { kaushalGrade, parseData, progressFor, studentProject } from "@/lib/kaushal";
 import { projectByKey } from "../../../prisma/content/kaushal";
 
 const MAX_PHOTOS = 4;
-
-/** Super-admin: switches Kaushal Bodh on or off for a school. */
-export async function setSchoolKaushal(schoolId: string, on: boolean) {
-  const hq = await requireUser("SUPERADMIN");
-  const school = await prisma.school.findUnique({ where: { id: schoolId } });
-  if (!school || school.isHq) throw new Error("School not found");
-  if (on) await prisma.schoolKaushal.upsert({ where: { schoolId }, create: { schoolId }, update: {} });
-  else await prisma.schoolKaushal.deleteMany({ where: { schoolId } });
-  await audit(hq, on ? "kaushal.on" : "kaushal.off", school.name);
-  revalidatePath(`/hq/schools/${schoolId}`);
-}
 
 /** Student: picks the project for one kind of work. Earlier logbooks are kept, so switching back loses nothing. */
 export async function chooseKaushalProject(key: string) {
@@ -67,9 +57,12 @@ export async function saveKaushalStep(key: string, stepId: string, form: FormDat
         v = [...keep, ...added];
       }
       if (f.kind === "tool" && f.tool === "scratch" && v && typeof v === "object" && (v as { done?: boolean }).done) {
-        // The Scratch game counts once the student has a project saved in the Coding Lab.
-        const n = await prisma.codingProject.count({ where: { ownerId: user.id } });
-        v = { done: n > 0 };
+        // The Scratch game counts once the student has a project saved in the Scratch Lab. A school without the
+        // Scratch Lab uses its own Scratch editor, so the student's tick is taken as it is.
+        if (await schoolHasLab(user.schoolId, "scratch")) {
+          const n = await prisma.codingProject.count({ where: { ownerId: user.id } });
+          v = { done: n > 0 };
+        }
       }
       if (v !== undefined) data[f.id] = v;
     }
