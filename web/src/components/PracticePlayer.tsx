@@ -11,18 +11,20 @@ import { answerInstant, skipInstant, nextQuestion, skippedQuestion, finishAttemp
 import { DIFFICULTY } from "@/lib/constants";
 
 type Feedback = { correct: boolean; solution: string; solutionFigures?: string | null; correctText: string; xp: number; visual?: Visual | null };
+/** An already-answered puzzle: the student's answer and its feedback, shown again when the page is opened or refreshed. */
+type Done = { feedback: Feedback; value: AnswerValue };
 
 /**
  * Instant-feedback player for practice rounds and Puzzle of the Day.
  * In practice a student can skip a question and come back to it any time before the round ends
  * (the skipped tray), and the round asks about skipped questions before finishing.
  */
-export function PracticePlayer({ attemptId, initial, answered, total, mode, big, skippedIds = [] }: { attemptId: string; initial: ClientQuestion | null; answered: number; total: number; mode: "PRACTICE" | "PUZZLE"; big: boolean; skippedIds?: string[] }) {
+export function PracticePlayer({ attemptId, initial, answered, total, mode, big, skippedIds = [], done }: { attemptId: string; initial: ClientQuestion | null; answered: number; total: number; mode: "PRACTICE" | "PUZZLE"; big: boolean; skippedIds?: string[]; done?: Done }) {
   const [q, setQ] = useState(initial);
   const [count, setCount] = useState(answered);
-  const [value, setValue] = useState<AnswerValue>(null);
+  const [value, setValue] = useState<AnswerValue>(done?.value ?? null);
   const [hint, setHint] = useState(false);
-  const [fb, setFb] = useState<Feedback | null>(null);
+  const [fb, setFb] = useState<Feedback | null>(done?.feedback ?? null);
   const [xp, setXp] = useState(0);
   const [party, setParty] = useState(0);
   const [skipped, setSkipped] = useState<string[]>(skippedIds);

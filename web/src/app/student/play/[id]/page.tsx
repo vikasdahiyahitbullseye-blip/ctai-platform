@@ -7,6 +7,8 @@ import { PracticePlayer } from "@/components/PracticePlayer";
 import { TestPlayer } from "@/components/TestPlayer";
 import { AssignmentPlayer } from "@/components/AssignmentPlayer";
 import { PageHeader } from "@/components/ui";
+import { instantFeedback } from "@/lib/instantFeedback";
+import { XP } from "@/lib/gamification";
 
 export default async function PlayPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,9 +18,24 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
     include: { responses: true, taskResponses: { include: { file: true } }, assessment: { include: { items: { include: { question: true }, orderBy: { position: "asc" } }, tasks: { orderBy: { position: "asc" } } } } },
   });
   if (!attempt || attempt.userId !== user.id) notFound();
-  if (attempt.submittedAt) redirect(`/student/result/${id}`);
   const big = attempt.assessment.classLevel <= 5;
   const kind = attempt.assessment.kind;
+
+  // The Puzzle of the Day closes as soon as it is answered. Its page then keeps showing the answer, whether it was
+  // right and the solution (also after a reload), until the student presses Finish; redirecting here instead made the
+  // screen go blank when the page refreshed right after the answer was checked.
+  if (kind === "PUZZLE") {
+    const q = attempt.assessment.items[0].question;
+    const r = attempt.responses.find((x) => x.questionId === q.id);
+    const done = attempt.submittedAt ? { feedback: instantFeedback(q, !!r?.correct, r?.correct ? XP.PUZZLE_SOLVED : 0), value: r?.answer ? JSON.parse(r.answer) : null } : undefined;
+    return (
+      <div>
+        <PageHeader title="🧩 Puzzle of the Day" subtitle="One try only — think it through!" />
+        <PracticePlayer attemptId={id} initial={toClient(q)} answered={done ? 1 : 0} total={1} mode="PUZZLE" big={big} done={done} />
+      </div>
+    );
+  }
+  if (attempt.submittedAt) redirect(`/student/result/${id}`);
 
   if (kind === "PRACTICE") {
     const [q, total] = await Promise.all([nextPracticeQuestion(prisma, id), practiceSetSize(prisma, id)]);
@@ -26,15 +43,6 @@ export default async function PlayPage({ params }: { params: Promise<{ id: strin
       <div>
         <PageHeader title={`Practice: ${attempt.assessment.title}`} />
         <PracticePlayer attemptId={id} initial={q ? toClient(q, { withHint: true }) : null} answered={attempt.responses.length} total={total} mode="PRACTICE" big={big} skippedIds={attempt.responses.filter((r) => r.answer === null && r.correct === null).map((r) => r.questionId)} />
-      </div>
-    );
-  }
-  if (kind === "PUZZLE") {
-    const q = attempt.assessment.items[0].question;
-    return (
-      <div>
-        <PageHeader title="🧩 Puzzle of the Day" subtitle="One try only — think it through!" />
-        <PracticePlayer attemptId={id} initial={toClient(q)} answered={0} total={1} mode="PUZZLE" big={big} />
       </div>
     );
   }

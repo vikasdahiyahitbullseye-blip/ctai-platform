@@ -1,11 +1,11 @@
 "use server";
-import { visualFor } from "@/lib/visuals";
+import { instantFeedback } from "@/lib/instantFeedback";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { nextPracticeQuestion, saveAnswer, submitAttempt } from "@/lib/attempts";
 import { toClient } from "@/lib/questions";
-import { formatAnswer, type AnswerValue } from "@/lib/scoring";
+import type { AnswerValue } from "@/lib/scoring";
 import { studentSection, puzzleOfTheDay } from "@/lib/student";
 import { XP } from "@/lib/gamification";
 
@@ -60,12 +60,17 @@ export async function nextQuestion(attemptId: string) {
 export async function answerInstant(attemptId: string, questionId: string, answer: AnswerValue, usedHint: boolean) {
   const { attempt } = await ownAttempt(attemptId);
   if (attempt.assessment.kind !== "PRACTICE" && attempt.assessment.kind !== "PUZZLE") throw new Error("Not an instant-feedback attempt");
-  const res = (await saveAnswer(prisma, attemptId, questionId, answer, { usedHint })) as { correct: boolean; solution: string; solutionFigures: string | null; answer: AnswerValue };
   const q = await prisma.question.findUniqueOrThrow({ where: { id: questionId } });
+  if (attempt.assessment.kind === "PUZZLE" && attempt.submittedAt) {
+    // One try only: a puzzle that is already answered (say, in another tab) keeps its first answer.
+    const r = await prisma.response.findUnique({ where: { attemptId_questionId: { attemptId, questionId } } });
+    return instantFeedback(q, !!r?.correct, 0);
+  }
+  const res = (await saveAnswer(prisma, attemptId, questionId, answer, { usedHint })) as { correct: boolean };
   const xp = attempt.assessment.kind === "PUZZLE"
     ? (res.correct ? XP.PUZZLE_SOLVED : 0)
     : XP.PRACTICE_ATTEMPT + (res.correct ? (usedHint ? XP.PRACTICE_CORRECT_WITH_HINT : XP.PRACTICE_CORRECT) : 0);
-  return { correct: res.correct, solution: res.solution, solutionFigures: res.solutionFigures, correctText: formatAnswer(q.type, JSON.parse(q.options), res.answer), xp, visual: visualFor(q.code, q.visual) };
+  return instantFeedback(q, res.correct, xp);
 }
 
 /** Skips a practice question: it counts towards the round but not as right or wrong, and earns no XP. */
