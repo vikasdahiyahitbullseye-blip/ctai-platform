@@ -8,15 +8,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <AppShell
       user={user}
       nav={[
-        ...(user.role === "GROUPADMIN" ? [{ href: "/group", label: `← All schools (${user.school.name})` }] : []),
-        { href: "/admin", label: "Overview" },
-        { href: "/admin/classes", label: "Classes" },
-        { href: "/admin/teachers", label: "Teachers" },
-        { href: "/admin/students", label: "Students" },
-        { href: "/admin/import", label: "Bulk import" },
-        { href: "/admin/bulk-edit", label: "Bulk edit" },
-        { href: "/admin/audit", label: "Activity log" },
-        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos" }] : []),
+        ...(user.role === "GROUPADMIN" ? [{ href: "/group", label: `← All schools (${user.school.name})`, icon: "🏫" }] : []),
+        { href: "/admin", label: "Overview", icon: "🏠" },
+        { href: "/admin/classes", label: "Classes", icon: "🏫" },
+        { href: "/admin/teachers", label: "Teachers", icon: "🧑‍🏫" },
+        { href: "/admin/students", label: "Students", icon: "🎒" },
+        { href: "/admin/import", label: "Bulk import", icon: "📥" },
+        { href: "/admin/bulk-edit", label: "Bulk edit", icon: "✏️" },
+        { href: "/admin/audit", label: "Activity log", icon: "📜" },
+        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos", icon: "🎬" }] : []),
       ]}
     >
       {children}

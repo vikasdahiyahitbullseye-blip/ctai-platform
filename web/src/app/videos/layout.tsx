@@ -7,5 +7,5 @@ import { canUploadVideos } from "@/lib/videos";
 export default async function VideosLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   if (!(await canUploadVideos(user))) notFound();
-  return <AppShell user={user} nav={[{ href: homeFor(user.role), label: "← Home" }, { href: "/videos", label: "Concept videos" }]}>{children}</AppShell>;
+  return <AppShell user={user} nav={[{ href: homeFor(user.role), label: "← Home", icon: "🏠" }, { href: "/videos", label: "Concept videos", icon: "🎬" }]}>{children}</AppShell>;
 }

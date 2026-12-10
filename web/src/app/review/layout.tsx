@@ -8,11 +8,11 @@ export default async function ReviewLayout({ children }: { children: React.React
     <AppShell
       user={user}
       nav={[
-        { href: "/review", label: "Approve questions" },
-        { href: "/review?state=APPROVED", label: "Approved" },
-        { href: "/review?state=REJECTED", label: "Rejected" },
-        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos" }] : []),
-        ...(user.role === "SUPERADMIN" ? [{ href: "/hq", label: "HQ" }, { href: "/studio", label: "Content studio" }] : []),
+        { href: "/review", label: "Approve questions", icon: "✅" },
+        { href: "/review?state=APPROVED", label: "Approved", icon: "👍" },
+        { href: "/review?state=REJECTED", label: "Rejected", icon: "🚫" },
+        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos", icon: "🎬" }] : []),
+        ...(user.role === "SUPERADMIN" ? [{ href: "/hq", label: "HQ", icon: "🏢" }, { href: "/studio", label: "Content studio", icon: "🎨" }] : []),
       ]}
     >
       {children}

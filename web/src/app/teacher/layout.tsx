@@ -11,22 +11,22 @@ export default async function TeacherLayout({ children }: { children: React.Reac
     <AppShell
       user={user}
       nav={[
-        { href: "/teacher", label: "My classes" },
-        { href: "/teacher/plan", label: "Year plan" },
-        { href: "/teacher/library", label: "Library" },
-        { href: "/teacher/generator", label: "Test generator" },
-        { href: "/teacher/tests", label: "Tests" },
-        { href: "/teacher/assignments", label: "Homework" },
-        { href: "/teacher/projects", label: "Projects" },
-        ...(labs.scratch ? [{ href: "/teacher/coding", label: "Scratch Lab" }] : []),
-        ...(labs.python ? [{ href: "/teacher/python", label: "Python Lab" }] : []),
-        ...((await schoolHasComputer(user.schoolId)) ? [{ href: "/teacher/computer", label: "Computer" }] : []),
-        ...(labs.kaushal ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh" }] : []),
-        { href: "/teacher/curriculum", label: "Curriculum map" },
-        { href: "/teacher/resources", label: "Resources" },
-        { href: "/teacher/questions", label: "Question bank" },
-        { href: "/teacher/visuals", label: "3-D explanations" },
-        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos" }] : []),
+        { href: "/teacher", label: "My classes", icon: "🏠" },
+        { href: "/teacher/plan", label: "Year plan", icon: "🗓️" },
+        { href: "/teacher/library", label: "Library", icon: "📚" },
+        { href: "/teacher/generator", label: "Test generator", icon: "⚙️" },
+        { href: "/teacher/tests", label: "Tests", icon: "📝" },
+        { href: "/teacher/assignments", label: "Homework", icon: "📒" },
+        { href: "/teacher/projects", label: "Projects", icon: "🚀" },
+        ...(labs.scratch ? [{ href: "/teacher/coding", label: "Scratch Lab", icon: "💻" }] : []),
+        ...(labs.python ? [{ href: "/teacher/python", label: "Python Lab", icon: "🐍" }] : []),
+        ...((await schoolHasComputer(user.schoolId)) ? [{ href: "/teacher/computer", label: "Computer", icon: "🖥️" }] : []),
+        ...(labs.kaushal ? [{ href: "/teacher/kaushal", label: "Kaushal Bodh", icon: "🛠️" }] : []),
+        { href: "/teacher/curriculum", label: "Curriculum map", icon: "🧭" },
+        { href: "/teacher/resources", label: "Resources", icon: "📂" },
+        { href: "/teacher/questions", label: "Question bank", icon: "❓" },
+        { href: "/teacher/visuals", label: "3-D explanations", icon: "🧊" },
+        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos", icon: "🎬" }] : []),
       ]}
     >
       {children}

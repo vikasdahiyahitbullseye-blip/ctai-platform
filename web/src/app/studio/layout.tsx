@@ -8,15 +8,15 @@ export default async function StudioLayout({ children }: { children: React.React
     <AppShell
       user={user}
       nav={[
-        { href: "/studio", label: "Studio home" },
-        { href: "/studio/questions", label: "Questions" },
-        { href: "/studio/import", label: "Import" },
-        { href: "/studio/plan", label: "Teaching plan" },
-        { href: "/studio/resources", label: "Resources" },
-        { href: "/studio/projects", label: "Project kits" },
-        { href: "/studio/connections", label: "Subject links" },
-        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos" }] : []),
-        ...(user.role === "SUPERADMIN" ? [{ href: "/review", label: "Approve questions" }, { href: "/hq", label: "HQ" }] : []),
+        { href: "/studio", label: "Studio home", icon: "🏠" },
+        { href: "/studio/questions", label: "Questions", icon: "❓" },
+        { href: "/studio/import", label: "Import", icon: "📥" },
+        { href: "/studio/plan", label: "Teaching plan", icon: "🗓️" },
+        { href: "/studio/resources", label: "Resources", icon: "📂" },
+        { href: "/studio/projects", label: "Project kits", icon: "🧰" },
+        { href: "/studio/connections", label: "Subject links", icon: "🔗" },
+        ...((await canUploadVideos(user)) ? [{ href: "/videos", label: "Concept videos", icon: "🎬" }] : []),
+        ...(user.role === "SUPERADMIN" ? [{ href: "/review", label: "Approve questions", icon: "✅" }, { href: "/hq", label: "HQ", icon: "🏢" }] : []),
       ]}
     >
       {children}
