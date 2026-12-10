@@ -15,7 +15,7 @@ export default async function StudioQuestions({ searchParams }: { searchParams: 
     ...(sp.source ? { source: sp.source } : {}),
     ...(sp.approval ? { approval: sp.approval } : {}),
     ...(sp.part ? { chapter: { part: sp.part } } : {}),
-    ...(sp.q ? { OR: [{ stem: { contains: sp.q } }, { code: { contains: sp.q } }] } : {}),
+    ...(sp.q ? { OR: [{ stem: { contains: sp.q, mode: "insensitive" as const } }, { code: { contains: sp.q, mode: "insensitive" as const } }] } : {}),
   };
   const questions = await prisma.question.findMany({ where, include: { chapter: true }, orderBy: [{ updatedAt: "desc" }], take: 150 });
   const sel = "rounded-xl border border-line bg-surface px-3 py-2 text-sm";

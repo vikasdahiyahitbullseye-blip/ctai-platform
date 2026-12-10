@@ -27,7 +27,7 @@ export default async function QuestionBank({ searchParams }: { searchParams: Pro
     ...(sp.skill ? { skills: { contains: sp.skill } } : {}),
     ...(sp.type ? { type: sp.type } : {}),
     ...(sp.d ? { difficulty: Number(sp.d) } : {}),
-    ...(sp.q ? { stem: { contains: sp.q } } : {}),
+    ...(sp.q ? { stem: { contains: sp.q, mode: "insensitive" as const } } : {}),
     ...(sp.source === "CBSE" ? { source: "CBSE" } : sp.source === "OURS" ? { source: { not: "CBSE" } } : {}),
     ...picWhere,
   };

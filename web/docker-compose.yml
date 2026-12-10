@@ -1,0 +1,16 @@
+# Local PostgreSQL for development:  docker compose up -d
+# Matches DATABASE_URL in .env.example.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ctai
+      POSTGRES_PASSWORD: ctai
+      POSTGRES_DB: ctai
+    ports:
+      - "5432:5432"
+    volumes:
+      - ctai-pg:/var/lib/postgresql/data
+volumes:
+  ctai-pg:

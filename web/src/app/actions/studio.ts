@@ -14,7 +14,8 @@ async function chapterFor(classLevel: number, part: string, number: number) {
 }
 
 async function nextCode(classLevel: number, part: string, ch: number, skill: string, type: string) {
-  const prefix = `C${classLevel}-${part}-${type === "SHORT" ? "S" : ""}${String(ch).padStart(2, "0")}-${skill.slice(0, 3)}-`;
+  // "ST" codes: questions made in the studio never share a code with the content files (prisma/content/sync.ts).
+  const prefix = `ST${classLevel}-${part}-${type === "SHORT" ? "S" : ""}${String(ch).padStart(2, "0")}-${skill.slice(0, 3)}-`;
   const last = await prisma.question.findMany({ where: { code: { startsWith: prefix } }, select: { code: true } });
   const max = last.reduce((m, q) => Math.max(m, Number(q.code.split("-").pop())), 0);
   return `${prefix}${String(max + 1).padStart(4, "0")}`;

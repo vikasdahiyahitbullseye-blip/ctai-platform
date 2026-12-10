@@ -4,10 +4,13 @@ import { requireUser } from "@/lib/auth";
 import { PART_LABEL } from "@/lib/constants";
 import { Card, PageHeader, Pill, btn } from "@/components/ui";
 import { compDeckCode, deckCode } from "@/lib/decks";
+import { storage } from "@/lib/storage";
+import { DirectUploadForm } from "@/components/DirectUploadForm";
 import { MODULES as COMPUTER_MODULES, UNITS, partLabel, unitKey } from "../../../../prisma/content/computer";
 
 export default async function HqSlides({ searchParams }: { searchParams: Promise<{ cls?: string; done?: string; error?: string }> }) {
   await requireUser("SUPERADMIN");
+  const direct = storage().driver === "s3";
   const sp = await searchParams;
   if (sp.cls === "computer") return <ComputerDecks done={sp.done} error={sp.error} />;
   const cls = Math.min(8, Math.max(3, Number(sp.cls) || 3));
@@ -36,11 +39,7 @@ export default async function HqSlides({ searchParams }: { searchParams: Promise
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                     <a href={`/api/slides/${c.id}`} className="font-medium text-brand">⬇ Download what teachers get</a>
                     {e && <a href={`/api/slides/${c.id}?generated=1`} className="font-medium text-brand">⬇ Download the generated deck</a>}
-                    <form action={`/api/slides/${c.id}`} method="post" encType="multipart/form-data" className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="op" value="upload" />
-                      <input type="file" name="file" required accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" aria-label={`Edited deck for ${c.title}`} className="text-sm" />
-                      <button className={btn.secondary}>{e ? "Replace edited deck" : "Upload edited deck"}</button>
-                    </form>
+                    <DirectUploadForm action={`/api/slides/${c.id}`} direct={direct} purpose="deck" target={c.id} op="upload" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" buttonLabel={e ? "Replace edited deck" : "Upload edited deck"} className="flex flex-wrap items-center gap-2" />
                     {e && <form action={`/api/slides/${c.id}`} method="post"><input type="hidden" name="op" value="revert" /><button className="font-medium text-bad">Go back to the generated deck</button></form>}
                   </div>
                 </li>
@@ -65,6 +64,7 @@ function SlidesNav({ active }: { active: string }) {
 
 /** Computer module units: one deck per unit (36), with the same download / upload / revert controls. */
 async function ComputerDecks({ done, error }: { done?: string; error?: string }) {
+  const direct = storage().driver === "s3";
   const units = UNITS.filter((u) => u.lessons.length);
   const edited = await prisma.resource.findMany({ where: { code: { in: units.map((u) => compDeckCode(unitKey(u))) } }, include: { file: true } });
   const byCode = new Map(edited.map((r) => [r.code, r]));
@@ -89,11 +89,7 @@ async function ComputerDecks({ done, error }: { done?: string; error?: string })
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
                     <a href={`/api/computer-slides/${key}`} className="font-medium text-brand">⬇ Download what teachers get</a>
                     {e && <a href={`/api/computer-slides/${key}?generated=1`} className="font-medium text-brand">⬇ Download the generated deck</a>}
-                    <form action={`/api/computer-slides/${key}`} method="post" encType="multipart/form-data" className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="op" value="upload" />
-                      <input type="file" name="file" required accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" aria-label={`Edited deck for ${u.title}`} className="text-sm" />
-                      <button className={btn.secondary}>{e ? "Replace edited deck" : "Upload edited deck"}</button>
-                    </form>
+                    <DirectUploadForm action={`/api/computer-slides/${key}`} direct={direct} purpose="computer-deck" target={key} op="upload" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" buttonLabel={e ? "Replace edited deck" : "Upload edited deck"} className="flex flex-wrap items-center gap-2" />
                     {e && <form action={`/api/computer-slides/${key}`} method="post"><input type="hidden" name="op" value="revert" /><button className="font-medium text-bad">Go back to the generated deck</button></form>}
                   </div>
                 </li>

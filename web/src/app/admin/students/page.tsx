@@ -11,7 +11,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const sections = await prisma.classSection.findMany({ where: { schoolId: user.schoolId }, orderBy: [{ classLevel: "asc" }, { section: "asc" }] });
   const sectionId = sp.section ?? sections[0]?.id;
   const students = await prisma.user.findMany({
-    where: { schoolId: user.schoolId, role: "STUDENT", ...(sp.q ? { name: { contains: sp.q } } : { enrollments: { some: { sectionId } } }) },
+    where: { schoolId: user.schoolId, role: "STUDENT", ...(sp.q ? { name: { contains: sp.q, mode: "insensitive" as const } } : { enrollments: { some: { sectionId } } }) },
     include: { enrollments: { include: { section: true } } },
     orderBy: [{ rollNo: "asc" }, { name: "asc" }],
   });

@@ -4,10 +4,15 @@ import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
 import { prisma } from "./db";
 
-const WORDS = ["tiger", "mango", "river", "rocket", "panda", "comet", "lotus", "falcon", "pixel", "ocean", "maple", "cobra", "jumbo", "zebra", "orbit", "koala"];
+const WORDS = ["tiger", "mango", "river", "rocket", "panda", "comet", "lotus", "falcon", "pixel", "ocean", "maple", "cobra", "jumbo", "zebra", "orbit", "koala",
+  "parrot", "garden", "planet", "candle", "dragon", "violet", "pepper", "jungle", "silver", "bamboo", "rainbow", "button", "turtle", "meadow", "puzzle", "sunset"];
 
+/** Passwords need at least this many characters (temporary ones are longer). */
+export const MIN_PASSWORD = 8;
+
+/** A temporary password a child can type: a word and four digits, e.g. "rocket4821" (at least 9 characters). */
 export function tempPassword() {
-  return `${WORDS[randomInt(WORDS.length)]}${randomInt(10, 100)}`;
+  return `${WORDS[randomInt(WORDS.length)]}${randomInt(1000, 10000)}`;
 }
 
 function slug(s: string) {

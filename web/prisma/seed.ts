@@ -1,38 +1,16 @@
-// Seeds the curriculum, original question bank and a demo school with simulated activity.
+// Local / staging only: wipes the database, loads the content (prisma/content/sync.ts) and adds a demo school with
+// simulated activity. Servers use prisma/sync-content.ts and prisma/bootstrap-superadmin.ts instead.
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { CURRICULUM } from "../src/lib/constants";
+import { syncContent } from "./content/sync";
 import { rng, generatePaper } from "../src/lib/generator";
 import { saveAnswer, submitAttempt, nextPracticeQuestion } from "../src/lib/attempts";
 import { parseSkills } from "../src/lib/progress";
-import { class3 } from "./content/class3";
-import { class6, class6Short } from "./content/class6";
-import { class4 } from "./content/class4";
-import { class5 } from "./content/class5";
-import { class7 } from "./content/class7";
-import { class8 } from "./content/class8";
-import { class3more } from "./content/class3more";
-import { class6more } from "./content/class6more";
-import { CONNECTIONS } from "./content/connections";
-import { PROJECT_KITS } from "./content/projects";
-import { RESOURCES } from "./content/resources";
 import { ANIMALS, BACKGROUNDS } from "../src/lib/avatar";
 import { saveTaskResponse, markWork } from "../src/lib/attempts";
-import type { SeedQuestion } from "./content/types";
-import { balanceOptions } from "./content/balance";
-import { finishSolution } from "./content/solution";
-import { generateBank, generateCbseLevel, generateScenario } from "./content/gen";
-import { generateBalanced, type ChapterStats } from "./content/gen/v3";
-import { generateBookSets } from "./content/gen/v3/book";
-import { placeByKind } from "./content/gen/v3/cbseKinds";
 import { DEMO_EXERCISES, starterSb3 } from "./content/coding/demo";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { storage } from "../src/lib/storageDrivers";
 import { randomUUID } from "node:crypto";
-import path from "node:path";
-import { buildClassLibrary } from "../src/lib/library";
-import { cbseQuestions } from "./content/cbse";
-import { standaloneHelpbook, standaloneCbseStem, trimCbseSolution } from "./content/standalone";
-import { HELPBOOK, helpbookRef, solutionWithAnswer, workedSolution, workedFigures } from "./content/helpbook";
 
 const db = new PrismaClient();
 const rand = rng(2026);
@@ -43,146 +21,23 @@ const FIRST = ["Aarav", "Diya", "Kabir", "Ananya", "Vihaan", "Ishita", "Reyansh"
 const LAST = ["Sharma", "Verma", "Iyer", "Khan", "Patel", "Reddy", "Singh", "Das", "Nair", "Gupta", "Joshi", "Mehta", "Bose", "Kaur", "Rao"];
 
 async function main() {
+  // Demo data only: this wipes every table. Never on a live server (use `npm run content:sync` there).
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "yes") {
+    throw new Error("seed.ts wipes the database and adds a demo school. It will not run with NODE_ENV=production. For a server, use `npm run content:sync` (content only) and `npm run bootstrap:superadmin`.");
+  }
+  const real = await db.school.count({ where: { code: { notIn: ["HQ", "DPS-DEL", "DPS-NOI"] } } });
+  if (real && !process.argv.includes("--wipe")) {
+    throw new Error(`This database has ${real} school(s) that are not demo schools. seed.ts would delete them. Re-run with --wipe only if you really mean to.`);
+  }
   // Wipe in dependency order.
-  for (const m of ["kaushalQuizResult", "kaushalEntry", "kaushalChoice", "schoolKaushal", "computerQuizResult", "computerTestAttempt", "computerPracticeResult", "computerClassPlan", "schoolComputerModule", "sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
+  for (const m of ["rateLimitEvent", "kaushalQuizResult", "kaushalEntry", "kaushalChoice", "schoolKaushal", "computerPracticalResult", "computerQuizResult", "computerTestAttempt", "computerPracticeResult", "computerClassPlan", "schoolComputerModule", "pythonExerciseResult", "pythonTestAttempt", "pythonPracticeResult", "codingTestAttempt", "codingPracticeResult", "codingProject", "codingExercise", "sectionUnlock", "gamePlay", "studentGroupMember", "studentGroup", "lessonLog", "lesson", "missionClaim", "classChallenge", "rubricScore", "projectReflection", "milestoneSubmission", "projectTeamMember", "projectTeam", "projectRun", "rubricCriterion", "projectMilestone", "projectKit", "taskResponse", "assignmentTask", "subjectLink", "resource", "storedFile", "auditLog", "observation", "userBadge", "xpEvent", "response", "attempt", "assessmentAssignment", "assessmentItem", "assessment", "question", "chapter", "teacherAssignment", "enrollment", "classSection", "user", "school", "schoolGroup"] as const) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db as any)[m].deleteMany();
   }
 
-  // Curriculum
-  const chapterId: Record<string, string> = {};
-  for (const [cls, parts] of Object.entries(CURRICULUM)) {
-    for (const [part, titles] of Object.entries(parts)) {
-      for (const [i, title] of (titles as string[]).entries()) {
-        const key = `${cls}-${part}-${i + 1}`;
-        const conn = CONNECTIONS[key];
-        const c = await db.chapter.create({ data: { classLevel: Number(cls), part, number: i + 1, title, hours: part === "AI" ? 5 : null, focus: conn?.focus } });
-        chapterId[key] = c.id;
-        const links = [...(conn?.links ?? [])];
-        if (part === "CT") links.unshift({ subject: "MATHS", topic: `NCERT Mathematics — "${title}"`, how: "This CT chapter is the companion to the Maths chapter of the same name: teach the Maths concept, then use these thinking questions in the same period." });
-        for (const l of links) await db.subjectLink.create({ data: { chapterId: c.id, ...l } });
-      }
-    }
-  }
-
-  // Question bank
-  const counters: Record<string, number> = {};
-  const addQuestions = async (cls: number, list: SeedQuestion[], source = "AUTHORED", current = false) => {
-    for (const raw of list) {
-      const q = balanceOptions(raw);
-      const part = q.part ?? "CT";
-      const key = `${cls}-${part}-${q.ch}`;
-      if (!chapterId[key]) continue; // only chapters in the CBSE handbooks
-      counters[key] = (counters[key] ?? 0) + 1;
-      const code = `C${cls}-${part}-${source === "GENERATED" ? "G" : ""}${q.type === "SHORT" ? "S" : ""}${String(q.ch).padStart(2, "0")}-${q.skills[0].slice(0, 3)}-${String(counters[key]).padStart(4, "0")}`;
-      await db.question.create({
-        data: {
-          code,
-          classLevel: cls,
-          chapterId: chapterId[key],
-          skills: q.skills.join(","),
-          type: q.type,
-          difficulty: q.d,
-          stem: q.stem,
-          options: JSON.stringify(q.options ?? []),
-          answer: JSON.stringify(q.answer),
-          solution: finishSolution(q),
-          solutionFigures: q.solutionFigures?.length ? JSON.stringify(q.solutionFigures) : null,
-          visual: q.visual ? JSON.stringify(q.visual) : null,
-          hint: q.hint,
-          marks: q.d === 3 ? 2 : 1,
-          timeSec: 45 + q.d * 30,
-          isPuzzle: !!q.puzzle,
-          figure: q.figure ? JSON.stringify(q.figure) : null,
-          optionFigures: q.optionFigures ? JSON.stringify(q.optionFigures) : null,
-          source,
-          // The first bank was easier and shorter than the CBSE handbooks; it is kept for history but retired.
-          // Practice now comes from the help books, the CBSE handbooks, the CBSE-level CT families and the
-          // scenario-level AI / EVS families.
-          status: current ? "PUBLISHED" : "RETIRED",
-          // Hand-written questions are signed off; generated ones wait for a reviewer (still usable meanwhile).
-          approval: source === "GENERATED" ? "UNREVIEWED" : "APPROVED",
-          approvedAt: source === "GENERATED" ? null : new Date(),
-          family: q.family ?? null,
-          sourceRef: q.ref ?? null,
-        },
-      });
-    }
-  };
-  await addQuestions(3, class3);
-  await addQuestions(6, [...class6, ...class6Short]);
-  await addQuestions(3, class3more);
-  await addQuestions(6, class6more);
-  await addQuestions(4, class4);
-  await addQuestions(5, class5);
-  await addQuestions(7, class7);
-  await addQuestions(8, class8);
-
-  // Top every chapter up to 40 practice items with question families (flagged as GENERATED for review).
-  const authored: Record<number, SeedQuestion[]> = { 3: [...class3, ...class3more], 4: class4, 5: class5, 6: [...class6, ...class6Short, ...class6more], 7: class7, 8: class8 };
-  const generated = generateBank(authored);
-  for (const [cls, list] of Object.entries(generated)) await addQuestions(Number(cls), list, "GENERATED");
-
-  // CT bank: the help-book questions (CBSE level; the Thinking Spot puzzles are the Puzzle of the Day).
-  for (const r of HELPBOOK) {
-    const key = `${r.c}-CT-${r.ch}`;
-    if (!chapterId[key]) continue;
-    const own = standaloneHelpbook(r, HELPBOOK);
-    await db.question.create({
-      data: {
-        code: `HB-${r.c}-CT-${String(r.ch).padStart(2, "0")}-${r.label}`, classLevel: r.c, chapterId: chapterId[key], skills: r.skills.join(","), type: "MCQ",
-        difficulty: r.d, stem: own.stem, options: JSON.stringify(r.options), answer: JSON.stringify(r.answer), solution: finishSolution({ type: "MCQ", options: r.options, answer: r.answer, solution: workedSolution(r) ?? solutionWithAnswer(r) }),
-        solutionFigures: workedFigures(r)?.length ? JSON.stringify(workedFigures(r)) : null,
-        marks: r.d === 3 ? 2 : 1, timeSec: 60 + r.d * 30, isPuzzle: r.label.startsWith("P"),
-        figure: own.figure ? JSON.stringify(own.figure) : null,
-        source: "AUTHORED", family: "HELPBOOK", sourceRef: helpbookRef(r), approval: "APPROVED", approvedAt: new Date(),
-      },
-    });
-  }
-
-  // CBSE-level generated questions top every CT chapter up to 40 practice items (help book + CBSE handbook + these).
-  const have: Record<string, number> = {};
-  for (const r of HELPBOOK) if (!r.label.startsWith("P")) have[`${r.c}-CT-${r.ch}`] = (have[`${r.c}-CT-${r.ch}`] ?? 0) + 1;
-  for (const q of cbseQuestions()) if (q.type !== "SHORT") have[q.chapterKey] = (have[q.chapterKey] ?? 0) + 1;
-  const cbseLevel = generateCbseLevel(have);
-  for (const [cls, list] of Object.entries(cbseLevel)) await addQuestions(Number(cls), list, "GENERATED", true);
-  for (const [cls, list] of Object.entries(generateScenario(have))) await addQuestions(Number(cls), list, "GENERATED", true);
-
-  // CBSE handbook questions (before the balanced top-up, which counts them).
-  const cbse = cbseQuestions();
-  const missing = new Set<string>();
-  for (const q of cbse) {
-    const ch = chapterId[q.chapterKey];
-    if (!ch) { missing.add(q.chapterKey); continue; }
-    await db.question.create({
-      data: {
-        code: q.code, classLevel: q.classLevel, chapterId: ch, skills: q.skills.join(","), type: q.type, difficulty: q.difficulty,
-        stem: standaloneCbseStem(q.code, q.stem), options: JSON.stringify(q.options), answer: JSON.stringify(q.answer),
-        solution: q.type === "SHORT" ? q.solution : finishSolution({ type: q.type, options: q.options, answer: q.answer as never, solution: trimCbseSolution(q.solution) }),
-        solutionFigures: q.solutionFigures?.length ? JSON.stringify(q.solutionFigures) : null,
-        marks: q.type === "SHORT" ? 2 : 1, timeSec: q.type === "SHORT" ? 180 : 90, figure: q.figure ? JSON.stringify(q.figure) : null,
-        source: "CBSE", sourceRef: q.sourceRef, approval: "UNREVIEWED",
-      },
-    });
-  }
-  console.log(`CBSE handbook questions: ${cbse.filter((q) => chapterId[q.chapterKey]).length}${missing.size ? ` (no chapter for ${[...missing].join(", ")})` : ""}`);
-
-  // Balanced bank (v3): top every chapter up so that Easy / Medium / Hard are equal, every skill has its share,
-  // True/False, Fill-in and Numeric questions reach their minimums and plenty of questions have pictures.
-  // First the old help-book "More practice" sets, kept only where a chapter's CBSE questions are of the same kind
-  // (moved to that chapter, or dropped: see cbseKinds.ts); the books now print the CBSE questions instead. Then the top-up.
-  for (const [cls, list] of Object.entries(placeByKind(generateBookSets()))) await addQuestions(Number(cls), list, "GENERATED", true);
-  const stats: Record<string, ChapterStats> = {};
-  const chapterKey = Object.fromEntries(Object.entries(chapterId).map(([k, v]) => [v, k]));
-  for (const q of await db.question.findMany({ where: { status: "PUBLISHED", isPuzzle: false }, select: { chapterId: true, difficulty: true, skills: true, type: true, figure: true, optionFigures: true } })) {
-    const s = (stats[chapterKey[q.chapterId]] ??= { d: {}, skills: {}, types: {}, pics: 0, short: 0 });
-    if (q.type === "SHORT") { s.short++; continue; }
-    s.d[q.difficulty] = (s.d[q.difficulty] ?? 0) + 1;
-    for (const k of q.skills.split(",")) s.skills[k] = (s.skills[k] ?? 0) + 1;
-    s.types[q.type] = (s.types[q.type] ?? 0) + 1;
-    if (q.figure || q.optionFigures) s.pics++;
-  }
-  for (const [cls, list] of Object.entries(generateBalanced(stats))) await addQuestions(Number(cls), list, "GENERATED", true);
+  // Curriculum, question bank, resources, project kits and the class library: the same code a server runs.
+  await syncContent(db, { log: (line) => console.log(line) });
+  const chapterId: Record<string, string> = Object.fromEntries((await db.chapter.findMany()).map((c) => [`${c.classLevel}-${c.part}-${c.number}`, c.id]));
 
   // School and people
   const hash = await bcrypt.hash("demo123", 10);
@@ -362,24 +217,8 @@ async function main() {
     await db.observation.create({ data: { studentId: s.id, observerId: teacher.id, skill: pick(["PATTERN", "DECOMPOSITION", "ALGORITHMIC", "ABSTRACT"]), rating: 1 + Math.floor(rand() * 4), note: pick(notes), createdAt: new Date(now - Math.floor(rand() * 10) * DAY) } });
   }
 
-  // Resources
-  for (const r of RESOURCES) {
-    await db.resource.create({ data: { title: r.title, kind: r.kind, audience: r.audience, classLevel: r.classLevel, chapterId: r.ch ? chapterId[r.ch] : null, description: r.description, body: r.body } });
-  }
-
-  // Project kits
-  const kitIds: Record<string, string> = {};
-  for (const k of PROJECT_KITS) {
-    const kit = await db.projectKit.create({
-      data: {
-        code: k.code, classLevel: k.classLevel, title: k.title, tagline: k.tagline, emoji: k.emoji, drivingQuestion: k.drivingQuestion, overview: k.overview,
-        subjects: k.subjects.join(","), skills: k.skills.join(","), hours: k.hours, finalProduct: k.finalProduct,
-        milestones: { create: k.milestones.map((m, i) => ({ position: i + 1, phase: m.phase, title: m.title, sessions: m.sessions, studentTask: m.studentTask, teacherGuide: m.teacherGuide, deliverable: m.deliverable, evidence: m.evidence ?? "ANY" })) },
-        criteria: { create: k.rubric.map((c, i) => ({ position: i + 1, name: c.name, levels: JSON.stringify(c.levels) })) },
-      },
-    });
-    kitIds[k.code] = kit.id;
-  }
+  // Project kits (added by the content sync above)
+  const kitIds: Record<string, string> = Object.fromEntries((await db.projectKit.findMany({ select: { id: true, code: true } })).map((k) => [k.code, k.id]));
 
   // An active Weather Watchers project in 6-A, two weeks in.
   const run = await db.projectRun.create({ data: { kitId: kitIds["P6-WEATHER"], sectionId: sections["6A"].id, teacherId: computerTeacher.id, startedAt: new Date(now - 14 * DAY), dueAt: new Date(now + 40 * DAY) } });
@@ -441,11 +280,6 @@ async function main() {
   await db.classChallenge.create({ data: { sectionId: sections["3A"].id, title: "Brain Builders Week: 300 correct answers as a class!", metric: "CORRECT_ANSWERS", target: 300, rewardXp: 30, startsAt: new Date(now - 4 * DAY), endsAt: new Date(now + 3 * DAY), createdById: teacher.id } });
   await db.classChallenge.create({ data: { sectionId: sections["6A"].id, title: "Puzzle Marathon: 40 puzzles solved", metric: "PUZZLES", target: 40, rewardXp: 40, startsAt: new Date(now - 6 * DAY), endsAt: new Date(now + 8 * DAY), createdById: teacher.id } });
 
-  // Content library and yearly period plan for every class (src/lib/library.ts).
-  for (const cls of [3, 4, 5, 6, 7, 8]) {
-    const r = await buildClassLibrary(db, cls);
-    console.log(`Class ${cls}: ${r.periods} periods, ${r.modules} modules, ${r.videos} video scripts, ${r.chapterTests} chapter tests, ${r.worksheets} worksheets, ${r.assignments} assignments, ${r.monthly} monthly, ${r.term} term papers, ${r.mocks} practice papers, ${r.kits} activity kits`);
-  }
   // Demo progress: 3-A and 6-A have taught the first periods of the year.
   for (const [key, n] of [["3A", 14], ["6A", 18]] as const) {
     const sec = sections[key];
@@ -457,11 +291,9 @@ async function main() {
   console.log(`Seeded: ${counts[0]} questions, ${counts[1]} attempts, ${counts[2]} responses, ${counts[3]} badges.`);
   // Scratch Lab demo: one exercise per class (some with a starter program); Class 3's demo student has handed in work.
   {
-    const dir = process.env.STORAGE_DIR ?? path.join(process.cwd(), "storage", "uploads");
-    mkdirSync(dir, { recursive: true });
     const store = async (ownerId: string, title: string, buf: Buffer) => {
       const name = `${randomUUID()}.sb3`;
-      writeFileSync(path.join(dir, name), buf);
+      await storage().put(name, buf, "application/x.scratch.sb3");
       return db.storedFile.create({ data: { ownerId, filename: `${title.replace(/[^\w\- ]+/g, "")}.sb3`, mime: "application/x.scratch.sb3", size: buf.length, path: name } });
     };
     for (const ex of DEMO_EXERCISES) {

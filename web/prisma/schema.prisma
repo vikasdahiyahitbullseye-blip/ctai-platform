@@ -1,5 +1,6 @@
 // Hitbullseye CT & AI platform — data model (see docs/SPEC.md §11)
-// SQLite for local development; switch provider to "postgresql" for production.
+// PostgreSQL everywhere (local development, staging and production). Change the schema with
+// `npm run db:migrate -- --name <change>`; servers apply migrations with `npm run db:deploy` (prisma migrate deploy).
 // Enum-like fields are plain strings (validated in code) so the schema stays portable.
 
 generator client {
@@ -7,7 +8,8 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
+  // Through a connection pooler (PgBouncer) on servers; run migrations with the direct, unpooled URL.
   url      = env("DATABASE_URL")
 }
 
@@ -53,17 +55,19 @@ model AuditLog {
   action    String
   detail    String?
   createdAt DateTime @default(now())
+
+  @@index([schoolId, createdAt])
 }
 
 model User {
-  id                 String                   @id @default(cuid())
+  id                 String                    @id @default(cuid())
   schoolId           String
-  school             School                   @relation(fields: [schoolId], references: [id])
+  school             School                    @relation(fields: [schoolId], references: [id])
   role               String // STUDENT | TEACHER | ADMIN | GROUPADMIN | CONTENT | REVIEWER | SUPERADMIN
   schoolGroupId      String? // GROUPADMIN only: the group of schools this user manages
-  schoolGroup        SchoolGroup?             @relation("groupAdmin", fields: [schoolGroupId], references: [id])
+  schoolGroup        SchoolGroup?              @relation("groupAdmin", fields: [schoolGroupId], references: [id])
   name               String
-  username           String                   @unique
+  username           String                    @unique
   passwordHash       String
   rollNo             String?
   // Optional profile details, edited by the school admin (students and staff) or by staff themselves (contact).
@@ -74,10 +78,10 @@ model User {
   designation        String? // staff, e.g. "Computer teacher", "Vice principal"
   email              String?
   phone              String?
-  active             Boolean                  @default(true)
-  mustChangePassword Boolean                  @default(false)
-  avatar             String                   @default("{}") // JSON {animal, bg, accessory}
-  createdAt          DateTime                 @default(now())
+  active             Boolean                   @default(true)
+  mustChangePassword Boolean                   @default(false)
+  avatar             String                    @default("{}") // JSON {animal, bg, accessory}
+  createdAt          DateTime                  @default(now())
   files              StoredFile[]
   teamMemberships    ProjectTeamMember[]
   missionClaims      MissionClaim[]
@@ -86,15 +90,15 @@ model User {
   attempts           Attempt[]
   xpEvents           XpEvent[]
   badges             UserBadge[]
-  createdAssessments Assessment[]             @relation("createdBy")
-  observationsAbout  Observation[]            @relation("observedStudent")
-  observationsBy     Observation[]            @relation("observer")
+  createdAssessments Assessment[]              @relation("createdBy")
+  observationsAbout  Observation[]             @relation("observedStudent")
+  observationsBy     Observation[]             @relation("observer")
   ownedGroups        StudentGroup[]
   groupMemberships   StudentGroupMember[]
   gamePlays          GamePlay[]
-  codingProjects     CodingProject[]          @relation("codingOwner")
-  codingExercises    CodingExercise[]         @relation("codingAuthor")
-  codingMarked       CodingProject[]          @relation("codingMarker")
+  codingProjects     CodingProject[]           @relation("codingOwner")
+  codingExercises    CodingExercise[]          @relation("codingAuthor")
+  codingMarked       CodingProject[]           @relation("codingMarker")
   codingPractice     CodingPracticeResult[]
   codingTests        CodingTestAttempt[]
   pythonPractice     PythonPracticeResult[]
@@ -107,6 +111,9 @@ model User {
   kaushalChoices     KaushalChoice[]
   kaushalEntries     KaushalEntry[]
   kaushalQuizzes     KaushalQuizResult[]
+
+  @@index([schoolId, role, active])
+  @@index([schoolGroupId])
 }
 
 model ClassSection {
@@ -138,6 +145,7 @@ model Enrollment {
   section   ClassSection @relation(fields: [sectionId], references: [id])
 
   @@unique([userId, sectionId])
+  @@index([sectionId])
 }
 
 model TeacherAssignment {
@@ -149,6 +157,7 @@ model TeacherAssignment {
   subject   String       @default("CT") // CT | AI
 
   @@unique([userId, sectionId, subject])
+  @@index([sectionId])
 }
 
 model Chapter {
@@ -199,10 +208,17 @@ model Question {
   approvedById    String?
   approvedAt      DateTime?
   version         Int              @default(1)
+  // Set by prisma/sync-content.ts: a hash of the content it last wrote. Null for questions made in the studio.
+  // When the row no longer matches it, someone edited the question here and the sync leaves it alone.
+  syncHash        String?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @default(now()) @updatedAt
   items           AssessmentItem[]
   responses       Response[]
+
+  @@index([chapterId, status, approval])
+  @@index([classLevel, source, status])
+  @@index([approval, status])
 }
 
 model Assessment {
@@ -228,6 +244,10 @@ model Assessment {
   tasks        AssignmentTask[]
   assignments  AssessmentAssignment[]
   attempts     Attempt[]
+
+  @@index([classLevel, libType])
+  @@index([schoolId, kind])
+  @@index([sourceId])
 }
 
 /// Hands-on / written activities inside an assignment (teacher-marked).
@@ -241,6 +261,8 @@ model AssignmentTask {
   responseType String         @default("ANY") // TEXT | FILE | ANY
   marks        Int            @default(2)
   responses    TaskResponse[]
+
+  @@index([assessmentId])
 }
 
 model TaskResponse {
@@ -258,6 +280,7 @@ model TaskResponse {
   updatedAt DateTime       @default(now()) @updatedAt
 
   @@unique([attemptId, taskId])
+  @@index([taskId])
 }
 
 model AssessmentItem {
@@ -269,6 +292,9 @@ model AssessmentItem {
   position     Int
   section      String     @default("A")
   marks        Int        @default(1)
+
+  @@index([assessmentId])
+  @@index([questionId])
 }
 
 model AssessmentAssignment {
@@ -280,6 +306,9 @@ model AssessmentAssignment {
   dueAt        DateTime?
   showAnswers  String       @default("AFTER_SUBMIT") // AFTER_SUBMIT | AFTER_DUE
   createdAt    DateTime     @default(now())
+
+  @@index([sectionId])
+  @@index([assessmentId])
 }
 
 model Attempt {
@@ -295,6 +324,9 @@ model Attempt {
   needsMarking  Boolean        @default(false)
   responses     Response[]
   taskResponses TaskResponse[]
+
+  @@index([userId, assessmentId])
+  @@index([assessmentId, submittedAt])
 }
 
 model Response {
@@ -313,6 +345,8 @@ model Response {
   createdAt  DateTime  @default(now())
 
   @@unique([attemptId, questionId])
+  @@index([attemptId])
+  @@index([questionId])
 }
 
 model XpEvent {
@@ -322,6 +356,8 @@ model XpEvent {
   amount    Int
   reason    String
   createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model UserBadge {
@@ -344,6 +380,8 @@ model Observation {
   rating     Int // 1-4
   note       String?
   createdAt  DateTime @default(now())
+
+  @@index([studentId])
 }
 
 // ---------- Cross-subject connections & resources ----------
@@ -356,6 +394,8 @@ model SubjectLink {
   topic     String
   how       String // how the CT skill shows up in that subject
   activity  String? // a quick cross-subject activity idea
+
+  @@index([chapterId])
 }
 
 model Resource {
@@ -376,6 +416,9 @@ model Resource {
   file        StoredFile? @relation(fields: [fileId], references: [id])
   status      String      @default("PUBLISHED")
   createdAt   DateTime    @default(now())
+
+  @@index([chapterId])
+  @@index([classLevel, kind])
 }
 
 model StoredFile {
@@ -392,6 +435,8 @@ model StoredFile {
   submissions    MilestoneSubmission[]
   codingProjects CodingProject[]
   codingStarters CodingExercise[]
+
+  @@index([ownerId])
 }
 
 // ---------- Projects ----------
@@ -412,6 +457,7 @@ model ProjectKit {
   finalProduct    String
   emoji           String             @default("🧪")
   published       Boolean            @default(true)
+  syncHash        String? // see Question.syncHash
   milestones      ProjectMilestone[]
   criteria        RubricCriterion[]
   runs            ProjectRun[]
@@ -430,6 +476,8 @@ model ProjectMilestone {
   deliverable  String
   evidence     String                @default("ANY") // TEXT | FILE | ANY
   submissions  MilestoneSubmission[]
+
+  @@index([kitId])
 }
 
 model RubricCriterion {
@@ -441,6 +489,8 @@ model RubricCriterion {
   levels   String // JSON string[4]: descriptors for levels 1..4
   weight   Int           @default(1)
   scores   RubricScore[]
+
+  @@index([kitId])
 }
 
 model ProjectRun {
@@ -455,6 +505,9 @@ model ProjectRun {
   startedAt DateTime      @default(now())
   dueAt     DateTime?
   teams     ProjectTeam[]
+
+  @@index([sectionId])
+  @@index([kitId])
 }
 
 model ProjectTeam {
@@ -467,6 +520,8 @@ model ProjectTeam {
   scores      RubricScore[]
   reflections ProjectReflection[]
   showcase    Boolean               @default(false)
+
+  @@index([runId])
 }
 
 model ProjectTeamMember {
@@ -536,6 +591,8 @@ model ClassChallenge {
   startsAt    DateTime     @default(now())
   endsAt      DateTime
   createdById String
+
+  @@index([sectionId])
 }
 
 model MissionClaim {
@@ -582,6 +639,7 @@ model LessonLog {
   note      String?
 
   @@unique([lessonId, sectionId])
+  @@index([sectionId])
 }
 
 /// Platform-wide settings chosen by the super-admin (JSON values), e.g. which roles may upload concept videos.
@@ -616,6 +674,7 @@ model StudentGroupMember {
   joinedAt DateTime     @default(now())
 
   @@unique([groupId, userId])
+  @@index([userId])
 }
 
 /**
@@ -654,6 +713,8 @@ model CodingExercise {
   dueAt        DateTime?
   createdAt    DateTime        @default(now())
   projects     CodingProject[]
+
+  @@index([sectionId])
 }
 
 /// A student's (or teacher's) program: a Scratch 3 project file (.sb3) kept as a StoredFile and overwritten on save.
@@ -677,6 +738,7 @@ model CodingProject {
   updatedAt   DateTime        @updatedAt
 
   @@unique([ownerId, exerciseId])
+  @@index([exerciseId])
 }
 
 /// A student's results on one Scratch Lab chapter's practice questions (prisma/content/scratch/practice).
@@ -714,7 +776,9 @@ model CodingTestAttempt {
   @@index([userId, classLevel, chapter])
 }
 
-/** Python Lab (Classes 6–8): best practice score per chapter, like CodingPracticeResult. */
+/**
+ * Python Lab (Classes 6–8): best practice score per chapter, like CodingPracticeResult.
+ */
 model PythonPracticeResult {
   id         String   @id @default(cuid())
   userId     String
@@ -731,7 +795,9 @@ model PythonPracticeResult {
   @@unique([userId, classLevel, chapter])
 }
 
-/** Python Lab chapter test attempts, like CodingTestAttempt. */
+/**
+ * Python Lab chapter test attempts, like CodingTestAttempt.
+ */
 model PythonTestAttempt {
   id          String    @id @default(cuid())
   userId      String
@@ -748,8 +814,10 @@ model PythonTestAttempt {
   @@index([userId, classLevel, chapter])
 }
 
-/** A student's latest program for one Python Lab exercise. The program is checked in the browser (it runs there);
- *  `passed` is how many of the exercise's tests it passed, and solvedAt is set the first time it passed them all. */
+/**
+ * A student's latest program for one Python Lab exercise. The program is checked in the browser (it runs there);
+ * `passed` is how many of the exercise's tests it passed, and solvedAt is set the first time it passed them all.
+ */
 model PythonExerciseResult {
   id         String    @id @default(cuid())
   userId     String
@@ -922,4 +990,14 @@ model KaushalQuizResult {
   updatedAt DateTime @updatedAt
 
   @@unique([userId, project])
+}
+
+/// Recent failed sign-ins and uploads, kept for a day to slow down password guessing and upload floods
+/// (src/lib/rateLimit.ts). Kept in the database so the limits hold across every app server.
+model RateLimitEvent {
+  id        String   @id @default(cuid())
+  key       String // e.g. "login-ip:<address>", "login-user:<username>", "upload:<user id>"
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }

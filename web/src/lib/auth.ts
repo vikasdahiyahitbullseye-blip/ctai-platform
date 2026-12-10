@@ -4,9 +4,10 @@ import { redirect } from "next/navigation";
 import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "./db";
 import type { Role } from "./constants";
+import { sessionSecret } from "./secret";
 
 const COOKIE = "ctai_session";
-const secret = () => new TextEncoder().encode(process.env.SESSION_SECRET ?? "dev-only-change-me-0123456789abcdef0123456789");
+const secret = sessionSecret;
 
 export async function createSession(userId: string, role: string) {
   const token = await new SignJWT({ uid: userId, role })

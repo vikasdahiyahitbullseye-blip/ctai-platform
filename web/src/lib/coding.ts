@@ -1,10 +1,8 @@
 // Scratch Lab: who may see, change and mark programs (Scratch 3 project files, .sb3), and where they are stored.
 import "server-only";
-import { mkdir, readFile, writeFile, copyFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db";
-import { STORAGE_DIR } from "./files";
+import { storage } from "./storage";
 
 export const SB3_MIME = "application/x.scratch.sb3";
 /** Largest project accepted (sprites, costumes and recorded sounds are inside the file). */
@@ -43,15 +41,14 @@ export function looksLikeSb3(buf: Buffer) {
 
 /** Writes the program to disk: overwrites the project's file, or creates it on the first save. */
 export async function storeProjectFile(p: { id: string; ownerId: string; title: string; fileId: string | null }, buf: Buffer) {
-  await mkdir(STORAGE_DIR, { recursive: true });
   if (p.fileId) {
     const f = await prisma.storedFile.findUniqueOrThrow({ where: { id: p.fileId } });
-    await writeFile(path.join(STORAGE_DIR, path.basename(f.path)), buf);
+    await storage().put(f.path, buf, SB3_MIME);
     await prisma.storedFile.update({ where: { id: f.id }, data: { size: buf.length, filename: fileName(p.title) } });
     return f.id;
   }
   const name = `${randomUUID()}.sb3`;
-  await writeFile(path.join(STORAGE_DIR, name), buf);
+  await storage().put(name, buf, SB3_MIME);
   const f = await prisma.storedFile.create({ data: { ownerId: p.ownerId, filename: fileName(p.title), mime: SB3_MIME, size: buf.length, path: name } });
   await prisma.codingProject.update({ where: { id: p.id }, data: { fileId: f.id } });
   return f.id;
@@ -60,14 +57,13 @@ export async function storeProjectFile(p: { id: string; ownerId: string; title: 
 /** Copies a stored file (a starter project) into a new file owned by `ownerId`. */
 export async function copyStoredFile(fileId: string, ownerId: string, title: string) {
   const f = await prisma.storedFile.findUniqueOrThrow({ where: { id: fileId } });
-  await mkdir(STORAGE_DIR, { recursive: true });
   const name = `${randomUUID()}.sb3`;
-  await copyFile(path.join(STORAGE_DIR, path.basename(f.path)), path.join(STORAGE_DIR, name));
+  await storage().copy(f.path, name);
   return prisma.storedFile.create({ data: { ownerId, filename: fileName(title), mime: SB3_MIME, size: f.size, path: name } });
 }
 
 export async function readStored(f: { path: string }) {
-  return readFile(path.join(STORAGE_DIR, path.basename(f.path)));
+  return storage().get(f.path);
 }
 
 export const fileName = (title: string) => `${title.replace(/[^\w\- ]+/g, "").trim().slice(0, 60) || "project"}.sb3`;

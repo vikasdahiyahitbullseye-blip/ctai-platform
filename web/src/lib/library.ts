@@ -105,8 +105,8 @@ export async function buildClassLibrary(db: PrismaClient, cls: number) {
   const inCh = (id: string) => pool.filter((q) => q.chapterId === id);
   const small = cls <= 5;
 
-  // ---------- Assessments (rebuilt from scratch: they hold no user data) ----------
-  await db.assessment.deleteMany({ where: { classLevel: cls, libType: { not: null } } });
+  // ---------- Assessments (rebuilt on every run, matched by code so their ids and teachers' copies stay linked) ----------
+  const libCodes: string[] = [];
   const makeSet = async (data: { libType: string; code: string; title: string; chapterId?: string; coverage: string[]; count: number; mix: { 1: number; 2: number; 3: number }; durationMin: number; instructions: string; avoid?: string[]; picture?: boolean; order: number; tasks?: { title: string; prompt: string; responseType: string; marks: number }[]; sections?: boolean }) => {
     const source = pool.filter((q) => data.coverage.includes(q.chapterId));
     const bp = { chapterIds: data.coverage, difficultyMix: data.mix, avoidIds: data.avoid, seed: hash(data.code) };
@@ -118,14 +118,19 @@ export async function buildClassLibrary(db: PrismaClient, cls: number) {
       const others = rest > 0 ? generatePaper(source.filter((q) => !q.pic), { ...bp, count: rest }).items : [];
       gen = { ...gen, items: [...pics.items, ...others] };
     }
-    const a = await db.assessment.create({
-      data: {
-        kind: "LIBRARY", libType: data.libType, code: data.code, title: data.title, classLevel: cls, chapterId: data.chapterId, libOrder: data.order,
-        coverage: JSON.stringify(data.coverage), durationMin: data.durationMin, instructions: data.instructions,
-        items: { create: gen.items.map((q, i) => ({ questionId: q.id, position: i + 1, marks: q.marks, section: data.sections && q.difficulty === 3 ? "B" : "A" })) },
-        ...(data.tasks ? { tasks: { create: data.tasks.map((t, i) => ({ ...t, position: i + 1 })) } } : {}),
-      },
-    });
+    libCodes.push(data.code);
+    const fields = {
+      kind: "LIBRARY", libType: data.libType, title: data.title, classLevel: cls, chapterId: data.chapterId ?? null, libOrder: data.order,
+      coverage: JSON.stringify(data.coverage), durationMin: data.durationMin, instructions: data.instructions,
+      items: { create: gen.items.map((q, i) => ({ questionId: q.id, position: i + 1, marks: q.marks, section: data.sections && q.difficulty === 3 ? "B" : "A" })) },
+      ...(data.tasks ? { tasks: { create: data.tasks.map((t, i) => ({ ...t, position: i + 1 })) } } : {}),
+    };
+    const old = await db.assessment.findUnique({ where: { code: data.code }, select: { id: true } });
+    if (old) {
+      await db.assessmentItem.deleteMany({ where: { assessmentId: old.id } });
+      await db.assignmentTask.deleteMany({ where: { assessmentId: old.id } });
+    }
+    const a = old ? await db.assessment.update({ where: { id: old.id }, data: fields }) : await db.assessment.create({ data: { code: data.code, ...fields } });
     return { id: a.id, items: gen.items.map((q) => q.id) };
   };
 
@@ -182,6 +187,9 @@ export async function buildClassLibrary(db: PrismaClient, cls: number) {
       mocks[t - 1].push({ type: "MOCK", id: mock.id, label: `Full-length practice paper ${n}` });
     }
   }
+
+  // Library papers the plan no longer makes (e.g. a chapter's tests after the chapter list changed).
+  await db.assessment.deleteMany({ where: { classLevel: cls, schoolId: null, libType: { not: null }, code: { notIn: libCodes } } });
 
   // ---------- Modules, videos and activity kits (upserted: keep uploads and edits to media) ----------
   const modules = new Map<string, Ref>();

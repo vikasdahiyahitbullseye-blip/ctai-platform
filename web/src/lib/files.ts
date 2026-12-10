@@ -1,12 +1,11 @@
-// File uploads (homework photos, project evidence, resources). Stored on local disk in development;
-// in production point STORAGE_DIR at a mounted volume or replace with S3-compatible storage.
+// File uploads (homework photos, project evidence, resources), kept in the storage chosen in src/lib/storage.ts.
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { prisma } from "./db";
+import { storage } from "./storage";
+import { allowRequest } from "./rateLimit";
 
-export const STORAGE_DIR = process.env.STORAGE_DIR ?? path.join(process.cwd(), "storage", "uploads");
+export { STORAGE_DIR } from "./storage";
 export const MAX_UPLOAD = 8 * 1024 * 1024;
 const ALLOWED: Record<string, string> = {
   "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/gif": ".gif",
@@ -19,26 +18,27 @@ const ALLOWED: Record<string, string> = {
 
 export async function saveUpload(file: File | null | undefined, ownerId: string) {
   if (!file || typeof file === "string" || file.size === 0) return null;
+  if (!(await allowRequest(`upload:${ownerId}`, 120, 3600))) throw new Error("Too many uploads in the last hour. Please try again later.");
   if (file.size > MAX_UPLOAD) throw new Error("File is larger than 8 MB.");
   const ext = ALLOWED[file.type];
   if (!ext) throw new Error("Please upload a photo, PDF, Word, PowerPoint, Excel or CSV file.");
-  await mkdir(STORAGE_DIR, { recursive: true });
   const name = `${randomUUID()}${ext}`;
-  await writeFile(path.join(STORAGE_DIR, name), Buffer.from(await file.arrayBuffer()));
+  await storage().put(name, Buffer.from(await file.arrayBuffer()), file.type);
   return prisma.storedFile.create({ data: { ownerId, filename: file.name.slice(0, 120) || `upload${ext}`, mime: file.type, size: file.size, path: name } });
 }
 
 export const MAX_VIDEO = Number(process.env.VIDEO_MAX_MB ?? 200) * 1024 * 1024;
-const VIDEO_TYPES: Record<string, string> = { "video/mp4": ".mp4", "video/webm": ".webm" };
+export const VIDEO_TYPES: Record<string, string> = { "video/mp4": ".mp4", "video/webm": ".webm" };
 
-/** Saves an uploaded concept-video file (MP4 or WebM). */
+/** Saves a concept-video file (MP4 or WebM) sent through the app: local storage only (with s3 the browser uploads
+ *  straight to the bucket: src/lib/directUpload.ts). */
 export async function saveVideoUpload(file: File, ownerId: string) {
+  if (storage().driver === "s3") throw new Error("Large files go straight to storage: please reload the page and try again.");
   if (file.size === 0) throw new Error("The file is empty.");
   if (file.size > MAX_VIDEO) throw new Error(`The video is larger than ${Math.round(MAX_VIDEO / 1024 / 1024)} MB. Upload it to YouTube (unlisted) and paste the link instead.`);
   const ext = VIDEO_TYPES[file.type];
   if (!ext) throw new Error("Please upload an MP4 or WebM video.");
-  await mkdir(STORAGE_DIR, { recursive: true });
   const name = `${randomUUID()}${ext}`;
-  await writeFile(path.join(STORAGE_DIR, name), Buffer.from(await file.arrayBuffer()));
+  await storage().put(name, Buffer.from(await file.arrayBuffer()), file.type);
   return prisma.storedFile.create({ data: { ownerId, filename: file.name.slice(0, 120) || `video${ext}`, mime: file.type, size: file.size, path: name } });
 }

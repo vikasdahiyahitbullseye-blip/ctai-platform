@@ -6,10 +6,13 @@ import { Card, PageHeader, Pill, btn } from "@/components/ui";
 import { Markdown } from "@/components/Markdown";
 import { isRecorded } from "@/lib/videos";
 import { MAX_VIDEO } from "@/lib/files";
+import { storage } from "@/lib/storage";
+import { DirectUploadForm } from "@/components/DirectUploadForm";
 
 export default async function VideoUploads({ searchParams }: { searchParams: Promise<{ cls?: string; done?: string; error?: string }> }) {
   await requireUser();
   const sp = await searchParams;
+  const direct = storage().driver === "s3";
   const cls = Number(sp.cls) || 3;
   const videos = await prisma.resource.findMany({ where: { kind: "VIDEO", classLevel: cls }, include: { chapter: true, file: true }, orderBy: [{ chapter: { part: "asc" } }, { chapter: { number: "asc" } }, { position: "asc" }] });
   const recorded = videos.filter(isRecorded).length;
@@ -42,11 +45,9 @@ export default async function VideoUploads({ searchParams }: { searchParams: Pro
                   <label className="min-w-0 flex-1 text-xs text-muted">YouTube link (unlisted is fine) or video link<input name="url" type="url" required placeholder="https://" defaultValue={v.url ?? ""} className={`${input} mt-1 w-full`} /></label>
                   <button className={btn.primary}>Save link</button>
                 </form>
-                <form action={`/api/videos/${v.id}`} method="post" encType="multipart/form-data" className="flex flex-wrap items-end gap-2">
-                  <input type="hidden" name="op" value="file" />
-                  <label className="min-w-0 flex-1 text-xs text-muted">…or upload a video file (MP4 or WebM, up to {Math.round(MAX_VIDEO / 1024 / 1024)} MB)<input name="file" type="file" accept="video/mp4,video/webm" required className="mt-1 block w-full text-sm" /></label>
-                  <button className={btn.secondary}>Upload</button>
-                </form>
+                <DirectUploadForm action={`/api/videos/${v.id}`} direct={direct} purpose="video" target={v.id} op="file" accept="video/mp4,video/webm" buttonLabel="Upload" className="flex flex-wrap items-end gap-2">
+                  <span className="w-full text-xs text-muted">…or upload a video file (MP4 or WebM, up to {Math.round(MAX_VIDEO / 1024 / 1024)} MB)</span>
+                </DirectUploadForm>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-4">
                 {v.body && <details className="text-sm"><summary className="cursor-pointer font-medium text-brand">Script and storyboard</summary><div className="mt-2 rounded-xl bg-surface-2 p-3"><Markdown text={v.body} /></div></details>}

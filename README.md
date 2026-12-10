@@ -3,7 +3,7 @@
 Practice, assessment, gamification and analytics for the CBSE Computational Thinking & AI curriculum (Classes 3–8).
 
 - Product spec: [`docs/SPEC.md`](docs/SPEC.md)
-- App: [`web/`](web) — Next.js 15 + TypeScript + Prisma (SQLite in dev; switch to PostgreSQL for production)
+- App: [`web/`](web) — Next.js 15 + TypeScript + Prisma + PostgreSQL
 
 ## Run locally
 
@@ -11,6 +11,13 @@ Practice, assessment, gamification and analytics for the CBSE Computational Thin
 
 - **Node.js 20 or newer** (the "LTS" version) from https://nodejs.org. Check in a terminal: `node -v`.
 - **Git** from https://git-scm.com (or download the code as a ZIP from GitHub and unzip it).
+- **PostgreSQL 16**, in one of two ways:
+  - **Docker Desktop** (https://www.docker.com/products/docker-desktop): nothing else to install; step 2 starts the database with one command.
+  - **The PostgreSQL installer** (https://www.postgresql.org/download/windows/): choose a password for the `postgres` user when asked and keep port 5432. Then open **SQL Shell (psql)** from the Start menu, press Enter at each prompt (type your password at the last one) and run these two lines to create the app's database:
+    ```sql
+    CREATE USER ctai WITH PASSWORD 'ctai' CREATEDB;
+    CREATE DATABASE ctai OWNER ctai;
+    ```
 
 On Windows, use **PowerShell** or **Command Prompt** for the commands below.
 
@@ -34,7 +41,13 @@ On Mac or Linux:
 cp .env.example .env
 ```
 
-Create the database and load the curriculum, all questions and a demo school (takes 1–2 minutes):
+If you use Docker, start the database (it keeps running in the background, also after a restart):
+
+```bash
+docker compose up -d
+```
+
+Create the tables and load the curriculum, all questions and a demo school (takes 1–2 minutes):
 
 ```bash
 npm run db:setup
@@ -62,13 +75,34 @@ The first page you open after starting can take 10–20 seconds while it compile
 | `reviewer` | Hitbullseye question reviewer (approves questions) |
 | `superadmin` | Hitbullseye super-admin (all schools, approvals, staff accounts) |
 
-`npm run seed` reloads the demo data. **It replaces everything in the database**, including any approvals you have made.
+`npm run seed` reloads the demo data. **It replaces everything in the database**, including any approvals you have made. It refuses to run when `NODE_ENV=production` or when the database holds schools other than the demo ones. These demo logins are for your own computer only: a server gets no demo accounts (see **Deploying to a server**).
 
 ### If something goes wrong
 
 - `npm install` fails with `ECONNRESET`, `ETIMEDOUT` or `EPERM`: check your internet connection, close editors or terminals that have the folder open, delete the `node_modules` folder and run `npm install` again. On office networks a proxy or antivirus can block downloads.
 - `Port 3000 is in use`: another copy is running. Close it, or run `npm run dev -- -p 3001` and open http://localhost:3001.
+- `Can't reach database server at localhost:5432`: PostgreSQL is not running. With Docker, run `docker compose up -d`; with the installer, start the "postgresql" service (Windows: Services app).
 - Errors about the database or Prisma: run `npm run db:setup` again.
+- Changed `prisma/schema.prisma`? Run `npm run db:migrate -- --name <what changed>` to make a migration and commit the new folder under `prisma/migrations`.
+
+## Deploying to a server
+
+1. **Database:** a managed PostgreSQL. With several app servers or serverless hosting, connect `DATABASE_URL` through a connection pooler (PgBouncer or the provider's pooled URL).
+2. **Settings** (see `web/.env.example`): `DATABASE_URL`, `SESSION_SECRET` (random, at least 32 characters: `openssl rand -hex 32`; the server will not start without it), `STORAGE_DRIVER=s3` and the `S3_*` settings.
+3. **File storage:** a private S3-compatible bucket (Amazon S3, Cloudflare R2, Google Cloud Storage, MinIO). Add a CORS rule allowing `PUT` and `GET` from the site's address: concept videos (up to 200 MB) and edited slide decks (up to 100 MB) go straight from the browser to the bucket, and downloads use links that expire after 5 minutes, after the app has checked who is asking.
+4. **On every deploy**, before starting the new version:
+   ```bash
+   npm run db:deploy        # apply new migrations (prisma migrate deploy; use the direct, unpooled database URL)
+   npm run content:sync     # add new and changed curriculum, questions, kits and library papers
+   ```
+   `content:sync` never touches schools, people or their work. It keeps every question's approval, keeps questions that were edited in the studio or rejected by a reviewer, and retires (never deletes) questions that were removed from the content files. `npm run content:sync -- --dry-run` shows what it would change. Add new questions at the end of a chapter's list in the content files: codes are numbered in order.
+5. **First deploy only**, after the two commands above, create the first super-admin (they choose a new password at the first sign-in):
+   ```bash
+   SUPERADMIN_USERNAME=<name> SUPERADMIN_PASSWORD=<at least 12 characters> npm run bootstrap:superadmin
+   ```
+6. **Never run `npm run seed` or `npm run db:setup` on a server**: they wipe the database.
+
+Security in the app: sign-in is limited to 10 wrong passwords per username and 30 per IP address in 15 minutes (`src/lib/rateLimit.ts`, kept in the database so it holds across servers; a reverse proxy should set `X-Forwarded-For`); uploads are limited per user per hour; passwords need at least 8 characters and temporary passwords are a word and four digits; every response carries HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy` and `X-Frame-Options: SAMEORIGIN` (the Scratch Lab shows its editor in a same-site iframe).
 
 ## Year plan and content library
 
@@ -219,7 +253,7 @@ See `docs/SPEC.md` §14 for v0.2: school admin tools, content studio, super-admi
 | `web/src/app/student/*` | Student screens |
 | `web/src/app/teacher/*` | Teacher screens |
 
-Uploaded files are stored in `web/storage/uploads` (set `STORAGE_DIR` to change). Use S3-compatible storage in production.
+Uploaded files go through `web/src/lib/storage.ts`: `web/storage/uploads` on your own computer (set `STORAGE_DIR` to change), an S3-compatible bucket on a server (`STORAGE_DRIVER=s3`).
 
 ## Question bank status
 

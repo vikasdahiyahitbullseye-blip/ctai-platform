@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser, audit } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { saveVideoUpload } from "@/lib/files";
+import { finishDirectUpload } from "@/lib/directUpload";
 import { canUploadVideos } from "@/lib/videos";
 
 /** Adds, replaces or removes the recording of a concept video. Only roles the super-admin allows may do this. */
@@ -24,6 +25,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       const file = form.get("file");
       if (!(file instanceof File) || file.size === 0) return back("Choose a video file first.", false);
       const f = await saveVideoUpload(file, user.id);
+      await prisma.resource.update({ where: { id }, data: { fileId: f.id, url: null, status: "PUBLISHED" } });
+    } else if (op === "direct") {
+      const f = await finishDirectUpload(String(form.get("ticket") ?? ""), { userId: user.id, purpose: "video", target: id });
       await prisma.resource.update({ where: { id }, data: { fileId: f.id, url: null, status: "PUBLISHED" } });
     } else if (op === "remove") {
       await prisma.resource.update({ where: { id }, data: { url: null, fileId: null } });

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { schoolHasLab } from "@/lib/labs";
 import { prisma } from "@/lib/db";
+import { allowRequest } from "@/lib/rateLimit";
 import { canEdit, canView, looksLikeSb3, MAX_SB3, projectFor, readStored, SB3_MIME, storeProjectFile, fileName } from "@/lib/coding";
 
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -23,6 +24,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
   const p = await projectFor((await params).id);
   if (!p || !canView(user, p)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (!canEdit(user, p)) return NextResponse.json({ error: p.status === "DRAFT" ? "Only the owner can save this program." : "This program has been handed in, so it can't be changed now." }, { status: 403 });
+  if (!(await allowRequest(`sb3:${user.id}`, 300, 3600))) return NextResponse.json({ error: "Too many saves in the last hour. Please wait a few minutes." }, { status: 429 });
   const len = Number(req.headers.get("content-length") ?? 0);
   if (len > MAX_SB3) return NextResponse.json({ error: "The program is larger than 10 MB. Remove some big sounds or pictures and try again." }, { status: 413 });
   const buf = Buffer.from(await req.arrayBuffer());
